@@ -19,13 +19,13 @@ const files = [
       <h2 id="skill">The txtab skill</h2>
       <p>A ready-made skill teaches an agent to read and write <code>.txtab</code> and <code>.txtab.zip</code>. It works with Claude and any agent that loads skills in the <code>SKILL.md</code> format.</p>
 
-      <pre class="code"><code><span class="t-comment"># from the repository</span>
+      <div class="pane code-pane c-rose"><p class="pt">shell</p><pre><code><span class="t-comment"># from the repository</span>
 npx skills add boligolov/txtab
 
 <span class="t-comment"># or by hand</span>
 mkdir -p ~/.claude/skills          <span class="t-comment"># or your agent's skills folder</span>
 curl -LO https://texttables.dev/skills/txtab.zip
-unzip txtab.zip -d ~/.claude/skills/</code></pre>
+unzip txtab.zip -d ~/.claude/skills/</code></pre></div>
 
       <p><a class="btn" href="/skills/txtab.zip" download>download txtab.zip</a></p>
 
@@ -42,8 +42,8 @@ unzip txtab.zip -d ~/.claude/skills/</code></pre>
 
       <h2 id="without-the-skill">Without the skill</h2>
       <p>Point the agent at the system lines yourself. Two shell lines find the prefix and list everything that describes the data, with line numbers:</p>
-      <pre class="code"><code>P=$(head -1 orders.txtab | sed 's/^\xEF\xBB\xBF//' | cut -d' ' -f1)
-awk -v p="$P " 'index($0, p) == 1 || $0 == substr(p, 1, length(p) - 1) &#123; print NR": "$0 &#125;' orders.txtab</code></pre>
+      <div class="pane code-pane c-rose"><p class="pt">shell</p><pre><code>P=$(head -1 orders.txtab | sed 's/^\xEF\xBB\xBF//' | cut -d' ' -f1)
+awk -v p="$P " 'index($0, p) == 1 || $0 == substr(p, 1, length(p) - 1) &#123; print NR": "$0 &#125;' orders.txtab</code></pre></div>
       <p>Then tell it the rules that matter most:</p>
       <ul>
         <li>Each <code># table</code> line declares <code>rows=</code>: read exactly that many records after the header.</li>
@@ -63,5 +63,6 @@ awk -v p="$P " 'index($0, p) == 1 || $0 == substr(p, 1, length(p) - 1) &#123; pr
 <style>
   .page { padding-top: 24px; max-width: calc(820px + 64px); }
   .muted { color: var(--muted); font-size: 13px; }
-  .prose .btn { color: var(--accent-ink); }
+  .prose .btn { color: #14110b; }
+  .prose .btn:hover { text-decoration: none; }
 </style>

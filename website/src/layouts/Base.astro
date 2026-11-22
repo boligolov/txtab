@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { loadSection } from '../lib/docs';
 
 interface Props {
   title: string;
@@ -15,10 +16,15 @@ const {
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const path = Astro.url.pathname;
+const guidePages = loadSection('guide').length;
+const specPages = loadSection('spec').length;
+
+// Single-key shortcuts, shown btop-style as (k)ey. Handled in the script below.
 const nav = [
-  { href: '/guide/', label: 'guide' },
-  { href: '/spec/', label: 'spec' },
-  { href: '/agents/', label: 'agents' },
+  { href: '/guide/', key: 'g', before: '', after: 'uide' },
+  { href: '/spec/', key: 's', before: '', after: 'pec' },
+  { href: '/agents/', key: 'a', before: '', after: 'gents' },
+  { href: 'https://github.com/boligolov/txtab', key: 'h', before: 'git', after: 'ub' },
 ];
 const isHome = path === '/';
 const jsonLd = isHome && {
@@ -45,7 +51,7 @@ const jsonLd = isHome && {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
-    <meta name="theme-color" content="#0c0f10" />
+    <meta name="theme-color" content="#151a1d" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
@@ -53,14 +59,22 @@ const jsonLd = isHome && {
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
-    <header class="site-header">
+    <header class="statusbar">
       <div class="wrap">
-        <a class="logo" href="/" aria-label="Text Tables home"><span class="p" aria-hidden="true">#</span><span>txtab</span></a>
+        <div class="sb-left">
+          <a class="logo" href="/" aria-label="Text Tables home"><span class="p" aria-hidden="true">#</span> txtab</a>
+          <span class="sb-info">[<b>0.1</b> draft]</span>
+          <span class="sb-info">[guide <i>{guidePages}</i> · spec <i>{specPages}</i> pages]</span>
+        </div>
         <nav class="site-nav" aria-label="Main">
           {nav.map((n) => (
-            <a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
+            <a
+              href={n.href}
+              data-key={n.key}
+              aria-keyshortcuts={n.key}
+              aria-current={n.href.startsWith('/') && path.startsWith(n.href) ? 'page' : undefined}
+            >{n.before}(<span class="hk">{n.key}</span>){n.after}</a>
           ))}
-          <a href="https://github.com/boligolov/txtab">github</a>
         </nav>
       </div>
     </header>
@@ -73,5 +87,18 @@ const jsonLd = isHome && {
         <span>Text Tables 0.1 · draft · a new take on <a href="https://excsv.dev">ExCSV</a></span>
       </div>
     </footer>
+    <script>
+      // g / s / a / h open the matching nav link. Only plain key presses, never while typing.
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat) return;
+        const t = e.target as HTMLElement | null;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        const link = document.querySelector<HTMLAnchorElement>(`.site-nav a[data-key="${CSS.escape(e.key)}"]`);
+        if (link) {
+          e.preventDefault();
+          link.click();
+        }
+      });
+    </script>
   </body>
 </html>

@@ -24,6 +24,7 @@ const prev = i > 0 ? pages[i - 1] : undefined;
 const next = i < pages.length - 1 ? pages[i + 1] : undefined;
 const toc = doc.headings.filter((h) => h.depth === 2);
 const other: Section = section === 'guide' ? 'spec' : 'guide';
+const colour = section === 'guide' ? 'c-cyan' : 'c-amber';
 const title = doc.slug ? `${navLabel(doc)} — Text Tables ${section}` : `Text Tables — ${SECTION_TITLES[section].toLowerCase()}`;
 const description =
   section === 'guide'
@@ -34,8 +35,8 @@ const description =
 <Base title={title} description={description}>
   <div class="wrap doc">
     <aside class="doc-side">
-      <nav aria-label={SECTION_TITLES[section]}>
-        <h2>{SECTION_TITLES[section]}</h2>
+      <nav class:list={['pane', colour]} aria-label={SECTION_TITLES[section]}>
+        <p class="pt"><span class="n">¹</span>{section}<span class="m">{i + 1}/{pages.length}</span></p>
         <ol>
           {pages.map((p) => (
             <li>
@@ -51,8 +52,8 @@ const description =
           ))}
         </ol>
       </nav>
-      <nav aria-label="More">
-        <h2>See also</h2>
+      <nav class="pane c-violet" aria-label="More">
+        <p class="pt"><span class="n">²</span>see also</p>
         <ul>
           <li><a href={`/${other}/`}>{SECTION_TITLES[other]}</a></li>
           <li><a href={`${REPO}/tree/${BRANCH}/decisions`}>Decisions</a></li>
@@ -62,14 +63,14 @@ const description =
     </aside>
 
     <article class="doc-main">
-      <p class="crumbs"><a href={`/${section}/`}>{section}</a>{doc.slug && <span> / {doc.slug}</span>}</p>
+      <p class="crumbs"><a href={`/${section}/`}>{section}</a>{doc.slug && <Fragment><span class="sep">/</span><span>{doc.slug}</span></Fragment>}</p>
       <div class="prose" set:html={doc.html} />
       <nav class="pager" aria-label="Pages">
         {prev ? (
-          <a class="prev" href={prev.url}><small>← previous</small>{navLabel(prev)}</a>
+          <a class="pane c-violet prev" href={prev.url}><span class="pt">← previous</span>{navLabel(prev)}</a>
         ) : <span />}
         {next && (
-          <a class="next" href={next.url}><small>next →</small>{navLabel(next)}</a>
+          <a class="pane c-cyan next" href={next.url}><span class="pt">next →</span>{navLabel(next)}</a>
         )}
       </nav>
       <p class="edit"><a href={`${REPO}/blob/${BRANCH}/${doc.source}`}>{doc.source} on GitHub</a></p>

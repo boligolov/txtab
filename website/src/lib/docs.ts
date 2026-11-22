@@ -81,13 +81,20 @@ const esc = (s: string) =>
 const KEYWORD = /^[a-z][a-z0-9-]*$/;
 const KV_KEYWORDS = new Set(['table', 'column', 'note', 'link', 'chart']);
 
+/** Panel colour of a code block, by its language. */
+const PANE_COLOURS: Record<string, string> = {
+  txtab: 'c-cyan', text: 'c-violet', sql: 'c-blue', sh: 'c-rose', bash: 'c-rose', shell: 'c-rose',
+  python: 'c-sand', py: 'c-sand', r: 'c-sand', js: 'c-sand', ts: 'c-sand', yaml: 'c-amber', json: 'c-amber', csv: 'c-amber',
+};
+
 /** Prefix of a Text Tables snippet, or null when the block does not look like one. */
 export function snippetPrefix(text: string): string | null {
   const first = text.split('\n').find((l) => l.trim() !== '') ?? '';
   const m = first.replace(/^﻿/, '').match(/^(\S{1,8}) (\S+)/);
   if (!m) return null;
   if (m[2].startsWith('texttables=')) return m[1];
-  if (m[1] === '#' && (KEYWORD.test(m[2]) || m[2] === '--')) return '#';
+  // '#' is the usual prefix; the spec writes the prefix as the placeholder 'P'.
+  if ((m[1] === '#' || m[1] === 'P') && (KEYWORD.test(m[2]) || m[2] === '--')) return m[1];
   return null;
 }
 
@@ -143,14 +150,15 @@ function makeMarked(section: Section, headings: Heading[]) {
         if (n) id = `${id}-${n}`;
         headings.push({ depth, id, text });
         if (depth === 1) return `<h1 id="${id}">${html}</h1>\n`;
-        return `<h${depth} id="${id}"><a class="anchor" href="#${id}" aria-hidden="true" tabindex="-1">#</a>${html}</h${depth}>\n`;
+        return `<h${depth} id="${id}"><a class="anchor" href="#${id}" aria-hidden="true" tabindex="-1">${'#'.repeat(depth)}</a><span>${html}</span></h${depth}>\n`;
       },
       code({ text, lang }: Tokens.Code) {
         const language = (lang ?? '').trim().split(/\s+/)[0];
         const prefix = ['', 'txtab', 'text'].includes(language) ? snippetPrefix(text) : null;
         const body = prefix ? highlightTxtab(text, prefix) : esc(text);
-        const cls = prefix ? 'language-txtab' : language ? `language-${esc(language)}` : '';
-        return `<pre class="code"><code${cls ? ` class="${cls}"` : ''}>${body}</code></pre>\n`;
+        const name = prefix ? 'txtab' : language || 'text';
+        const colour = PANE_COLOURS[name] ?? 'c-violet';
+        return `<div class="pane code-pane ${colour}"><p class="pt">${esc(name)}</p><pre><code class="language-${esc(name)}">${body}</code></pre></div>\n`;
       },
     },
   });

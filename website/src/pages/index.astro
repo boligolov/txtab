@@ -1,8 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 
-// The live file: each system line says which cells it describes.
-// head = header row, rows/cols = whole rows/columns (0-based, data rows only), cells = [row, col] pairs.
+// The live file. Each system line lists the keys of the elements it describes;
+// every highlightable element carries one key in data-k.
+//   c:<row>:<col>  a cell (row -1 is the header), in the raw source and the parsed table alike
+//   ty:<col>       the type under a column name
+//   sum:<col>      the Σ row
+//   s:<name>       a line of the table summary (source, grain, rows)
 interface Line {
   kw: string;
   rest: string;
@@ -12,16 +16,18 @@ interface Line {
   rows?: number[];
   cols?: number[];
   cells?: [number, number][];
+  strip?: string;
+  sum?: boolean;
 }
 
 const lines: Line[] = [
   { kw: 'texttables=0.1', rest: ' delim=comma header=1', label: 'first line', head: true,
     say: 'Names the format and the CSV dialect. Everything before the first space, here #, is the prefix every system line starts with.' },
-  { kw: 'meta-source', rest: ' shop_db.orders', label: 'metadata',
+  { kw: 'meta-source', rest: ' shop_db.orders', label: 'metadata', strip: 'source',
     say: 'Where the data came from. It travels with the rows instead of living in a README.' },
-  { kw: 'table', rest: ' name=orders rows=3', label: 'table', rows: [0, 1, 2],
+  { kw: 'table', rest: ' name=orders rows=3', label: 'table', strip: 'rows', rows: [0, 1, 2],
     say: 'Every table declares its row count. A reader knows exactly where the data ends, and a cut-off file is noticed.' },
-  { kw: 'meta-grain', rest: ' one row per order', label: 'metadata', rows: [0, 1, 2],
+  { kw: 'meta-grain', rest: ' one row per order', label: 'metadata', strip: 'grain', rows: [0, 1, 2],
     say: 'What one row is. Counting orders and counting rows are now the same question.' },
   { kw: 'column', rest: ' name=id type=long role=id', label: 'column', cols: [0],
     say: 'An id: count it, join on it, never sum it.' },
@@ -29,7 +35,7 @@ const lines: Line[] = [
     say: 'The allowed values, written down.' },
   { kw: 'column', rest: ' name=amount type=decimal unit=USD role=measure agg=sum', label: 'column', cols: [2],
     say: 'Exact decimals, in US dollars, meant to be summed.' },
-  { kw: 'agg-sum', rest: ' ,,1050.50', label: 'aggregate', cols: [2],
+  { kw: 'agg-sum', rest: ' ,,1050.50', label: 'aggregate', sum: true,
     say: '500.00 + 300.50 + 250.00 = 1050.50, written in the file. Show someone the first rows and the total still covers all of them.' },
   { kw: 'note', rest: ' key=1003 col=status text="Refund pending"', label: 'note', cells: [[2, 1]],
     say: 'A remark pinned to one cell by the row id, so it stays put when the table is sorted.' },
@@ -40,207 +46,359 @@ const data = [
   ['1002', 'paid', '300.50'],
   ['1003', 'refunded', '250.00'],
 ];
-const start = 7;
+const types = ['long · id', 'string · enum', 'decimal · USD · sum'];
+const total = '1050.50';
+const strips = [
+  { key: 'source', v: 'shop_db.orders' },
+  { key: 'grain', v: 'one row per order' },
+  { key: 'rows', v: '3 declared · 3 read ✓' },
+];
+const start = 6;
 
-function lit(l: Line, r: number, c: number): boolean {
-  if (r < 0) return !!l.head || (l.cols ?? []).includes(c);
-  return (l.rows ?? []).includes(r) || (l.cols ?? []).includes(c) || (l.cells ?? []).some(([a, b]) => a === r && b === c);
-}
-const cellsOf = (l: Line) => {
+function keysOf(l: Line): string[] {
   const out: string[] = [];
-  [header, ...data].forEach((row, i) => row.forEach((_, c) => { if (lit(l, i - 1, c)) out.push(`${i - 1}:${c}`); }));
-  return out.join(' ');
+  const cols = l.cols ?? [];
+  header.forEach((_, c) => {
+    if (l.head || cols.includes(c)) out.push(`c:-1:${c}`);
+    if (cols.includes(c)) out.push(`ty:${c}`);
+  });
+  data.forEach((row, r) =>
+    row.forEach((_, c) => {
+      const lit = (l.rows ?? []).includes(r) || cols.includes(c) || (l.cells ?? []).some(([a, b]) => a === r && b === c);
+      if (lit) out.push(`c:${r}:${c}`);
+    }),
+  );
+  if (l.sum) out.push('sum:0', 'sum:2');
+  else if (cols.includes(2)) out.push('sum:2');
+  if (l.strip) out.push(`s:${l.strip}`);
+  return out;
+}
+const lit0 = new Set(keysOf(lines[start]));
+const hit = (k: string) => (lit0.has(k) ? 'hit' : undefined);
+
+function kvOf(rest: string): { k: string; eq: string; v: string }[] {
+  const out = [...rest.matchAll(/(\S+?)=("[^"]*"|\S*)/g)].map((m) => ({ k: m[1], eq: '=', v: m[2] }));
+  return out.length ? out : [{ k: 'payload', eq: ' ', v: rest.trim() }];
+}
+
+const W = 12;
+const max = Math.max(...data.map((r) => parseFloat(r[2])));
+const bar = (v: string) => {
+  const n = Math.round((parseFloat(v) / max) * W);
+  return { on: '█'.repeat(n), off: '░'.repeat(W - n) };
 };
 
 const readers = [
   { name: 'pandas', code: 'pd.read_csv("orders.txtab", comment="#")' },
   { name: 'R', code: 'read.csv("orders.txtab", comment.char = "#")' },
-  { name: 'DuckDB', code: "SELECT * FROM read_csv('orders.txtab', comment = '#')" },
+  { name: 'duckdb', code: "SELECT * FROM read_csv('orders.txtab', comment = '#')" },
   { name: 'shell', code: "grep -v '^# ' orders.txtab" },
 ];
+
+const features = [
+  { tag: 'table', colour: 'c-amber', title: 'Several tables, one file', href: '/guide/tables/',
+    html: 'Orders and customers side by side, joined by <code>references=</code>. Or one small file describing CSVs that stay untouched next to it.' },
+  { tag: 'agg-sum', colour: 'c-sand', title: 'Totals that survive a preview', href: '/guide/aggregates/',
+    html: 'Sums and counts are written down for all rows. Paste the first fifty into a chat and the total is still right.' },
+  { tag: 'meta-grain', colour: 'c-cyan', title: 'Context for agents', href: '/agents/',
+    html: 'What a row is, which column is money, what never to sum — read in a few lines, before touching the data.' },
+  { tag: 'sql-pre-data', colour: 'c-blue', title: 'SQL that comes along', href: '/guide/sql/',
+    html: 'The <code>CREATE TABLE</code>, the keys and a query, per database dialect, in the same file as the rows they load.' },
+  { tag: 'note', colour: 'c-rose', title: 'Remarks on cells', href: '/guide/notes/',
+    html: 'Pin a note to a cell, row, column or the whole file. Keyed by the row id, it stays put when the table is sorted.' },
+  { tag: '.txtab.zip', colour: 'c-violet', title: 'Big and wide', href: '/guide/archive/',
+    html: 'Zip it; the schema rides in the archive comment, readable without unzipping. Wide tables can be stored column by column.' },
+];
+const sup = ['⁵', '⁶', '⁷', '⁸', '⁹', '¹⁰'];
 ---
 
 <Base title="Text Tables — plain text tables that describe themselves">
   <section class="wrap hero">
     <div class="hero-text">
-      <p class="eyebrow">Text Tables 0.1 · draft · <span class="ext">.txtab</span></p>
-      <h1>Plain text tables that describe themselves.</h1>
+      <h1>Plain text tables<br />that <span class="hl">describe themselves</span>.</h1>
       <p class="lead">CSV rows, plus a few lines that say what they mean: types, units, totals, where the data came from, how tables join. Any CSV tool still reads it.</p>
-      <div class="actions">
-        <a class="btn" href="/guide/">read the guide</a>
-        <a class="btn ghost" href="/spec/">spec</a>
-      </div>
-      <p class="hint">Hover, tap or tab through the lines of the file — each one points at what it describes.</p>
     </div>
+    <div class="actions">
+      <a class="btn" href="/guide/">read the guide <span aria-hidden="true">↵</span></a>
+      <a class="btn ghost" href="/spec/">spec</a>
+    </div>
+  </section>
 
-    <figure class="term" aria-labelledby="term-name">
-      <figcaption class="term-bar">
-        <span class="dot" aria-hidden="true"></span><span class="dot" aria-hidden="true"></span><span class="dot" aria-hidden="true"></span>
-        <span id="term-name">orders.txtab</span>
-      </figcaption>
-      <div class="term-body" id="live">
-        {lines.map((l, i) => (
-          <button
-            type="button"
-            class:list={['ln', { on: i === start }]}
-            aria-pressed={i === start ? 'true' : 'false'}
-            data-cells={cellsOf(l)}
-            data-label={l.label}
-            data-say={l.say}
-          ><span class="t-pfx">#</span> <span class="t-kw">{l.kw}</span><span class="t-text">{l.rest}</span></button>
-        ))}
-        {[header, ...data].map((row, i) => (
-          <div class:list={['row', { hdr: i === 0 }]}>
-            {row.map((v, c) => (
-              <Fragment><span class:list={['cell', { hit: lit(lines[start], i - 1, c) }]} data-at={`${i - 1}:${c}`}>{v}</span>{c < row.length - 1 && <span class="sep">,</span>}</Fragment>
+  <section class="wrap" aria-label="Live file">
+    <div class="window">
+      <div class="titlebar">
+        <span class="light rose" aria-hidden="true"></span><span class="light sand" aria-hidden="true"></span><span class="light cyan" aria-hidden="true"></span>
+        <span class="cmd">txtab peek orders.txtab</span>
+        <span class="stat">1 table · 3 rows · {lines.length} lines</span>
+      </div>
+
+      <div class="panes" id="live">
+        <div class="pane c-cyan src">
+          <p class="pt"><span class="n">¹</span>source<span class="m">orders.txtab</span></p>
+          <div class="scroll" role="group" aria-label="System lines of orders.txtab">
+            {lines.map((l) => (
+              <button
+                type="button"
+                class:list={['ln', { on: l === lines[start] }]}
+                aria-pressed={l === lines[start] ? 'true' : 'false'}
+                data-keys={keysOf(l).join(' ')}
+                data-kw={l.kw}
+                data-label={l.label}
+                data-say={l.say}
+                data-rest={l.rest}
+              ><span class="pf">#</span> <span class="kw">{l.kw}</span><span class="rs">{l.rest}</span></button>
+            ))}
+            {[header, ...data].map((row, i) => (
+              <div class:list={['raw', { hdr: i === 0 }]}>
+                {row.map((v, c) => (
+                  <Fragment><span class:list={['cell', hit(`c:${i - 1}:${c}`)]} data-k={`c:${i - 1}:${c}`}>{v}</span>{c < row.length - 1 && <span class="sep">,</span>}</Fragment>
+                ))}
+              </div>
             ))}
           </div>
+        </div>
+
+        <div class="col">
+          <div class="pane c-amber tbl">
+            <p class="pt"><span class="n">²</span>table<span class="m">orders</span></p>
+            <dl class="strips">
+              {strips.map((s) => (
+                <div class:list={['strip', hit(`s:${s.key}`)]} data-k={`s:${s.key}`}><dt>{s.key}</dt><dd>{s.v}</dd></div>
+              ))}
+            </dl>
+            <div class="scroll">
+              <div class="trow head">
+                {header.map((h, c) => <span class:list={['tc', hit(`c:-1:${c}`)]} data-k={`c:-1:${c}`}>{h}</span>)}
+              </div>
+              <div class="trow types">
+                {types.map((t, c) => <span class:list={['tc', hit(`ty:${c}`)]} data-k={`ty:${c}`}>{t}</span>)}
+              </div>
+              {data.map((row, r) => (
+                <div class="trow">
+                  {row.map((v, c) => (
+                    <span class:list={['tc', hit(`c:${r}:${c}`)]} data-k={`c:${r}:${c}`}>{v}{c === 2 && <Fragment> <span class="bar" aria-hidden="true">{bar(v).on}</span><span class="bar0" aria-hidden="true">{bar(v).off}</span></Fragment>}{r === 2 && c === 1 && <span class="note" title="note: Refund pending">●</span>}</span>
+                  ))}
+                </div>
+              ))}
+              <div class="trow sum">
+                <span class:list={['tc', hit('sum:0')]} data-k="sum:0">Σ</span>
+                <span class="tc"></span>
+                <span class:list={['tc', hit('sum:2')]} data-k="sum:2">{total}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pane c-violet inspect" aria-live="polite">
+            <p class="pt"><span class="n">³</span>inspect<span class="m">line <span id="i-line">{start + 1}</span></span></p>
+            <p class="i-head"><span class="t-pfx">#</span> <span class="t-kw" id="i-kw">{lines[start].kw}</span> <span class="i-label">· <span id="i-label">{lines[start].label}</span></span></p>
+            <p class="i-say" id="i-say">{lines[start].say}</p>
+            <p class="i-kv" id="i-kv">
+              {kvOf(lines[start].rest).map((p) => <span><span class="t-key">{p.k}</span><span class="eq">{p.eq}</span>{p.v}</span>)}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="keys">
+        <span><span class="key">hover</span>select a line</span>
+        <span><span class="key">↑ ↓</span>move</span>
+        <span><span class="key">tab</span>next line</span>
+        <span class="right">highlighted cells are what the selected line describes</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap readers">
+    <div class="readers-text">
+      <h2>Reads with anything</h2>
+      <p>A one-table file is ordinary CSV to any tool that skips comment lines. Several tables in one file? Read them with a Text Tables tool, or slice by the declared row counts.</p>
+    </div>
+    <div class="pane c-violet readers-pane">
+      <p class="pt"><span class="n">⁴</span>read with</p>
+      <div class="tabs" role="tablist" aria-label="Reader">
+        {readers.map((r, i) => (
+          <button type="button" role="tab" class="tab" id={`tab-${r.name}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls="reader-code" tabindex={i === 0 ? 0 : -1} data-code={r.code}>{r.name}</button>
         ))}
       </div>
-      <div class="term-say" aria-live="polite">
-        <p class="say-label" id="say-label">{lines[start].label}</p>
-        <p class="say-text" id="say-text">{lines[start].say}</p>
-      </div>
-    </figure>
-  </section>
-
-  <section class="band" aria-label="What it replaces">
-    <div class="wrap band-row">
-      <span>data.csv</span><span class="op" aria-hidden="true">+</span>
-      <span>README.md</span><span class="op" aria-hidden="true">+</span>
-      <span>“ask Anna what amount means”</span><span class="arrow" aria-hidden="true">→</span>
-      <strong>data.txtab</strong>
+      <p class="code" id="reader-code" role="tabpanel" aria-labelledby={`tab-${readers[0].name}`}><span class="t-pfx">$ </span><code>{readers[0].code}</code></p>
     </div>
   </section>
 
-  <section class="wrap block">
-    <h2>Reads with anything</h2>
-    <p class="sub">A one-table file is ordinary CSV to any tool that skips comment lines. Several tables in one file? Read them with a Text Tables tool, or slice by the declared row counts.</p>
-    <div class="cards">
-      {readers.map((r) => (
-        <div class="card">
-          <p class="card-label">{r.name}</p>
-          <code>{r.code}</code>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <section class="wrap block features">
-    <div>
-      <p class="tag"># table</p>
-      <h3>Several tables, one file</h3>
-      <p>Orders and customers side by side, joined by <code>references=</code>. Or one small file describing CSVs that stay untouched next to it.</p>
-      <a href="/guide/tables/">tables →</a>
-    </div>
-    <div>
-      <p class="tag"># agg-sum</p>
-      <h3>Totals that survive a preview</h3>
-      <p>Sums and counts are written down for all rows. Paste the first fifty into a chat and the total is still right.</p>
-      <a href="/guide/aggregates/">aggregates →</a>
-    </div>
-    <div>
-      <p class="tag"># meta-grain</p>
-      <h3>Context for agents</h3>
-      <p>What a row is, which column is money, what never to sum — read in a few lines, before touching the data.</p>
-      <a href="/agents/">agents →</a>
-    </div>
-    <div>
-      <p class="tag"># sql-pre-data</p>
-      <h3>SQL that comes along</h3>
-      <p>The <code>CREATE TABLE</code>, the keys and a query, per database dialect, in the same file as the rows they load.</p>
-      <a href="/guide/sql/">sql →</a>
-    </div>
-    <div>
-      <p class="tag"># note</p>
-      <h3>Remarks on cells</h3>
-      <p>Pin a note to a cell, row, column or the whole file. Keyed by the row id, it stays put when the table is sorted.</p>
-      <a href="/guide/notes/">notes →</a>
-    </div>
-    <div>
-      <p class="tag">.txtab.zip</p>
-      <h3>Big and wide</h3>
-      <p>Zip it; the schema rides in the archive comment, readable without unzipping. Wide tables can be stored column by column.</p>
-      <a href="/guide/archive/">archives →</a>
-    </div>
+  <section class="wrap features">
+    {features.map((f, i) => (
+      <a class:list={['pane', f.colour, 'feature']} href={f.href}>
+        <span class="pt"><span class="n">{sup[i]}</span>{f.tag}</span>
+        <h3>{f.title}</h3>
+        <p set:html={f.html} />
+        <span class="more">read more →</span>
+      </a>
+    ))}
   </section>
 </Base>
 
 <script>
   const live = document.getElementById('live');
-  const label = document.getElementById('say-label');
-  const text = document.getElementById('say-text');
-  if (live && label && text) {
+  if (live) {
     const buttons = Array.from(live.querySelectorAll<HTMLButtonElement>('button.ln'));
-    const cells = Array.from(live.querySelectorAll<HTMLElement>('.cell'));
+    const marked = Array.from(live.querySelectorAll<HTMLElement>('[data-k]'));
+    const byId = (id: string) => document.getElementById(id);
     const pick = (b: HTMLButtonElement) => {
       if (b.classList.contains('on')) return;
       for (const x of buttons) {
         x.classList.toggle('on', x === b);
         x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
       }
-      const lit = new Set((b.dataset.cells ?? '').split(' ').filter(Boolean));
-      for (const c of cells) c.classList.toggle('hit', lit.has(c.dataset.at ?? ''));
-      label.textContent = b.dataset.label ?? '';
-      text.textContent = b.dataset.say ?? '';
+      const keys = new Set((b.dataset.keys ?? '').split(' ').filter(Boolean));
+      for (const el of marked) el.classList.toggle('hit', keys.has(el.dataset.k ?? ''));
+      const set = (id: string, text: string) => {
+        const el = byId(id);
+        if (el) el.textContent = text;
+      };
+      set('i-line', String(buttons.indexOf(b) + 1));
+      set('i-kw', b.dataset.kw ?? '');
+      set('i-label', b.dataset.label ?? '');
+      set('i-say', b.dataset.say ?? '');
+      const kv = byId('i-kv');
+      if (kv) {
+        const rest = b.dataset.rest ?? '';
+        const pairs = [...rest.matchAll(/(\S+?)=("[^"]*"|\S*)/g)].map((m) => [m[1], '=', m[2]]);
+        if (!pairs.length) pairs.push(['payload', ' ', rest.trim()]);
+        kv.replaceChildren(
+          ...pairs.map(([k, eq, v]) => {
+            const s = document.createElement('span');
+            const ks = document.createElement('span');
+            ks.className = 't-key';
+            ks.textContent = k;
+            const es = document.createElement('span');
+            es.className = 'eq';
+            es.textContent = eq;
+            s.append(ks, es, v);
+            return s;
+          }),
+        );
+      }
     };
-    for (const b of buttons) {
+    buttons.forEach((b, i) => {
       b.addEventListener('mouseenter', () => pick(b));
       b.addEventListener('focus', () => pick(b));
       b.addEventListener('click', () => pick(b));
-    }
+      b.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        buttons[(i + step + buttons.length) % buttons.length].focus();
+      });
+    });
   }
+
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.readers .tab'));
+  const panel = document.getElementById('reader-code');
+  const show = (t: HTMLButtonElement) => {
+    for (const x of tabs) {
+      const on = x === t;
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
+      x.tabIndex = on ? 0 : -1;
+    }
+    panel?.setAttribute('aria-labelledby', t.id);
+    const code = panel?.querySelector('code');
+    if (code) code.textContent = t.dataset.code ?? '';
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(t));
+    t.addEventListener('keydown', (e) => {
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      const n = tabs[(i + step + tabs.length) % tabs.length];
+      n.focus();
+      show(n);
+    });
+  });
 </script>
 
 <style>
-  .hero { display: flex; flex-wrap: wrap; gap: 48px 56px; align-items: flex-start; padding-top: 48px; padding-bottom: 72px; }
-  .hero-text { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 22px; padding-top: 12px; }
-  .eyebrow { margin: 0; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-  .eyebrow .ext { text-transform: none; color: var(--accent); }
-  h1 { margin: 0; font-size: clamp(32px, 4.4vw, 44px); line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; color: var(--bright); }
-  .lead { margin: 0; font-size: 17px; line-height: 1.7; color: var(--soft); }
-  .actions { display: flex; flex-wrap: wrap; gap: 14px; padding-top: 6px; }
-  .hint { margin: 0; font-size: 13px; color: var(--muted); }
+  .hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px; padding-top: 56px; padding-bottom: 40px; }
+  .hero-text { flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+  h1 { margin: 0; font-size: clamp(32px, 4.6vw, 46px); line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; color: var(--bright); }
+  .hl { color: var(--amber); }
+  .lead { margin: 0; font-size: 17px; line-height: 1.7; color: var(--soft); max-width: 640px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
-  .term { flex: 1.25 1 520px; min-width: 0; margin: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-  .term-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted); }
-  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
-  #term-name { padding-left: 8px; }
-  .term-body { padding: 14px 4px; font-size: 13.5px; line-height: 1.6; overflow-x: auto; }
+  .window { --under: var(--surface); background: var(--surface); border: 1px solid #2a3337; border-radius: 12px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8); }
+  .titlebar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
+  .light { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .light.rose { background: var(--rose); }
+  .light.sand { background: var(--sand); }
+  .light.cyan { background: var(--cyan); }
+  .cmd { flex: 1; text-align: center; }
+  @media (max-width: 640px) { .stat { display: none; } }
+
+  .panes { padding: 26px 16px 16px; display: flex; flex-wrap: wrap; gap: 26px 16px; }
+  .src { flex: 1.1 1 460px; padding: 16px 0 12px; }
+  .col { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 26px; }
+  .scroll { overflow-x: auto; font-size: 13px; }
+
   .ln {
     display: block; width: 100%; min-width: max-content; text-align: left; background: transparent; border: 0; margin: 0;
-    padding: 2px 12px; font: inherit; color: var(--text); white-space: pre; cursor: default; border-radius: 4px;
+    padding: 1px 14px 1px 28px; font: inherit; line-height: 1.65; color: var(--text); white-space: pre; cursor: default; position: relative;
   }
-  .ln:focus-visible { outline: 2px solid var(--kw); outline-offset: -2px; }
-  .ln.on { background: var(--line); }
-  .row { padding: 2px 12px; white-space: pre; color: var(--soft); }
-  .row.hdr { color: var(--muted); }
-  .cell { border-radius: 3px; transition: background-color 0.12s, color 0.12s; }
-  .cell.hit { background: var(--accent-soft); color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent-edge); }
+  .ln .pf { color: var(--amber); }
+  .ln .kw { color: var(--cyan); }
+  .ln .rs { color: var(--soft); }
+  .ln:focus-visible { outline: 1px solid var(--cyan); outline-offset: -1px; border-radius: 0; }
+  .ln.on { background: var(--sel-bg); }
+  .ln.on .rs { color: var(--bright); }
+  .ln.on::before { content: "▶"; position: absolute; left: 10px; color: var(--cyan); font-size: 10px; line-height: 22px; }
+  .raw { padding: 1px 14px 1px 28px; line-height: 1.65; white-space: pre; color: var(--soft); }
+  .raw.hdr { color: var(--muted); }
+  .cell, .tc, .strip { border-radius: 2px; transition: background-color 0.12s, color 0.12s; }
+  .hit { background: var(--hit-bg); color: var(--hit-text); }
   .sep { color: var(--faint); }
-  .term-say { border-top: 1px solid var(--border); padding: 16px 18px 18px; min-height: 104px; }
-  .say-label { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
-  .say-text { margin: 0; font-size: 14px; line-height: 1.6; }
 
-  .band { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg-band); }
-  .band-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; padding-top: 36px; padding-bottom: 36px; font-size: 16px; color: var(--muted); }
-  .band-row .op { color: var(--faint); }
-  .band-row .arrow { color: var(--accent); }
-  .band-row strong { color: var(--bright); }
+  .tbl { padding: 18px 0 12px; }
+  .strips { margin: 0; padding: 0 8px 10px; font-size: 12.5px; display: flex; flex-direction: column; gap: 1px; }
+  .strip { display: flex; gap: 8px; padding: 1px 6px; }
+  .strip dt { color: var(--muted); min-width: 56px; }
+  .strip dd { margin: 0; }
+  .strip.hit dt { color: var(--hit-text); }
+  .trow { display: grid; grid-template-columns: minmax(64px, 0.8fr) minmax(96px, 1fr) minmax(170px, 1.6fr); column-gap: 14px; padding: 3px 14px; line-height: 1.5; min-width: 400px; }
+  .trow.head { background: var(--head); color: var(--bright); font-weight: 700; }
+  .trow.types { color: var(--muted); font-size: 12px; padding-top: 4px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .trow.sum { border-top: 1px solid var(--border); color: var(--amber); padding-top: 6px; }
+  .tc { min-width: 0; overflow: hidden; white-space: nowrap; }
+  .bar { color: var(--amber); }
+  .bar0 { color: #2e3639; }
+  .note { color: var(--rose); margin-left: 6px; }
 
-  .block { padding-top: 64px; }
+  .inspect { padding: 18px 16px 14px; display: flex; flex-direction: column; gap: 10px; min-height: 170px; }
+  .i-head { margin: 0; font-size: 13px; }
+  .i-label { color: var(--muted); }
+  .i-say { margin: 0; font-size: 14px; line-height: 1.6; color: var(--bright); }
+  .i-kv { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; }
+  .i-kv :global(.eq) { color: var(--faint); }
+
+  .keys { border-top: 1px solid var(--border); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 12.5px; color: var(--muted); }
+  .keys .right { flex: 1; text-align: right; }
+  @media (max-width: 900px) { .keys .right { display: none; } }
+
+  .readers { padding-top: 72px; display: flex; flex-wrap: wrap; gap: 26px 32px; align-items: flex-start; }
+  .readers-text { flex: 1 1 320px; min-width: 0; padding-top: 8px; }
   h2 { margin: 0 0 12px; font-size: 24px; color: var(--bright); }
-  .sub { margin: 0 0 24px; color: var(--soft); max-width: 680px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  .card-label { margin: 0; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-  .card code { font-family: inherit; font-size: 13px; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .readers-text p { margin: 0; color: var(--soft); }
+  .readers-pane { flex: 1.6 1 520px; padding: 6px 16px 18px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0 18px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+  .tab { font: inherit; font-size: 13px; background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: 10px 4px; margin: 0; cursor: pointer; min-height: 44px; }
+  .tab:hover { color: var(--text); }
+  .tab[aria-selected="true"] { color: var(--violet); border-bottom-color: var(--violet); }
+  .code { margin: 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .code code { font-family: inherit; color: var(--bright); }
 
-  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px 32px; padding-bottom: 24px; }
-  .features > div { display: flex; flex-direction: column; gap: 10px; }
-  .tag { margin: 0; color: var(--accent); font-size: 13px; }
-  h3 { margin: 0; font-size: 18px; color: var(--bright); }
-  .features p:not(.tag) { margin: 0; color: var(--soft); font-size: 14px; line-height: 1.7; }
-  .features code { font-family: inherit; color: var(--kw); }
-  .features a { font-size: 14px; align-self: flex-start; padding: 4px 0; }
+  .features { padding-top: 72px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 34px 20px; }
+  .feature { --under: var(--bg); padding: 20px 18px 16px; display: flex; flex-direction: column; gap: 8px; color: var(--text); }
+  .feature:hover { text-decoration: none; border-color: color-mix(in srgb, var(--c) 90%, transparent); }
+  .feature h3 { margin: 0; font-size: 16px; color: var(--bright); }
+  .feature p { margin: 0; color: var(--soft); font-size: 13.5px; line-height: 1.7; }
+  .feature p :global(code) { font-family: inherit; color: var(--cyan); }
+  .more { margin-top: auto; padding-top: 4px; font-size: 13px; color: var(--c); }
+  @media (max-width: 400px) { .features { grid-template-columns: minmax(0, 1fr); } }
 </style>
