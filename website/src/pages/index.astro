@@ -77,6 +77,14 @@ function keysOf(l: Line): string[] {
 const lit0 = new Set(keysOf(lines[start]));
 const hit = (k: string) => (lit0.has(k) ? 'hit' : undefined);
 
+// key=value payloads (the first line, table, column, note) show their keys in violet; free text and agg-* stay plain
+const KV_LINES = new Set(['table', 'column', 'note', 'link', 'chart']);
+type Part = { t: string } | { k: string; v: string };
+function partsOf(l: Line): Part[] {
+  if (!KV_LINES.has(l.kw) && !l.kw.startsWith('texttables=')) return [{ t: l.rest }];
+  return [...l.rest.matchAll(/([A-Za-z][\w-]*)=("(?:[^"]|"")*"|\S*)|(\s+|\S+)/g)].map((m) => (m[1] ? { k: m[1], v: m[2] } : { t: m[3] }));
+}
+
 function kvOf(rest: string): { k: string; eq: string; v: string }[] {
   const out = [...rest.matchAll(/(\S+?)=("[^"]*"|\S*)/g)].map((m) => ({ k: m[1], eq: '=', v: m[2] }));
   return out.length ? out : [{ k: 'payload', eq: ' ', v: rest.trim() }];
@@ -148,7 +156,7 @@ const sup = ['⁵', '⁶', '⁷', '⁸', '⁹', '¹⁰'];
                 data-label={l.label}
                 data-say={l.say}
                 data-rest={l.rest}
-              ><span class="pf">#</span> <span class="kw">{l.kw}</span><span class="rs">{l.rest}</span></button>
+              ><span class="pf">#</span> <span class="kw">{l.kw}</span><span class="rs">{partsOf(l).map((p) => ('k' in p ? <Fragment><span class="ky">{p.k}</span><span class="eq">=</span>{p.v}</Fragment> : p.t))}</span></button>
             ))}
             {[header, ...data].map((row, i) => (
               <div class:list={['raw', { hdr: i === 0 }]}>
@@ -350,6 +358,8 @@ const sup = ['⁵', '⁶', '⁷', '⁸', '⁹', '¹⁰'];
   .ln:focus-visible { outline: 1px solid var(--cyan); outline-offset: -1px; border-radius: 0; }
   .ln.on { background: var(--sel-bg); }
   .ln.on .rs { color: var(--bright); }
+  .ln .ky { color: var(--violet); }
+  .ln .eq { color: var(--faint); }
   .ln.on::before { content: "▶"; position: absolute; left: 10px; color: var(--cyan); font-size: 10px; line-height: 22px; }
   .raw { padding: 1px 14px 1px 28px; line-height: 1.65; white-space: pre; color: var(--soft); }
   .raw.hdr { color: var(--muted); }
