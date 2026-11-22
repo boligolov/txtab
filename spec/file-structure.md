@@ -24,8 +24,8 @@ A Text Tables file consists of, in order:
 
 ## Recognition
 
-1. Strip a UTF-8 BOM (`U+FEFF`) at the start of the file, if present.
-2. Take line 1. Let **P** be every character before the first space (U+0020).
+1. Detect the encoding from a BOM, if present, and strip the BOM ([Encoding](#encoding)).
+2. Take line 1. It **MUST** be ASCII (`first-line-not-ascii`, FAIL). Let **P** be every character before the first space (U+0020).
 3. The file is Text Tables if and only if line 1 contains a space and the characters right after the first space start with `texttables=`.
 
 A file that does not match is **not** a Text Tables document — including an empty file and an ExCSV file. A tool **MAY** still open it as plain CSV/TSV, but that is outside this specification and no Text Tables rule applies to it.
@@ -33,8 +33,8 @@ A file that does not match is **not** a Text Tables document — including an em
 ## The prefix
 
 - P **MUST** be 1–8 characters long.
-- P **MUST** consist of printable characters and **MUST NOT** contain whitespace or control characters.
-- The first character of P **MUST NOT** be a letter or a digit (Unicode categories L* and Nd).
+- P **MUST** consist of printable ASCII characters (U+0021–U+007E): no whitespace, no control characters.
+- The first character of P **MUST NOT** be a letter or a digit.
 - P **MUST NOT** contain the delimiter or the quote character of the file, or of any table that overrides them.
 - Violations are `prefix-invalid` (FAIL).
 
@@ -81,11 +81,28 @@ Recovery relies on data records never looking like a `P table` line. Writers **M
 - An empty line inside a data section is a record with one empty field.
 - A trailing line break after the last line of the file is optional.
 
-## Line endings, BOM, encoding
+## Line endings
 
-- Lines end with LF or CRLF. Parsers **MUST** accept both, including mixed.
-- Parsers **MUST** ignore a UTF-8 BOM at the start of the file.
-- The encoding is declared by `encoding=` on the first line (default `UTF-8`). It **MUST** be ASCII-compatible (for example UTF-8, ISO-8859-1, Windows-1251): the first line is read before the encoding is known. UTF-16 and UTF-32 are not supported in 0.1 (`encoding-not-ascii-compatible`, FAIL). An unknown but ASCII-compatible encoding name is `encoding-unknown` (WARN); the parser falls back to UTF-8.
+Lines end with LF or CRLF. Parsers **MUST** accept both, including mixed.
+
+## Encoding
+
+1. **BOM.** If the file starts with a BOM, the BOM decides the encoding and is stripped:
+
+   | Bytes | Encoding |
+   | --- | --- |
+   | `00 00 FE FF` | UTF-32BE |
+   | `FF FE 00 00` | UTF-32LE (checked before UTF-16LE) |
+   | `FE FF` | UTF-16BE |
+   | `FF FE` | UTF-16LE |
+   | `EF BB BF` | UTF-8 |
+
+2. **No BOM.** The file is in an ASCII-compatible encoding (UTF-8, ISO-8859-1, Windows-1251, …). The first line is read as ASCII; `encoding=` on the first line (default `UTF-8`) applies to the rest of the file.
+3. UTF-16 and UTF-32 files **MUST** start with a BOM. Without one, line 1 does not read as `P texttables=` and the file is not Text Tables.
+4. An `encoding=` that contradicts the BOM is `encoding-mismatch` (WARN); the BOM wins. An unknown encoding name is `encoding-unknown` (WARN); UTF-8 is used. Bytes that do not decode are `encoding-invalid-bytes` (FAIL).
+5. A table **MAY** declare its own `encoding=` for its data ([tables.md](tables.md#encoding)). System lines are always in the file's encoding.
+
+Writers **SHOULD** write UTF-8; a writer targeting Excel **MAY** add a UTF-8 BOM.
 
 ## Compatibility with CSV/TSV tools
 

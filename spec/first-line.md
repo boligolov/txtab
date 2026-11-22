@@ -4,7 +4,7 @@
 P texttables=0.1 delim=comma header=1
 ```
 
-Line 1 is P, one space, then a list of `key=value` tokens. The first token **MUST** be `texttables=<version>`.
+Line 1 is P, one space, then a list of `key=value` tokens. The first token **MUST** be `texttables=<version>`. Every character of line 1 **MUST** be ASCII (`first-line-not-ascii`, FAIL) — values with non-ASCII text belong in `meta-*` lines.
 
 ## Tokens
 
@@ -24,13 +24,13 @@ The first line and every `key=value` payload ([lines.md](lines.md)) use the same
 | --- | --- | --- | --- |
 | `texttables` | **MUST**, first token | — | Format version, e.g. `0.1` |
 | `tables` | **MUST** if more than one table | `1` | Number of `P table` lines in the file |
-| `encoding` | MAY | `UTF-8` | Character encoding; ASCII-compatible ([file-structure.md](file-structure.md)) |
+| `encoding` | MAY | `UTF-8` | Encoding of the file after line 1 when there is no BOM; default for every table's data ([file-structure.md](file-structure.md#encoding)) |
 | `delim` | MAY | `comma` | Default delimiter for all tables |
 | `quote` | MAY | `none` | Default quote character for all tables |
 | `null` | MAY | — | Default extra null marker for all tables |
 | `header` | MAY | `1` | Default: `1` if a table's data starts with a header row, `0` if not |
 
-`delim`, `quote`, `null` and `header` are defaults: a `P table` line **MAY** override each of them for its table ([tables.md](tables.md)). `name`, `rows`, `columns`, `reference`, `storage`, `section-size` and `data-size` are table keys; on the first line they are `key-misplaced` (WARN, ignored).
+`delim`, `quote`, `null`, `header` and `encoding` are defaults: a `P table` line **MAY** override each of them for its table ([tables.md](tables.md)). `name`, `rows`, `columns`, `reference`, `storage`, `section-size` and `data-size` are table keys; on the first line they are `key-misplaced` (WARN, ignored).
 
 ### `texttables`
 

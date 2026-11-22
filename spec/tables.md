@@ -18,8 +18,9 @@ Every table, including a single one, starts with a `P table` line. The lines tha
 | `section-size` | MAY, only with `storage=columns` | — | Records per section of a column-stored table ([archive.md](archive.md)) |
 | `data-size` | MAY | — | Approximate data volume in bytes, see below |
 | `delim`, `quote`, `null`, `header` | MAY | from the first line | Override the file's defaults for this table ([first-line.md](first-line.md)) |
+| `encoding` | MAY | the file's encoding | Encoding of this table's data, see [below](#encoding) |
 
-`texttables`, `tables` and `encoding` are file keys; on `P table` they are `key-misplaced` (WARN, ignored).
+`texttables` and `tables` are file keys; on `P table` they are `key-misplaced` (WARN, ignored).
 
 ## `rows`
 
@@ -64,6 +65,14 @@ The physical column count: stored columns plus computed columns with `materializ
 # table name=orders reference=orders.csv rows=48213 delim=comma
 # table name=events reference=events.tsv rows=1200 delim=tab
 ```
+
+## `encoding`
+
+- Applies to the table's **data**: inline records, the `reference=` file, or the `.col` files. The table's system lines are in the file's encoding.
+- Default: the file's encoding.
+- A referenced file or `.col` file that starts with a BOM: the BOM wins (`encoding-mismatch`, WARN if it contradicts `encoding=`), and the BOM is stripped.
+- An inline table **MAY** declare an encoding different from the file's only if both are ASCII-compatible; otherwise `encoding-mixed-inline` (FAIL): a UTF-16 data section cannot be split into lines inside a UTF-8 file, or the reverse.
+- Typical use: one file describing external CSV files exported by different systems — a UTF-8 file from a web service next to a Windows-1251 file from an accounting system.
 
 ## Number of tables
 

@@ -17,17 +17,18 @@ The single normative list of Text Tables error and warning codes. Codes are keba
 
 | Code | Severity | Verify | Meaning |
 | --- | --- | --- | --- |
-| `prefix-invalid` | FAIL | — | P is empty, longer than 8 characters, contains whitespace or control characters, starts with a letter or digit, or contains a delimiter or quote character. |
+| `prefix-invalid` | FAIL | — | P is empty, longer than 8 characters, contains a character outside printable ASCII, starts with a letter or digit, or contains a delimiter or quote character. |
 | `kv-malformed` | FAIL | — | A `key=value` list (first line or key-value payload) has a token without `=` or an unterminated quote. |
 | `value-invalid` | FAIL | — | A value is invalid for its key (e.g. `header=2`, `storage=disk`). |
 | `key-unknown` | WARN | — | Unknown key; ignored and preserved. |
 | `key-duplicate` | WARN | — | A key repeated in one line; last wins. |
 | `key-misplaced` | WARN | — | A table key on the first line, or a file key on `P table`; ignored. |
 | `version-unknown` | WARN | — | `texttables=` names a version the parser does not implement; read best-effort. |
-| `encoding-not-ascii-compatible` | FAIL | — | `encoding=` names an encoding that is not ASCII-compatible (UTF-16, UTF-32). |
+| `first-line-not-ascii` | FAIL | — | Line 1 contains a non-ASCII character. |
+| `encoding-mixed-inline` | FAIL | — | An inline table declares an encoding different from the file's and one of them is not ASCII-compatible. |
 | `encoding-unknown` | WARN | — | Unknown ASCII-compatible encoding name; UTF-8 is used. |
 | `encoding-invalid-bytes` | FAIL | — | Bytes not decodable in the effective encoding. |
-| `encoding-mismatch` | WARN | — | Declared encoding disagrees with a detected one (e.g. a BOM). |
+| `encoding-mismatch` | WARN | — | `encoding=` disagrees with a BOM (of the file, a referenced file or a `.col` file); the BOM wins. |
 
 ## System lines
 
