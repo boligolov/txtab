@@ -12,7 +12,10 @@
     "build": "astro build",
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
-    "fixtures": "node scripts/fixtures.ts"
+    "fixtures": "node scripts/fixtures.ts",
+    "postbuild": "node scripts/check-site.mjs",
+    "check": "node scripts/check-site.mjs",
+    "og": "node scripts/og-image.mjs"
   },
   "engines": {
     "node": ">=22.18"

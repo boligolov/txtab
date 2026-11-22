@@ -41,6 +41,14 @@ npm run build     # sync skill + test + build to dist/
 npm run deploy    # build and deploy with wrangler
 ```
 
+## Search engines and link previews
+
+- Every page has its own `<title>`, a description of 70–200 characters (guide and spec pages: their opening paragraph, `describe` in `src/lib/docs.ts`), a canonical URL on `https://texttables.dev`, Open Graph and Twitter tags with a large image, and exactly one h1. The 404 page is `noindex` with no canonical URL.
+- JSON-LD (`src/layouts/Base.astro`): the site and the specification on the home page, breadcrumbs on every other page, and a `TechArticle` with `dateModified` (the last git commit of the markdown) on guide and spec pages.
+- `sitemap-index.xml` (`@astrojs/sitemap`) lists exactly the indexable pages, with `lastmod` from git, `changefreq` and `priority`; `public/robots.txt` names it. `/llms.txt` lists the pages for agents.
+- The link-preview image, `public/og.png` (1200×630, committed), is drawn from an SVG by `scripts/og-image.mjs` with sharp: `npm run og` after changing the tagline or the look.
+- `scripts/check-site.mjs` runs after every build (`postbuild`, or `npm run check`) and fails it when any of the above is wrong, or an internal link or `#anchor` leads nowhere.
+
 ## Domains
 
 `texttables.dev` is the primary domain. `textab.dev` is an alias: add it to the Cloudflare zone and redirect it to `https://texttables.dev` with a redirect rule (path and query preserved).

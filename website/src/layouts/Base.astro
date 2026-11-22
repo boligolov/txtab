@@ -3,19 +3,32 @@ import '../styles/global.css';
 import { loadSection } from '../lib/docs';
 
 interface Props {
+  /** The whole <title>: unique per page. */
   title: string;
+  /** 70–200 characters, plain text: what search results and link previews show. */
   description?: string;
+  /** A page with no address of its own (the 404 page): kept out of the index, with no canonical URL. */
   noindex?: boolean;
+  /** The page's name in the breadcrumb trail, when it differs from the section's. */
+  crumb?: string;
+  /** A guide or spec page: described to search engines as a technical article. */
+  article?: { headline: string; modified: string | null; section: string };
 }
 
 const {
   title,
   description = 'Text Tables (.txtab): plain text tables that describe themselves. CSV rows plus system lines for types, units, totals, sources and relations.',
   noindex = false,
+  crumb,
+  article,
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const site = Astro.site!;
 const path = Astro.url.pathname;
+const canonical = new URL(path, site).href;
+const home = new URL('/', site).href;
+const image = new URL('/og.png', site).href;
+const imageAlt = 'Text Tables: a .txtab file whose system lines describe the CSV rows under them — types, units, totals, notes';
 const guidePages = loadSection('guide').length;
 const specPages = loadSection('spec').length;
 
@@ -27,15 +40,62 @@ const nav = [
   { href: '/agents/', key: 'a', before: '', after: 'gents' },
   { href: 'https://github.com/boligolov/txtab', key: 'h', before: 'git', after: 'ub' },
 ];
-const isHome = path === '/';
-const jsonLd = isHome && {
-  '@context': 'https://schema.org',
+
+// Structured data for search engines: what the site is (home), where a page sits (breadcrumbs), what a doc page is.
+const SECTION_NAMES: Record<string, string> = { guide: 'Guide', spec: 'Specification', agents: 'For agents', playground: 'Playground' };
+const parts = path.split('/').filter(Boolean);
+const crumbs = [{ name: 'Text Tables', url: home }];
+parts.forEach((p, i) => {
+  const last = i === parts.length - 1;
+  crumbs.push({ name: last && crumb ? crumb : SECTION_NAMES[p] ?? p, url: new URL('/' + parts.slice(0, i + 1).join('/') + '/', site).href });
+});
+const website = {
   '@type': 'WebSite',
+  '@id': home + '#website',
   name: 'Text Tables',
-  alternateName: 'txtab',
-  url: canonical,
-  description,
+  alternateName: ['txtab', '.txtab'],
+  url: home,
+  description: 'Text Tables (.txtab): plain text tables that describe themselves. CSV rows plus system lines for types, units, totals, sources and relations.',
+  inLanguage: 'en',
 };
+const graph: object[] = [];
+if (path === '/') {
+  graph.push(website, {
+    '@type': 'CreativeWork',
+    name: 'Text Tables 0.1 specification',
+    alternateName: 'txtab',
+    url: new URL('/spec/', site).href,
+    description: 'A line-oriented text format for tables: CSV/TSV rows plus system lines for schema, units, aggregates, metadata, SQL, notes and charts. File extension .txtab, MIME type text/txtab.',
+    license: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    version: '0.1',
+    codeRepository: 'https://github.com/boligolov/txtab',
+    isPartOf: { '@id': home + '#website' },
+  });
+} else if (!noindex) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.url })),
+  });
+  if (article) {
+    graph.push({
+      '@type': 'TechArticle',
+      headline: article.headline,
+      description,
+      url: canonical,
+      inLanguage: 'en',
+      articleSection: article.section,
+      ...(article.modified ? { dateModified: article.modified } : {}),
+      license: 'https://creativecommons.org/publicdomain/zero/1.0/',
+      image,
+      isPartOf: { '@id': home + '#website' },
+    });
+  }
+}
+// JSON in a <script>: no "<", ">" or "&" that could end it early
+const jsonLd = graph.length
+  ? JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
+      .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
+  : null;
 ---
 
 <!doctype html>
@@ -47,16 +107,26 @@ const jsonLd = isHome && {
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta property="og:site_name" content="Text Tables" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    {article?.modified && <meta property="article:modified_time" content={article.modified} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     <meta name="theme-color" content="#151a1d" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
-    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>

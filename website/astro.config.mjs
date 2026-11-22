@@ -22,14 +22,28 @@ function lastmod(url) {
   }
 }
 
+// A hint for crawlers: the home page, then the section indexes and the playground, then the pages of the guide and the spec.
+function priority(url) {
+  const path = url.slice(site.length);
+  if (path === '' || path === '/') return 1.0;
+  if (/^\/(guide|spec)\/$/.test(path)) return 0.9;
+  if (path === '/playground/' || path === '/guide/introduction/') return 0.8;
+  if (path.startsWith('/guide/')) return 0.7;
+  return 0.6;
+}
+
 export default defineConfig({
   site,
   output: 'static',
   trailingSlash: 'always',
   integrations: [
     sitemap({
+      // only pages that may be indexed (the 404 page is noindex); scripts/check-site.mjs checks the list
+      filter: (page) => !/\/404\/?$/.test(page) && !page.endsWith('.txt'),
       serialize(item) {
         item.lastmod = lastmod(item.url);
+        item.changefreq = 'weekly';
+        item.priority = priority(item.url);
         return item;
       },
     }),

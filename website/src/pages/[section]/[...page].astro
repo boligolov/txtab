@@ -26,13 +26,12 @@ const toc = doc.headings.filter((h) => h.depth === 2);
 const other: Section = section === 'guide' ? 'spec' : 'guide';
 const colour = section === 'guide' ? 'c-cyan' : 'c-amber';
 const title = doc.slug ? `${navLabel(doc)} — Text Tables ${section}` : `Text Tables — ${SECTION_TITLES[section].toLowerCase()}`;
-const description =
-  section === 'guide'
-    ? `${doc.title}: a readable tour of Text Tables (.txtab), plain text tables that describe themselves.`
-    : `${doc.title}: the normative Text Tables (.txtab) specification for parsers, writers and validators.`;
+// search results and link previews show the page's opening paragraph (lib/docs.ts, describe)
+const description = doc.description;
+const article = { headline: doc.title, modified: doc.modified, section: SECTION_TITLES[section] };
 ---
 
-<Base title={title} description={description}>
+<Base title={title} description={description} crumb={doc.slug ? navLabel(doc) : undefined} article={article}>
   <div class="wrap doc">
     <aside class="doc-side">
       <nav class:list={['pane', colour]} aria-label={SECTION_TITLES[section]}>

@@ -1,5 +1,6 @@
 // Renders the repo-root guide/ and spec/ markdown into site pages.
 // The markdown stays the single source of truth; nothing here is copied into the site tree.
+import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { Marked, Parser, type Tokens } from 'marked';
@@ -30,6 +31,10 @@ export interface DocPage {
   title: string;
   html: string;
   headings: Heading[];
+  /** For search results and link previews: the page's opening paragraph, plain text, 70–200 characters. */
+  description: string;
+  /** ISO date of the last commit that touched the source, when git knows it. */
+  modified: string | null;
 }
 
 /** Repo root: the website is built from <repo>/website. TXTAB_ROOT overrides it for tests. */
@@ -205,10 +210,56 @@ export function loadSection(section: Section): DocPage[] {
       title: h1?.text ?? (slug || SECTION_TITLES[section]),
       html,
       headings,
+      description: describe(md, section, h1?.text ?? SECTION_TITLES[section]),
+      modified: lastModified(source),
     };
   });
   cache.set(section, pages);
   return pages;
+}
+
+// ---------------------------------------------------------------- search engines
+
+/** Markdown inline syntax → plain text: links keep their text, code and emphasis lose their marks. */
+export function plainText(md: string): string {
+  return md
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/(\*\*|\*)(\S[^*]*?)\1/g, '$2')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Cuts text to at most `max` characters at a word boundary, ending with "…" when cut. */
+export function clip(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const space = cut.lastIndexOf(' ');
+  return (space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.—-]+$/, '') + '…';
+}
+
+/** The page's description: its opening paragraph of prose (before the first ## heading; not a list, table, quote,
+ *  code or a short lead-in ending with ":"), 70–200 characters; otherwise a sentence made from the title. */
+export function describe(md: string, section: Section, title: string): string {
+  const intro = md.replace(/```[\s\S]*?```/g, '').split(/^## /m)[0];
+  const blocks = intro.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+  // a short lead-in to a code block ("…is one line:") says little; a long one is the page's real opening
+  const para = blocks.find((b) => !/^(#|[-*+] |\d+\. |\||>|<)/.test(b) && (!b.endsWith(':') || plainText(b).length >= 100));
+  const text = para ? clip(plainText(para).replace(/:$/, '.'), 200) : '';
+  if (text.length >= 70) return text;
+  const name = section === 'guide' ? 'the Text Tables guide' : 'the Text Tables specification';
+  const made = `${plainText(title)}, in ${name}: plain text tables that describe themselves.`;
+  return clip(text ? `${text} ${made}` : made, 200);
+}
+
+/** ISO date of the last commit touching a repo file, or null outside git. */
+export function lastModified(source: string): string | null {
+  try {
+    return execFileSync('git', ['log', '-1', '--format=%cI', '--', source], { cwd: repoRoot(), encoding: 'utf8' }).trim() || null;
+  } catch {
+    return null;
+  }
 }
 
 /** Short sidebar label: the title without a trailing "(`keyword`)" and without "Text Tables 0.1 — ". */
