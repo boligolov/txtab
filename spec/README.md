@@ -2,7 +2,7 @@
 
 The normative specification for people building Text Tables tools: parsers, writers, validators. It uses RFC 2119 keywords (**MUST** / **SHOULD** / **MAY**), pins parser behaviour and defines the error-code registry. The [guide](../guide/README.md) is the readable tour; this directory wins when the two differ.
 
-Status: draft. Decisions behind each rule are in [../decisions/](../decisions/README.md).
+Status: draft.
 
 | Topic | Document |
 | --- | --- |

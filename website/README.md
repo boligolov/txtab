@@ -11,7 +11,7 @@ The Text Tables website: a static [Astro](https://astro.build) site served by Cl
 | `/llms.txt` | `src/pages/llms.txt.ts` |
 | `/playground/` | `src/pages/playground.astro`, `src/scripts/playground.ts`: drop a file, see what the parser sees |
 
-The markdown is the single source of truth: edit `guide/` or `spec/`, not the site. Page order in the sidebar follows the links in each section's `README.md`. Relative links between `.md` files become site URLs; links to `decisions/`, `fixtures/` and other repo paths go to GitHub. Heading ids follow GitHub's rules, so `file.md#heading` anchors work in both places.
+The markdown is the single source of truth: edit `guide/` or `spec/`, not the site. Page order in the sidebar follows the links in each section's `README.md`. Relative links between `.md` files become site URLs; links to `fixtures/` and other repo paths go to GitHub. Heading ids follow GitHub's rules, so `file.md#heading` anchors work in both places.
 
 ## The TypeScript parser
 

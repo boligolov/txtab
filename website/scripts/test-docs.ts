@@ -17,9 +17,9 @@ eq(rewriteHref('tables.md', 'guide'), '/guide/tables/', 'same section');
 eq(rewriteHref('tables.md#rows', 'spec'), '/spec/tables/#rows', 'with hash');
 eq(rewriteHref('../spec/README.md', 'guide'), '/spec/', 'other readme');
 eq(rewriteHref('../spec/', 'guide'), '/spec/', 'other dir');
-eq(rewriteHref('../decisions/0001-prefix-and-keywords.md', 'spec'),
-  'https://github.com/boligolov/txtab/blob/master/decisions/0001-prefix-and-keywords.md', 'decision');
-eq(rewriteHref('../decisions/', 'spec'), 'https://github.com/boligolov/txtab/tree/master/decisions', 'decisions dir');
+eq(rewriteHref('../fixtures/fixtures.yaml', 'spec'),
+  'https://github.com/boligolov/txtab/blob/master/fixtures/fixtures.yaml', 'repo file');
+eq(rewriteHref('../fixtures/', 'spec'), 'https://github.com/boligolov/txtab/tree/master/fixtures', 'repo dir');
 eq(rewriteHref('#x', 'spec'), '#x', 'fragment');
 eq(rewriteHref('https://a.b/c.md', 'spec'), 'https://a.b/c.md', 'absolute');
 eq(slugify('Computed columns (`formula`)'.replace(/`/g, '')), 'computed-columns-formula', 'slug');

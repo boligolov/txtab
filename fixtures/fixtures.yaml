@@ -1,4 +1,4 @@
-# Text Tables fixture corpus. error_kinds MUST equal spec/errors.md. See plan/02-fixtures.md.
+# Text Tables fixture corpus. error_kinds MUST equal spec/errors.md. See fixtures/README.md.
 error_kinds:
 - prefix-invalid
 - kv-malformed

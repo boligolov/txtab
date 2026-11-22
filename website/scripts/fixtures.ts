@@ -1,5 +1,5 @@
 // Runs the TypeScript parser against the shared corpus: node scripts/fixtures.ts [filter]
-// Walks fixtures/fixtures.yaml (plan/02-fixtures.md) and checks every expectation the parser can answer.
+// Walks fixtures/fixtures.yaml (fixtures/README.md) and checks every expectation the parser can answer.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { loadAll } from 'js-yaml';

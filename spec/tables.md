@@ -34,7 +34,7 @@ Every table, including a single one, starts with a `P table` line. The lines tha
 
 - `1` — the table's data starts with a header row of column names; `0` — it does not. Any other value is `value-invalid` (FAIL).
 - Default `1`.
-- A table key only ([decision 0015](../decisions/0015-header-per-table.md)): it describes this table's data, not the file. On the first line it is `key-misplaced` (WARN, ignored).
+- A table key only: it describes this table's data, not the file. On the first line it is `key-misplaced` (WARN, ignored).
 - For an inline table the data section is the header row (when `header=1`), then `rows` records. For a `reference=` table it says whether the external file starts with a header row.
 - It decides how `column` lines bind to the data: by header cell with `header=1`, by `index=` with `header=0` ([columns.md](columns.md#binding-to-data)).
 

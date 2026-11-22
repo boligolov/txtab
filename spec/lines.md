@@ -10,7 +10,7 @@ keyword     = [a-z] [a-z0-9-]*
 
 - The space after P is mandatory. A line that starts with `P` immediately followed by a non-space character is not a system line: inside a block it starts the table's data section (see [file-structure.md](file-structure.md#reading)), so a header row such as `#id,name` is data.
 - The keyword is the text up to the next space or end of line. A first token that does not match `[a-z][a-z0-9-]*` and is not `--` is `keyword-malformed` (FAIL).
-- There are no sigils: every directive is named by a keyword ([decision 0001](../decisions/0001-prefix-and-keywords.md)).
+- There are no sigils: every directive is named by a keyword.
 
 ## Payload types
 

@@ -15,7 +15,7 @@ The first line and every `key=value` payload ([lines.md](lines.md)) use the same
 - A value without spaces **MUST NOT** be quoted.
 - A value with spaces **MUST** be wrapped in double quotes (`"`); a literal `"` inside is written `""`. No other escapes exist.
 - A token without `=`, or an unterminated quote, is `kv-malformed` (FAIL).
-- Keys are kebab-case ([decision 0005](../decisions/0005-kebab-case.md)). An unknown key **MUST** be ignored and **SHOULD** be reported (`key-unknown`, WARN). Custom keys **SHOULD** start with `x-`.
+- Keys are kebab-case. An unknown key **MUST** be ignored and **SHOULD** be reported (`key-unknown`, WARN). Custom keys **SHOULD** start with `x-`.
 - A key repeated in one line: last wins, `key-duplicate` (WARN).
 
 ## Keys

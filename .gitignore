@@ -9,3 +9,8 @@ website/public/skills/
 # Python bytecode (fixture generation scripts)
 __pycache__/
 *.pyc
+
+# Internal notes: decisions, plan and summary stay with the authors, out of the public repository
+SUMMARY.md
+plan/
+decisions/

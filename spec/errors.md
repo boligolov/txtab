@@ -1,6 +1,6 @@
 # Error codes
 
-The single normative list of Text Tables error and warning codes. Codes are kebab-case ([decision 0005](../decisions/0005-kebab-case.md)).
+The single normative list of Text Tables error and warning codes. Codes are kebab-case.
 
 **Severity**
 

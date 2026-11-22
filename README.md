@@ -31,11 +31,11 @@ id,amount
 
 | Path | What |
 | --- | --- |
-| [SUMMARY.md](SUMMARY.md) | Everything decided so far, on one page |
-| [decisions/](decisions/README.md) | Decision log |
 | [guide/](guide/README.md) | Guide for people who work with tables (draft) |
 | [spec/](spec/README.md) | Normative specification for tool builders (draft) |
-| [plan/](plan/README.md) | Migration plan from ExCSV |
+| [fixtures/](fixtures/README.md) | Shared test corpus: every implementation must pass it |
+| [skills/txtab/](skills/txtab/SKILL.md) | Agent skill for reading and writing Text Tables |
+| [website/](website/README.md) | texttables.dev, with the TypeScript parser behind the playground |
 
 ## Prior work
 
