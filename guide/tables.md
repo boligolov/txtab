@@ -15,7 +15,7 @@ Every table starts with a `table` line — even when the file has only one.
 | `reference` | Where the data is when it isn't in this file |
 | `storage` | `rows` (the default) or `columns` — see [Archives](archive.md) |
 | `data-size` | Roughly how many bytes the data takes unpacked, for planning |
-| `delim`, `quote`, `null`, `encoding` | This table's own dialect, overriding the first line |
+| `delim`, `quote`, `null`, `encoding` | This table's own settings, overriding the first line's; a key it doesn't set comes from the first line |
 
 ## Several tables in one file
 

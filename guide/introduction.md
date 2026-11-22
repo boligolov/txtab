@@ -26,8 +26,8 @@ Reading a Text Tables file never rewrites a value, never fills a blank, never "c
 
 Every layer is optional. Start with the first line, then name your tables, then add types, then totals, then SQL — and stop wherever it's useful enough.
 
-- **The first line** — names the format and the CSV dialect: delimiter, quote, header row, encoding.
-- **Tables** (`table`) — each table declares how many rows it has, optionally a name, and where its data is.
+- **The first line** — names the format and holds the file's global settings: delimiter, quote, null marker, encoding. Every table uses them unless it sets its own.
+- **Tables** (`table`) — each table declares how many rows it has and whether they start with a header row, optionally a name and where its data is; it can override any global setting for itself.
 - **Columns** (`column`) — types, units and currencies, formats, allowed values, analytical roles (*id*, *measure*, *time*), relations to other tables, computed columns.
 - **Aggregates** (`agg-*`) — sum, average, min, max, counts — written down, so the total is a fact in the file.
 - **Metadata** (`meta-*`) — source, author, license, the date the data is current as of, and what one row *is*.

@@ -29,7 +29,7 @@ The first line and every `key=value` payload ([lines.md](lines.md)) use the same
 | `quote` | MAY | `none` | Default quote character for all tables |
 | `null` | MAY | — | Default extra null marker for all tables |
 
-`delim`, `quote`, `null` and `encoding` are defaults: a `P table` line **MAY** override each of them for its table ([tables.md](tables.md)). `name`, `rows`, `header`, `columns`, `reference`, `storage`, `section-size` and `data-size` are table keys; on the first line they are `key-misplaced` (WARN, ignored). In particular `header` on the first line has no effect: each table's own `header`, or its default `1`, applies ([tables.md](tables.md#header)).
+`delim`, `quote`, `null` and `encoding` are global settings: a `P table` line **MAY** override each of them for its table ([tables.md](tables.md#dialect-overrides)). For each of these keys a table uses, in order: its own value, the first line's value, the default in the table above. `name`, `rows`, `header`, `columns`, `reference`, `storage`, `section-size` and `data-size` are table keys; on the first line they are `key-misplaced` (WARN, ignored). In particular `header` on the first line has no effect: each table's own `header`, or its default `1`, applies ([tables.md](tables.md#header)).
 
 ### `texttables`
 

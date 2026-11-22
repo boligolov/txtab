@@ -23,7 +23,7 @@ interface Line {
 
 const lines: Line[] = [
   { kw: 'texttables=0.1', rest: ' delim=comma', label: 'first line', all: true,
-    say: 'Names the format and the default CSV dialect for every table. Everything before the first space, here #, is the prefix every system line starts with.' },
+    say: 'Names the format and holds the global settings every table uses unless it sets its own. Everything before the first space, here #, is the prefix every system line starts with.' },
   { kw: 'meta-source', rest: ' shop_db.orders', label: 'metadata', strip: 'source',
     say: 'Where the data came from. It travels with the rows instead of living in a README.' },
   { kw: 'table', rest: ' name=orders rows=3 header=1', label: 'table', strip: 'rows', head: true, rows: [0, 1, 2],

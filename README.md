@@ -16,7 +16,8 @@ id,amount
 2,550.50
 ```
 
-- The first line names the format and the CSV dialect; everything before its first space (`#` here) is the file's system prefix.
+- The first line names the format and holds the global settings (delimiter, quote, null marker, encoding); everything before its first space (`#` here) is the file's system prefix.
+- A table can override any global setting on its own `table` line; what it doesn't set comes from the first line.
 - Every system line is `<prefix> <keyword> <payload>`; comments are `<prefix> -- text`.
 - Each table starts with `table` and declares its own row count; data can live inline, in an external CSV/TSV file, or column by column inside a `.txtab.zip` archive.
 
