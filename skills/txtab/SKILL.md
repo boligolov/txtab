@@ -133,4 +133,4 @@ Read [references/writing.md](references/writing.md) before you create, convert, 
 
 ## Tools, if installed
 
-Optional; everything above works without them. The `txtab` CLI (`txtab-go`, `txtab-python`) offers `txtab verify FILE`, `txtab peek ARCHIVE`, `txtab sql <dialect> FILE` and `txtab chart FILE`. The specification is at [texttables.dev](https://texttables.dev) and in `spec/` of [github.com/boligolov/txtab](https://github.com/boligolov/txtab).
+Optional; everything above works without them. The `txtab` CLI (`txtab-go`, `txtab-python`) offers `txtab verify FILE`, `txtab peek ARCHIVE`, `txtab sql <dialect> FILE` and `txtab chart FILE`. The specification is at [texttables.dev](https://texttables.dev) and in `spec/` of [github.com/boligolov/texttables](https://github.com/boligolov/texttables).
