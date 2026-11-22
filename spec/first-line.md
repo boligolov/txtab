@@ -67,4 +67,4 @@ Any other value is the literal quote character. Inside a quoted value the quote 
 
 ### `null`
 
-An additional non-empty string that also means null, for example `null=NA` or `null=\N`. An empty field is always null.
+An additional string that also means null, for example `null=NA` or `null=\N`. An empty field is always null; `null=""` adds no marker.

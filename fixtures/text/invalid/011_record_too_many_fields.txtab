@@ -1,4 +1,4 @@
-# texttables=0.1
+# texttables=0.1 quote=double
 # table rows=1
 id,name
 1,Alice,extra

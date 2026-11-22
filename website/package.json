@@ -5,13 +5,14 @@
   "private": true,
   "scripts": {
     "sync-skill": "node scripts/sync-skill.mjs",
-    "test": "node scripts/test-docs.ts",
+    "test": "node scripts/test-docs.ts && node scripts/fixtures.ts",
     "predev": "node scripts/sync-skill.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/sync-skill.mjs && node scripts/test-docs.ts",
+    "prebuild": "node scripts/sync-skill.mjs && npm test",
     "build": "astro build",
     "preview": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "fixtures": "node scripts/fixtures.ts"
   },
   "engines": {
     "node": ">=22.18"
@@ -23,6 +24,7 @@
     "marked": "^17.0.5"
   },
   "devDependencies": {
+    "js-yaml": "^4.1.0",
     "wrangler": "^4.80.0"
   },
   "overrides": {

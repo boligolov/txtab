@@ -701,6 +701,8 @@ error_kinds:
     parse: ok
     warnings:
     - note-unresolved
+    - note-unresolved
+    - note-unresolved
     tables:
     - notes:
         count: 3

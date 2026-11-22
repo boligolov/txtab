@@ -1,0 +1,172 @@
+---
+import Base from '../layouts/Base.astro';
+import { EXAMPLES } from '../scripts/examples';
+---
+
+<Base title="Playground — Text Tables" description="Check a .txtab, .txtab.zip or CSV file in your browser: tables, columns, aggregates, notes, SQL, errors and warnings. Nothing is uploaded.">
+  <section class="wrap intro">
+    <h1>playground</h1>
+    <p>Drop a <code>.txtab</code> with the CSV files it references, a <code>.txtab.zip</code>, or a plain <code>.csv</code> to have it described. The parser runs in your browser; nothing is uploaded.</p>
+  </section>
+
+  <section class="wrap" aria-label="Playground">
+    <div class="window">
+      <div class="titlebar">
+        <span class="light rose" aria-hidden="true"></span><span class="light sand" aria-hidden="true"></span><span class="light cyan" aria-hidden="true"></span>
+        <span class="cmd">txtab verify <span id="pg-file">—</span></span>
+      </div>
+
+      <div class="panes">
+        <div class="pane c-cyan input">
+          <p class="pt"><span class="n">¹</span>input</p>
+          <label class="drop" id="pg-drop">
+            <input type="file" id="pg-files" multiple accept=".txtab,.zip,.csv,.tsv,.txt" />
+            <span class="big">drop files here</span>
+            <span class="muted">or <u>choose files</u> — a .txtab and its CSVs, a .txtab.zip, or a .csv</span>
+          </label>
+          <div class="examples">
+            <span class="muted">examples:</span>
+            {Object.entries(EXAMPLES).map(([k, e]) => <button type="button" class="chip" data-example={k}>{e.label}</button>)}
+          </div>
+          <details id="pg-paste">
+            <summary>paste text</summary>
+            <label class="sr" for="pg-text">File text</label>
+            <textarea id="pg-text" rows="10" spellcheck="false"></textarea>
+            <button type="button" class="btn" id="pg-parse">parse <span aria-hidden="true">↵</span></button>
+          </details>
+        </div>
+
+        <div class="pane c-amber status" aria-live="polite">
+          <p class="pt"><span class="n">²</span>status</p>
+          <div id="pg-status"><p class="muted">Loading…</p></div>
+        </div>
+      </div>
+
+      <div class="pane c-sand convert wide" id="pg-convert" hidden>
+        <p class="pt">csv → txtab</p>
+        <div id="pg-convert-body"></div>
+      </div>
+
+      <div class="pane c-rose wide">
+        <p class="pt"><span class="n">³</span>problems</p>
+        <div id="pg-diags"></div>
+      </div>
+
+      <div class="pane c-violet wide">
+        <p class="pt"><span class="n">⁴</span>tables</p>
+        <div id="pg-tables"></div>
+      </div>
+
+      <div class="panes">
+        <div class="pane c-blue sqlpane">
+          <p class="pt"><span class="n">⁵</span>sql</p>
+          <div id="pg-sql"></div>
+        </div>
+        <div class="pane c-cyan sourcepane">
+          <p class="pt"><span class="n">⁶</span>source</p>
+          <div id="pg-source"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { mount } from '../scripts/playground';
+  mount();
+</script>
+
+<style>
+  .intro { padding-top: 48px; padding-bottom: 28px; }
+  .intro h1 { margin: 0 0 10px; font-size: 32px; color: var(--bright); }
+  .intro p { margin: 0; color: var(--soft); max-width: 760px; }
+  .intro code { color: var(--hit-text); }
+
+  .window { --under: var(--surface); background: var(--surface); border: 1px solid #2a3337; border-radius: 12px; padding-bottom: 16px; }
+  .titlebar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
+  .light { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .light.rose { background: var(--rose); }
+  .light.sand { background: var(--sand); }
+  .light.cyan { background: var(--cyan); }
+  .cmd { flex: 1; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #pg-file { color: var(--text); }
+
+  .panes { padding: 26px 16px 0; display: flex; flex-wrap: wrap; gap: 26px 16px; align-items: stretch; }
+  .wide { margin: 26px 16px 0; padding: 18px 16px 14px; }
+  .input { flex: 1.2 1 440px; padding: 18px 16px 14px; display: flex; flex-direction: column; gap: 14px; }
+  .status { flex: 1 1 320px; padding: 18px 16px 14px; }
+  .sqlpane { flex: 1 1 380px; padding: 18px 16px 14px; min-width: 0; }
+  .sourcepane { flex: 1.6 1 520px; padding: 18px 0 14px; min-width: 0; }
+
+  .drop {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    min-height: 130px; border: 1px dashed var(--border-strong); border-radius: 8px; text-align: center; padding: 16px; cursor: pointer;
+  }
+  .drop:hover, .drop.over { border-color: var(--cyan); background: var(--sel-bg); }
+  .drop:focus-within { outline: 1px solid var(--cyan); outline-offset: 2px; }
+  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .drop .big { font-size: 16px; color: var(--bright); }
+  .muted { color: var(--muted); }
+  .examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+  .chip { font: inherit; font-size: 13px; color: var(--text); background: var(--head); border: 1px solid transparent; border-radius: 4px; padding: 6px 10px; cursor: pointer; min-height: 32px; }
+  .chip:hover { color: var(--bright); border-color: var(--cyan); }
+  details summary { cursor: pointer; color: var(--soft); font-size: 13px; padding: 4px 0; }
+  textarea {
+    display: block; width: 100%; margin: 8px 0 10px; font: inherit; font-size: 12.5px; line-height: 1.5; color: var(--text);
+    background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; resize: vertical;
+  }
+  textarea:focus { outline: 1px solid var(--cyan); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* rendered by the script */
+  .status :global(.verdict) { margin: 0 0 12px; font-size: 18px; font-weight: 700; }
+  :global(.verdict.ok) { color: var(--cyan); }
+  :global(.verdict.warn) { color: var(--sand); }
+  :global(.verdict.bad) { color: var(--rose); }
+  .window :global(dl.kv) { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; font-size: 13px; }
+  .window :global(dl.kv dt) { color: var(--muted); }
+  .window :global(dl.kv dd) { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+  .window :global(.facts) { margin-bottom: 16px; }
+
+  .window :global(ul.diags) { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+  .window :global(ul.diags li) { display: grid; grid-template-columns: 48px minmax(0, 260px) minmax(0, 200px) 1fr; gap: 4px 12px; padding: 4px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  @media (max-width: 800px) { .window :global(ul.diags li) { grid-template-columns: 48px 1fr; } }
+  .window :global(ul.diags .sev) { font-weight: 700; }
+  .window :global(ul.diags li.fail .sev) { color: var(--rose); }
+  .window :global(ul.diags li.warn .sev) { color: var(--sand); }
+  .window :global(ul.diags .code) { color: var(--text); }
+  .window :global(ul.diags .jump) { font: inherit; color: var(--blue); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+  .window :global(ul.diags .jump:hover) { text-decoration: underline; }
+  .window :global(ul.diags .where) { color: var(--muted); }
+  .window :global(ul.diags .msg) { color: var(--soft); }
+
+  .window :global(.tabs) { display: flex; flex-wrap: wrap; gap: 0 18px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+  .window :global(.tab) { font: inherit; font-size: 13px; background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: 10px 4px; cursor: pointer; min-height: 44px; }
+  .window :global(.tab[aria-selected="true"]) { color: var(--violet); border-bottom-color: var(--violet); }
+  .window :global(.grid-wrap) { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 12px; max-height: 520px; overflow-y: auto; }
+  .window :global(table.grid) { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  .window :global(table.grid th), .window :global(table.grid td) { padding: 4px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  .window :global(table.grid thead tr:first-child th) { background: var(--head); color: var(--bright); position: sticky; top: 0; }
+  .window :global(table.grid tr.types th) { color: var(--muted); font-weight: 400; font-size: 11.5px; background: var(--surface); }
+  .window :global(table.grid .rn) { color: var(--faint); text-align: right; }
+  .window :global(table.grid tr.agg td) { color: var(--amber); border-top: 1px solid var(--border); }
+  .window :global(table.grid .null) { color: var(--faint); }
+  .window :global(table.grid .note-dot) { color: var(--rose); margin-left: 6px; cursor: help; }
+  .window :global(table.grid td.has-note) { background: rgba(236, 138, 156, 0.08); }
+  .window :global(table.cols td.other) { color: var(--muted); white-space: normal; min-width: 200px; }
+  .window :global(h3) { font-size: 13px; font-weight: 400; color: var(--violet); margin: 18px 0 8px; }
+  .window :global(ul.plain) { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+  .window :global(ul.plain li) { padding: 3px 0; }
+  .window :global(.tag) { color: var(--bg); background: var(--violet); border-radius: 3px; padding: 0 6px; font-size: 11.5px; }
+  .window :global(.bad) { color: var(--rose); }
+  .window :global(pre.sql) { margin: 10px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; color: var(--text); }
+  .window :global(label.row) { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+  .window :global(select) { font: inherit; font-size: 13px; color: var(--text); background: var(--head); border: 1px solid var(--border-strong); border-radius: 4px; padding: 6px 8px; min-height: 36px; }
+  .window :global(pre.src) { margin: 0; padding: 0 0 4px; font-size: 12.5px; line-height: 1.6; overflow: auto; max-height: 520px; }
+  .window :global(pre.src .sl) { display: block; padding-right: 16px; }
+  .window :global(pre.src .sl.warn) { background: rgba(230, 209, 106, 0.1); }
+  .window :global(pre.src .sl.fail) { background: rgba(236, 138, 156, 0.16); }
+  .window :global(pre.src .sl.flash) { outline: 1px solid var(--amber); }
+  .window :global(pre.src .ln) { display: inline-block; width: 4.5ch; margin-right: 1.5ch; text-align: right; color: var(--faint); user-select: none; }
+  .convert :global(p) { margin: 0 0 12px; color: var(--soft); }
+</style>

@@ -9,8 +9,24 @@ The Text Tables website: a static [Astro](https://astro.build) site served by Cl
 | `/agents/` | `src/pages/agents.astro` |
 | `/skills/txtab.zip`, `/skills/txtab/…` | the repo-root `skills/txtab/`, copied by `scripts/sync-skill.mjs` (generated, git-ignored) |
 | `/llms.txt` | `src/pages/llms.txt.ts` |
+| `/playground/` | `src/pages/playground.astro`, `src/scripts/playground.ts`: drop a file, see what the parser sees |
 
 The markdown is the single source of truth: edit `guide/` or `spec/`, not the site. Page order in the sidebar follows the links in each section's `README.md`. Relative links between `.md` files become site URLs; links to `decisions/`, `fixtures/` and other repo paths go to GitHub. Heading ids follow GitHub's rules, so `file.md#heading` anchors work in both places.
+
+## The TypeScript parser
+
+`src/lib/txtab/` is a Text Tables parser in TypeScript with no dependencies beyond `fflate`; the playground uses it in the browser.
+
+| File | What |
+| --- | --- |
+| `parse.ts` | `.txtab` bytes → `Doc`: recognition, encodings, first line, blocks, records by count with recovery, columns, aggregates, notes, links, charts, SQL; the first FAIL stops it |
+| `open.ts` | Opens `reference=` files and `storage=columns` directories through a `Source` |
+| `archive.ts`, `zip.ts` | `.txtab.zip`: main file, entries, ZIP64, the ZIP comment. Store and Deflate only: BZIP2, LZMA, Deflate64 and Zstandard are not decoded yet |
+| `sql.ts` | Statements for a target dialect, in execution order |
+| `describe.ts` | Plain CSV → a `.txtab` that describes it (types inferred, aggregates computed) |
+| `errors.ts` | The error-code registry of `spec/errors.md` |
+
+`npm run fixtures` runs it against `../fixtures/fixtures.yaml`.
 
 ## Commands
 
@@ -19,7 +35,8 @@ Node 22.18 or later (the tests run TypeScript directly).
 ```sh
 npm install
 npm run dev       # local server; syncs the skill first
-npm test          # renders every guide/spec page and checks internal links and anchors
+npm test          # docs links and anchors, then the fixture corpus
+npm run fixtures  # the TypeScript parser against ../fixtures (optional filter: npm run fixtures -- archive/)
 npm run build     # sync skill + test + build to dist/
 npm run deploy    # build and deploy with wrangler
 ```
