@@ -1,0 +1,210 @@
+// Renders the repo-root guide/ and spec/ markdown into site pages.
+// The markdown stays the single source of truth; nothing here is copied into the site tree.
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, posix } from 'node:path';
+import { Marked, Parser, type Tokens } from 'marked';
+
+export const REPO = 'https://github.com/boligolov/txtab';
+export const BRANCH = 'master';
+export const SECTIONS = ['guide', 'spec'] as const;
+export type Section = (typeof SECTIONS)[number];
+
+export const SECTION_TITLES: Record<Section, string> = {
+  guide: 'Guide',
+  spec: 'Specification',
+};
+
+export interface Heading {
+  depth: number;
+  id: string;
+  text: string;
+}
+
+export interface DocPage {
+  section: Section;
+  /** '' for the section's README (the index page). */
+  slug: string;
+  /** Path of the source file relative to the repo root, e.g. 'guide/tables.md'. */
+  source: string;
+  url: string;
+  title: string;
+  html: string;
+  headings: Heading[];
+}
+
+/** Repo root: the website is built from <repo>/website. TXTAB_ROOT overrides it for tests. */
+export function repoRoot(): string {
+  return process.env.TXTAB_ROOT ?? join(process.cwd(), '..');
+}
+
+export function pageUrl(section: Section, slug: string): string {
+  return slug ? `/${section}/${slug}/` : `/${section}/`;
+}
+
+// ---------------------------------------------------------------- links
+
+/** Rewrites a markdown link as written in <section>/*.md to a site URL or a GitHub URL. */
+export function rewriteHref(href: string, section: Section): string {
+  if (/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(href)) return href;
+  const hashAt = href.indexOf('#');
+  const path = hashAt >= 0 ? href.slice(0, hashAt) : href;
+  const hash = hashAt >= 0 ? href.slice(hashAt) : '';
+  if (!path) return hash;
+  const resolved = posix.normalize(posix.join(section, path));
+  const doc = resolved.match(/^(guide|spec)(?:\/(?:([^/]+)\.md)?)?$/);
+  if (doc) {
+    const slug = doc[2] && doc[2] !== 'README' ? doc[2] : '';
+    return pageUrl(doc[1] as Section, slug) + hash;
+  }
+  if (resolved.startsWith('..')) return href;
+  const isDir = resolved.endsWith('/') || !/\.[^/]+$/.test(resolved);
+  const clean = resolved.replace(/\/$/, '');
+  return `${REPO}/${isDir ? 'tree' : 'blob'}/${BRANCH}/${clean}${hash}`;
+}
+
+// ---------------------------------------------------------------- headings
+
+/** GitHub-style heading id, so anchors written for GitHub keep working on the site. */
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, '')
+    .replace(/ /g, '-');
+}
+
+// ---------------------------------------------------------------- code
+
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const KEYWORD = /^[a-z][a-z0-9-]*$/;
+const KV_KEYWORDS = new Set(['table', 'column', 'note', 'link', 'chart']);
+
+/** Prefix of a Text Tables snippet, or null when the block does not look like one. */
+export function snippetPrefix(text: string): string | null {
+  const first = text.split('\n').find((l) => l.trim() !== '') ?? '';
+  const m = first.replace(/^﻿/, '').match(/^(\S{1,8}) (\S+)/);
+  if (!m) return null;
+  if (m[2].startsWith('texttables=')) return m[1];
+  if (m[1] === '#' && (KEYWORD.test(m[2]) || m[2] === '--')) return '#';
+  return null;
+}
+
+/** Colours system lines of a Text Tables snippet: prefix, keyword, `--` comments. */
+export function highlightTxtab(text: string, prefix: string): string {
+  return text
+    .split('\n')
+    .map((line) => {
+      if (line === prefix) return `<span class="t-pfx">${esc(prefix)}</span>`;
+      if (!line.startsWith(prefix + ' ')) return `<span class="t-data">${esc(line)}</span>`;
+      const rest = line.slice(prefix.length + 1);
+      const sp = rest.indexOf(' ');
+      const word = sp >= 0 ? rest.slice(0, sp) : rest;
+      const tail = sp >= 0 ? rest.slice(sp) : '';
+      const pfx = `<span class="t-pfx">${esc(prefix)}</span> `;
+      if (word === '--') return `${pfx}<span class="t-comment">${esc(rest)}</span>`;
+      if (word.startsWith('texttables=')) {
+        return `${pfx}<span class="t-kw">${esc(word)}</span>${highlightKv(tail)}`;
+      }
+      if (!KEYWORD.test(word)) return `<span class="t-data">${esc(line)}</span>`;
+      // key=value payloads get coloured; free text (meta-*), positional (agg-*) and SQL stay plain.
+      const body = KV_KEYWORDS.has(word) ? highlightKv(tail) : `<span class="t-text">${esc(tail)}</span>`;
+      return `${pfx}<span class="t-kw">${esc(word)}</span>${body}`;
+    })
+    .join('\n');
+}
+
+function highlightKv(tail: string): string {
+  return tail.replace(/(\s)([A-Za-z][A-Za-z0-9-]*)=("(?:[^"]|"")*"|\S*)|([^\s]+|\s+)/g, (all, sp, k, v, other) => {
+    if (k) return `${sp}<span class="t-key">${esc(k)}</span>=<span class="t-val">${esc(v)}</span>`;
+    return esc(other ?? all);
+  });
+}
+
+// ---------------------------------------------------------------- rendering
+
+function makeMarked(section: Section, headings: Heading[]) {
+  const seen = new Map<string, number>();
+  const marked = new Marked({ gfm: true });
+  marked.use({
+    walkTokens(token) {
+      if (token.type === 'link' || token.type === 'image') {
+        (token as Tokens.Link).href = rewriteHref((token as Tokens.Link).href, section);
+      }
+    },
+    renderer: {
+      heading(this: { parser: Parser }, { tokens, depth }: Tokens.Heading) {
+        const html = this.parser.parseInline(tokens);
+        const text = this.parser.parseInline(tokens, this.parser.textRenderer);
+        let id = slugify(text);
+        const n = seen.get(id) ?? 0;
+        seen.set(id, n + 1);
+        if (n) id = `${id}-${n}`;
+        headings.push({ depth, id, text });
+        if (depth === 1) return `<h1 id="${id}">${html}</h1>\n`;
+        return `<h${depth} id="${id}"><a class="anchor" href="#${id}" aria-hidden="true" tabindex="-1">#</a>${html}</h${depth}>\n`;
+      },
+      code({ text, lang }: Tokens.Code) {
+        const language = (lang ?? '').trim().split(/\s+/)[0];
+        const prefix = ['', 'txtab', 'text'].includes(language) ? snippetPrefix(text) : null;
+        const body = prefix ? highlightTxtab(text, prefix) : esc(text);
+        const cls = prefix ? 'language-txtab' : language ? `language-${esc(language)}` : '';
+        return `<pre class="code"><code${cls ? ` class="${cls}"` : ''}>${body}</code></pre>\n`;
+      },
+    },
+  });
+  return marked;
+}
+
+export function renderMarkdown(md: string, section: Section) {
+  const headings: Heading[] = [];
+  const raw = makeMarked(section, headings).parse(md, { async: false }) as string;
+  const html = raw.replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, '</table></div>');
+  return { html, headings };
+}
+
+// ---------------------------------------------------------------- pages
+
+/** Pages of a section in the order the section's README links them; README first. */
+export function sectionOrder(section: Section): string[] {
+  const dir = join(repoRoot(), section);
+  const files = readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'README.md');
+  const readme = readFileSync(join(dir, 'README.md'), 'utf8');
+  const linked: string[] = [];
+  for (const m of readme.matchAll(/\]\(([A-Za-z0-9_-]+)\.md(?:#[^)]*)?\)/g)) {
+    if (files.includes(`${m[1]}.md`) && !linked.includes(m[1])) linked.push(m[1]);
+  }
+  const rest = files.map((f) => f.slice(0, -3)).filter((s) => !linked.includes(s)).sort();
+  return ['', ...linked, ...rest];
+}
+
+const cache = new Map<Section, DocPage[]>();
+
+export function loadSection(section: Section): DocPage[] {
+  const hit = cache.get(section);
+  if (hit) return hit;
+  const pages = sectionOrder(section).map((slug) => {
+    const source = `${section}/${slug || 'README'}.md`;
+    const md = readFileSync(join(repoRoot(), source), 'utf8');
+    const { html, headings } = renderMarkdown(md, section);
+    const h1 = headings.find((h) => h.depth === 1);
+    return {
+      section,
+      slug,
+      source,
+      url: pageUrl(section, slug),
+      title: h1?.text ?? (slug || SECTION_TITLES[section]),
+      html,
+      headings,
+    };
+  });
+  cache.set(section, pages);
+  return pages;
+}
+
+/** Short sidebar label: the title without a trailing "(`keyword`)" and without "Text Tables 0.1 — ". */
+export function navLabel(page: DocPage): string {
+  if (!page.slug) return 'Overview';
+  return page.title.replace(/\s*\(.*\)\s*$/, '').replace(/^Text Tables [\d.]+ — /, '');
+}

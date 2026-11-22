@@ -1,0 +1,10 @@
+// Static site on Cloudflare Workers (assets only, no server code).
+// textab.dev is an alias: redirect it to texttables.dev with a Cloudflare redirect rule.
+{
+	"name": "texttables-website",
+	"compatibility_date": "2026-11-01",
+	"assets": {
+		"directory": "./dist",
+		"not_found_handling": "404-page"
+	}
+}

@@ -1,0 +1,246 @@
+---
+import Base from '../layouts/Base.astro';
+
+// The live file: each system line says which cells it describes.
+// head = header row, rows/cols = whole rows/columns (0-based, data rows only), cells = [row, col] pairs.
+interface Line {
+  kw: string;
+  rest: string;
+  label: string;
+  say: string;
+  head?: boolean;
+  rows?: number[];
+  cols?: number[];
+  cells?: [number, number][];
+}
+
+const lines: Line[] = [
+  { kw: 'texttables=0.1', rest: ' delim=comma header=1', label: 'first line', head: true,
+    say: 'Names the format and the CSV dialect. Everything before the first space, here #, is the prefix every system line starts with.' },
+  { kw: 'meta-source', rest: ' shop_db.orders', label: 'metadata',
+    say: 'Where the data came from. It travels with the rows instead of living in a README.' },
+  { kw: 'table', rest: ' name=orders rows=3', label: 'table', rows: [0, 1, 2],
+    say: 'Every table declares its row count. A reader knows exactly where the data ends, and a cut-off file is noticed.' },
+  { kw: 'meta-grain', rest: ' one row per order', label: 'metadata', rows: [0, 1, 2],
+    say: 'What one row is. Counting orders and counting rows are now the same question.' },
+  { kw: 'column', rest: ' name=id type=long role=id', label: 'column', cols: [0],
+    say: 'An id: count it, join on it, never sum it.' },
+  { kw: 'column', rest: ' name=status type=string enum=paid|refunded', label: 'column', cols: [1],
+    say: 'The allowed values, written down.' },
+  { kw: 'column', rest: ' name=amount type=decimal unit=USD role=measure agg=sum', label: 'column', cols: [2],
+    say: 'Exact decimals, in US dollars, meant to be summed.' },
+  { kw: 'agg-sum', rest: ' ,,1050.50', label: 'aggregate', cols: [2],
+    say: '500.00 + 300.50 + 250.00 = 1050.50, written in the file. Show someone the first rows and the total still covers all of them.' },
+  { kw: 'note', rest: ' key=1003 col=status text="Refund pending"', label: 'note', cells: [[2, 1]],
+    say: 'A remark pinned to one cell by the row id, so it stays put when the table is sorted.' },
+];
+const header = ['id', 'status', 'amount'];
+const data = [
+  ['1001', 'paid', '500.00'],
+  ['1002', 'paid', '300.50'],
+  ['1003', 'refunded', '250.00'],
+];
+const start = 7;
+
+function lit(l: Line, r: number, c: number): boolean {
+  if (r < 0) return !!l.head || (l.cols ?? []).includes(c);
+  return (l.rows ?? []).includes(r) || (l.cols ?? []).includes(c) || (l.cells ?? []).some(([a, b]) => a === r && b === c);
+}
+const cellsOf = (l: Line) => {
+  const out: string[] = [];
+  [header, ...data].forEach((row, i) => row.forEach((_, c) => { if (lit(l, i - 1, c)) out.push(`${i - 1}:${c}`); }));
+  return out.join(' ');
+};
+
+const readers = [
+  { name: 'pandas', code: 'pd.read_csv("orders.txtab", comment="#")' },
+  { name: 'R', code: 'read.csv("orders.txtab", comment.char = "#")' },
+  { name: 'DuckDB', code: "SELECT * FROM read_csv('orders.txtab', comment = '#')" },
+  { name: 'shell', code: "grep -v '^# ' orders.txtab" },
+];
+---
+
+<Base title="Text Tables — plain text tables that describe themselves">
+  <section class="wrap hero">
+    <div class="hero-text">
+      <p class="eyebrow">Text Tables 0.1 · draft · <span class="ext">.txtab</span></p>
+      <h1>Plain text tables that describe themselves.</h1>
+      <p class="lead">CSV rows, plus a few lines that say what they mean: types, units, totals, where the data came from, how tables join. Any CSV tool still reads it.</p>
+      <div class="actions">
+        <a class="btn" href="/guide/">read the guide</a>
+        <a class="btn ghost" href="/spec/">spec</a>
+      </div>
+      <p class="hint">Hover, tap or tab through the lines of the file — each one points at what it describes.</p>
+    </div>
+
+    <figure class="term" aria-labelledby="term-name">
+      <figcaption class="term-bar">
+        <span class="dot" aria-hidden="true"></span><span class="dot" aria-hidden="true"></span><span class="dot" aria-hidden="true"></span>
+        <span id="term-name">orders.txtab</span>
+      </figcaption>
+      <div class="term-body" id="live">
+        {lines.map((l, i) => (
+          <button
+            type="button"
+            class:list={['ln', { on: i === start }]}
+            aria-pressed={i === start ? 'true' : 'false'}
+            data-cells={cellsOf(l)}
+            data-label={l.label}
+            data-say={l.say}
+          ><span class="t-pfx">#</span> <span class="t-kw">{l.kw}</span><span class="t-text">{l.rest}</span></button>
+        ))}
+        {[header, ...data].map((row, i) => (
+          <div class:list={['row', { hdr: i === 0 }]}>
+            {row.map((v, c) => (
+              <Fragment><span class:list={['cell', { hit: lit(lines[start], i - 1, c) }]} data-at={`${i - 1}:${c}`}>{v}</span>{c < row.length - 1 && <span class="sep">,</span>}</Fragment>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div class="term-say" aria-live="polite">
+        <p class="say-label" id="say-label">{lines[start].label}</p>
+        <p class="say-text" id="say-text">{lines[start].say}</p>
+      </div>
+    </figure>
+  </section>
+
+  <section class="band" aria-label="What it replaces">
+    <div class="wrap band-row">
+      <span>data.csv</span><span class="op" aria-hidden="true">+</span>
+      <span>README.md</span><span class="op" aria-hidden="true">+</span>
+      <span>“ask Anna what amount means”</span><span class="arrow" aria-hidden="true">→</span>
+      <strong>data.txtab</strong>
+    </div>
+  </section>
+
+  <section class="wrap block">
+    <h2>Reads with anything</h2>
+    <p class="sub">A one-table file is ordinary CSV to any tool that skips comment lines. Several tables in one file? Read them with a Text Tables tool, or slice by the declared row counts.</p>
+    <div class="cards">
+      {readers.map((r) => (
+        <div class="card">
+          <p class="card-label">{r.name}</p>
+          <code>{r.code}</code>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap block features">
+    <div>
+      <p class="tag"># table</p>
+      <h3>Several tables, one file</h3>
+      <p>Orders and customers side by side, joined by <code>references=</code>. Or one small file describing CSVs that stay untouched next to it.</p>
+      <a href="/guide/tables/">tables →</a>
+    </div>
+    <div>
+      <p class="tag"># agg-sum</p>
+      <h3>Totals that survive a preview</h3>
+      <p>Sums and counts are written down for all rows. Paste the first fifty into a chat and the total is still right.</p>
+      <a href="/guide/aggregates/">aggregates →</a>
+    </div>
+    <div>
+      <p class="tag"># meta-grain</p>
+      <h3>Context for agents</h3>
+      <p>What a row is, which column is money, what never to sum — read in a few lines, before touching the data.</p>
+      <a href="/agents/">agents →</a>
+    </div>
+    <div>
+      <p class="tag"># sql-pre-data</p>
+      <h3>SQL that comes along</h3>
+      <p>The <code>CREATE TABLE</code>, the keys and a query, per database dialect, in the same file as the rows they load.</p>
+      <a href="/guide/sql/">sql →</a>
+    </div>
+    <div>
+      <p class="tag"># note</p>
+      <h3>Remarks on cells</h3>
+      <p>Pin a note to a cell, row, column or the whole file. Keyed by the row id, it stays put when the table is sorted.</p>
+      <a href="/guide/notes/">notes →</a>
+    </div>
+    <div>
+      <p class="tag">.txtab.zip</p>
+      <h3>Big and wide</h3>
+      <p>Zip it; the schema rides in the archive comment, readable without unzipping. Wide tables can be stored column by column.</p>
+      <a href="/guide/archive/">archives →</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const live = document.getElementById('live');
+  const label = document.getElementById('say-label');
+  const text = document.getElementById('say-text');
+  if (live && label && text) {
+    const buttons = Array.from(live.querySelectorAll<HTMLButtonElement>('button.ln'));
+    const cells = Array.from(live.querySelectorAll<HTMLElement>('.cell'));
+    const pick = (b: HTMLButtonElement) => {
+      if (b.classList.contains('on')) return;
+      for (const x of buttons) {
+        x.classList.toggle('on', x === b);
+        x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+      }
+      const lit = new Set((b.dataset.cells ?? '').split(' ').filter(Boolean));
+      for (const c of cells) c.classList.toggle('hit', lit.has(c.dataset.at ?? ''));
+      label.textContent = b.dataset.label ?? '';
+      text.textContent = b.dataset.say ?? '';
+    };
+    for (const b of buttons) {
+      b.addEventListener('mouseenter', () => pick(b));
+      b.addEventListener('focus', () => pick(b));
+      b.addEventListener('click', () => pick(b));
+    }
+  }
+</script>
+
+<style>
+  .hero { display: flex; flex-wrap: wrap; gap: 48px 56px; align-items: flex-start; padding-top: 48px; padding-bottom: 72px; }
+  .hero-text { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 22px; padding-top: 12px; }
+  .eyebrow { margin: 0; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow .ext { text-transform: none; color: var(--accent); }
+  h1 { margin: 0; font-size: clamp(32px, 4.4vw, 44px); line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; color: var(--bright); }
+  .lead { margin: 0; font-size: 17px; line-height: 1.7; color: var(--soft); }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; padding-top: 6px; }
+  .hint { margin: 0; font-size: 13px; color: var(--muted); }
+
+  .term { flex: 1.25 1 520px; min-width: 0; margin: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .term-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
+  #term-name { padding-left: 8px; }
+  .term-body { padding: 14px 4px; font-size: 13.5px; line-height: 1.6; overflow-x: auto; }
+  .ln {
+    display: block; width: 100%; min-width: max-content; text-align: left; background: transparent; border: 0; margin: 0;
+    padding: 2px 12px; font: inherit; color: var(--text); white-space: pre; cursor: default; border-radius: 4px;
+  }
+  .ln:focus-visible { outline: 2px solid var(--kw); outline-offset: -2px; }
+  .ln.on { background: var(--line); }
+  .row { padding: 2px 12px; white-space: pre; color: var(--soft); }
+  .row.hdr { color: var(--muted); }
+  .cell { border-radius: 3px; transition: background-color 0.12s, color 0.12s; }
+  .cell.hit { background: var(--accent-soft); color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent-edge); }
+  .sep { color: var(--faint); }
+  .term-say { border-top: 1px solid var(--border); padding: 16px 18px 18px; min-height: 104px; }
+  .say-label { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+  .say-text { margin: 0; font-size: 14px; line-height: 1.6; }
+
+  .band { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg-band); }
+  .band-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; padding-top: 36px; padding-bottom: 36px; font-size: 16px; color: var(--muted); }
+  .band-row .op { color: var(--faint); }
+  .band-row .arrow { color: var(--accent); }
+  .band-row strong { color: var(--bright); }
+
+  .block { padding-top: 64px; }
+  h2 { margin: 0 0 12px; font-size: 24px; color: var(--bright); }
+  .sub { margin: 0 0 24px; color: var(--soft); max-width: 680px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .card-label { margin: 0; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .card code { font-family: inherit; font-size: 13px; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px 32px; padding-bottom: 24px; }
+  .features > div { display: flex; flex-direction: column; gap: 10px; }
+  .tag { margin: 0; color: var(--accent); font-size: 13px; }
+  h3 { margin: 0; font-size: 18px; color: var(--bright); }
+  .features p:not(.tag) { margin: 0; color: var(--soft); font-size: 14px; line-height: 1.7; }
+  .features code { font-family: inherit; color: var(--kw); }
+  .features a { font-size: 14px; align-self: flex-start; padding: 4px 0; }
+</style>

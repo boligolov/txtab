@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+
+const files = [
+  { path: 'SKILL.md', what: 'When to use the skill and the workflow: find the prefix, read the system lines, load rows by count.' },
+  { path: 'references/format.md', what: 'The vocabulary in short: first line, keywords, attributes, error levels.' },
+  { path: 'references/writing.md', what: 'Writing and converting: choosing a prefix, row counts, aggregates, notes.' },
+  { path: 'references/archives.md', what: '.txtab.zip: the main file, column storage, the ZIP comment.' },
+  { path: 'scripts/read_txtab.py', what: 'A minimal reader with no dependencies beyond the Python standard library.' },
+];
+---
+
+<Base title="Text Tables for agents" description="An agent skill for reading and writing Text Tables (.txtab): metadata first, rows by count, totals and units from the file.">
+  <div class="wrap page">
+    <article class="prose">
+      <h1>For agents</h1>
+      <p>A Text Tables file answers most questions about itself before a single row is read: how many rows, what a row is, which column is money and in what currency, what the totals are, which values are known to be wrong. An agent that reads the system lines first works faster, uses less context and stops summing ids.</p>
+
+      <h2 id="skill">The txtab skill</h2>
+      <p>A ready-made skill teaches an agent to read and write <code>.txtab</code> and <code>.txtab.zip</code>. It works with Claude and any agent that loads skills in the <code>SKILL.md</code> format.</p>
+
+      <pre class="code"><code><span class="t-comment"># from the repository</span>
+npx skills add boligolov/txtab
+
+<span class="t-comment"># or by hand</span>
+mkdir -p ~/.claude/skills          <span class="t-comment"># or your agent's skills folder</span>
+curl -LO https://texttables.dev/skills/txtab.zip
+unzip txtab.zip -d ~/.claude/skills/</code></pre>
+
+      <p><a class="btn" href="/skills/txtab.zip" download>download txtab.zip</a></p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>File</th><th>What it covers</th></tr></thead>
+          <tbody>
+            {files.map((f) => (
+              <tr><td><a href={`/skills/txtab/${f.path}`}><code>{f.path}</code></a></td><td>{f.what}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="without-the-skill">Without the skill</h2>
+      <p>Point the agent at the system lines yourself. Two shell lines find the prefix and list everything that describes the data, with line numbers:</p>
+      <pre class="code"><code>P=$(head -1 orders.txtab | sed 's/^\xEF\xBB\xBF//' | cut -d' ' -f1)
+awk -v p="$P " 'index($0, p) == 1 || $0 == substr(p, 1, length(p) - 1) &#123; print NR": "$0 &#125;' orders.txtab</code></pre>
+      <p>Then tell it the rules that matter most:</p>
+      <ul>
+        <li>Each <code># table</code> line declares <code>rows=</code>: read exactly that many records after the header.</li>
+        <li><code>agg-*</code> lines describe all declared rows; trust them over a sum of a preview.</li>
+        <li><code>role=id</code> columns are counted and joined, never summed; <code>agg=avg</code> measures are not summed either.</li>
+        <li><code>unit=</code> with a currency code is money; never add up different currencies.</li>
+      </ul>
+
+      <h2 id="writing-for-agents">Writing for agents</h2>
+      <p>When you export data an agent will read, the lines that help most are <code>meta-grain</code> (what one row is), <code>type=</code> and <code>unit=</code> on every column, <code>role=</code> and <code>agg=</code> on measures, and the aggregates. See <a href="/guide/metadata/">metadata</a>, <a href="/guide/columns/">columns</a> and <a href="/guide/aggregates/">aggregates</a> in the guide.</p>
+
+      <p class="muted">A list of every page in plain text for crawlers and agents: <a href="/llms.txt">/llms.txt</a>.</p>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: 24px; max-width: calc(820px + 64px); }
+  .muted { color: var(--muted); font-size: 13px; }
+  .prose .btn { color: var(--accent-ink); }
+</style>

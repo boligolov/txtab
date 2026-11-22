@@ -1,0 +1,77 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = 'Text Tables (.txtab): plain text tables that describe themselves. CSV rows plus system lines for types, units, totals, sources and relations.',
+  noindex = false,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/guide/', label: 'guide' },
+  { href: '/spec/', label: 'spec' },
+  { href: '/agents/', label: 'agents' },
+];
+const isHome = path === '/';
+const jsonLd = isHome && {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Text Tables',
+  alternateName: 'txtab',
+  url: canonical,
+  description,
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content="Text Tables" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#0c0f10" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href="/" aria-label="Text Tables home"><span class="p" aria-hidden="true">#</span><span>txtab</span></a>
+        <nav class="site-nav" aria-label="Main">
+          {nav.map((n) => (
+            <a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
+          ))}
+          <a href="https://github.com/boligolov/txtab">github</a>
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>texttables.dev · specification <a href="https://github.com/boligolov/txtab/blob/master/LICENSE.md">CC0</a></span>
+        <span>Text Tables 0.1 · draft · a new take on <a href="https://excsv.dev">ExCSV</a></span>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://texttables.dev/sitemap-index.xml

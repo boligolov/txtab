@@ -1,0 +1,78 @@
+---
+// Guide and spec pages, rendered from the repo-root guide/*.md and spec/*.md.
+import Base from '../../layouts/Base.astro';
+import { loadSection, navLabel, REPO, BRANCH, SECTIONS, SECTION_TITLES, type DocPage, type Section } from '../../lib/docs';
+
+export function getStaticPaths() {
+  return SECTIONS.flatMap((section) =>
+    loadSection(section).map((doc) => ({
+      params: { section, page: doc.slug || undefined },
+      props: { doc },
+    })),
+  );
+}
+
+interface Props {
+  doc: DocPage;
+}
+
+const { doc } = Astro.props;
+const section: Section = doc.section;
+const pages = loadSection(section);
+const i = pages.findIndex((p) => p.url === doc.url);
+const prev = i > 0 ? pages[i - 1] : undefined;
+const next = i < pages.length - 1 ? pages[i + 1] : undefined;
+const toc = doc.headings.filter((h) => h.depth === 2);
+const other: Section = section === 'guide' ? 'spec' : 'guide';
+const title = doc.slug ? `${navLabel(doc)} — Text Tables ${section}` : `Text Tables — ${SECTION_TITLES[section].toLowerCase()}`;
+const description =
+  section === 'guide'
+    ? `${doc.title}: a readable tour of Text Tables (.txtab), plain text tables that describe themselves.`
+    : `${doc.title}: the normative Text Tables (.txtab) specification for parsers, writers and validators.`;
+---
+
+<Base title={title} description={description}>
+  <div class="wrap doc">
+    <aside class="doc-side">
+      <nav aria-label={SECTION_TITLES[section]}>
+        <h2>{SECTION_TITLES[section]}</h2>
+        <ol>
+          {pages.map((p) => (
+            <li>
+              <a href={p.url} aria-current={p.url === doc.url ? 'page' : undefined}>{navLabel(p)}</a>
+              {p.url === doc.url && toc.length > 1 && (
+                <ul class="toc" aria-label="On this page">
+                  {toc.map((h) => (
+                    <li><a href={`#${h.id}`}>{h.text}</a></li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <nav aria-label="More">
+        <h2>See also</h2>
+        <ul>
+          <li><a href={`/${other}/`}>{SECTION_TITLES[other]}</a></li>
+          <li><a href={`${REPO}/tree/${BRANCH}/decisions`}>Decisions</a></li>
+          <li><a href={`${REPO}/tree/${BRANCH}/fixtures`}>Fixtures</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <article class="doc-main">
+      <p class="crumbs"><a href={`/${section}/`}>{section}</a>{doc.slug && <span> / {doc.slug}</span>}</p>
+      <div class="prose" set:html={doc.html} />
+      <nav class="pager" aria-label="Pages">
+        {prev ? (
+          <a class="prev" href={prev.url}><small>← previous</small>{navLabel(prev)}</a>
+        ) : <span />}
+        {next && (
+          <a class="next" href={next.url}><small>next →</small>{navLabel(next)}</a>
+        )}
+      </nav>
+      <p class="edit"><a href={`${REPO}/blob/${BRANCH}/${doc.source}`}>{doc.source} on GitHub</a></p>
+    </article>
+  </div>
+</Base>
