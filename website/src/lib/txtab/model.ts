@@ -63,7 +63,10 @@ export interface SqlLine {
   dialect: string;
   version: string | null;
   known: boolean;
+  /** The inline statement; '' when the line names a script with reference=. */
   statement: string;
+  /** The .sql file named by reference=, or null for an inline statement. */
+  reference: string | null;
   /** Zero-based table index, -1 for the file block. */
   table: number;
 }

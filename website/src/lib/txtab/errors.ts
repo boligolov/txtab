@@ -83,6 +83,7 @@ export const CODES: Record<string, [Severity, VerifyRule]> = {
   'sql-dialect-family': W(),
   'sql-version-mismatch': W(),
   'sql-no-match': W(),
+  'sql-reference-not-found': W('never'),
   'ddl-column-mismatch': W('never'),
   // notes and links
   'note-malformed': F(),

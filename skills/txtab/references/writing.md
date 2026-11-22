@@ -38,7 +38,7 @@ id,amount
 - **Money**: `unit=<ISO 4217>`; per-row currency → `unit=@cur` and leave money aggregates empty.
 - **Relations**: `references=<table>.<column>` on the referring column; name the target table.
 - **Compute `agg-*` from the rows you write**, one value per physical column, nulls excluded; leave a position empty when it doesn't apply. Never estimate.
-- **SQL**: `sql-pre-data <dialect> CREATE TABLE …`, then keys and indexes as `sql-post-data <dialect> …`, one statement per line. Generic SQL is `ansi`. A foreign key goes in its own table's block.
+- **SQL**: `sql-pre-data <dialect> CREATE TABLE …`, then keys and indexes as `sql-post-data <dialect> …`, one statement per line; a long script goes in a `.sql` file next to the data as `sql-pre-data <dialect> reference=schema.sql`. Generic SQL is `ansi`. A foreign key goes in its own table's block.
 - **Notes**: `note text="…"` with `key=` (when the table has a `role=id` column) rather than `row=`. A note about the whole file goes before the first `table` without an address. Keep notes few.
 - **Comments**: `# -- text`. Hyphens, never underscores, in keywords and keys (`len-max`, `agg-count-distinct`).
 - **Recommended order in a table block**: `table`, `meta-*`, `column`, `chart`, `note`/`link`, `sql-*`, `agg-*`.

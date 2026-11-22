@@ -5,5 +5,5 @@ export { warnings } from './model.ts';
 export { parse, verifyOk, isNull, idCell, safeUrl, parseTemplate, expandTemplate, SUPPORTED_VERSIONS } from './parse.ts';
 export { openTable, type OpenResult, type Source } from './open.ts';
 export { parseArchive, type ArchiveResult, type CommentInfo } from './archive.ts';
-export { applySql, matchKind } from './sql.ts';
+export { applySql, checkSqlReferences, matchKind, readScript, type Applied, type Statement } from './sql.ts';
 export { parseFormula } from './formula.ts';

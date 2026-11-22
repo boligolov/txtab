@@ -30,6 +30,17 @@ txtab sql postgres --section post-data data.txtab
 
 Tools only print SQL; they never connect to your database. One line holds one statement.
 
+## Long scripts: `reference=`
+
+A stored procedure or a fifty-statement migration doesn't belong on one line. Put it in a `.sql` file next to the data and point at it:
+
+```
+# sql-pre-data postgres reference=schema.sql
+# sql-post-data postgres reference=indexes.sql
+```
+
+The script runs where its line stands, in the same order as inline statements, and it can be as long and multi-line as you like. It's plain UTF-8 SQL in the line's dialect. If the file is missing, tools warn and skip that line — the data and everything else still read fine. In a `.txtab.zip`, ship the `.sql` file inside the archive.
+
 ## SQL in the file block
 
 Statements before the first table belong to the whole file — `CREATE SCHEMA`, `CREATE EXTENSION`. Statements in a table block belong to that table.

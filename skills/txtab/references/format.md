@@ -56,7 +56,7 @@ Line 1, `table`, `column`, `chart`, `note`, `link` use one grammar: tokens separ
 | `column` | key=value | One column's schema |
 | `agg-<name>` | a row in the table's dialect | Aggregate, one value per physical column |
 | `meta-<key>` | raw text (empty = flag) | Metadata: `source`, `author`, `comment`, `grain`, `created`, `exported`, `as-of`, `license`, `tool`, `tags`, any other |
-| `sql-pre-data` / `sql-post-data` | `<dialect>[-<version>] <statement>` | DDL before / after loading data; one statement per line; file order |
+| `sql-pre-data` / `sql-post-data` | `<dialect>[-<version>] <statement>` or `<dialect> reference=<file.sql>` | DDL before / after loading data; one statement per line, or a whole script from a file (missing file: `sql-reference-not-found`, skip the line); file order |
 | `sql-dql` | same | Query for provenance; never run |
 | `note` | key=value | Remark: `text=` + optional `col`/`row`/`key` |
 | `link` | key=value | URL for one cell: `href=`, `col=`, `row=`/`key=` |

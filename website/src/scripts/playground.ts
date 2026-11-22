@@ -1,5 +1,5 @@
 // The playground: parse dropped files in the browser and show what the parser sees. Nothing leaves the page.
-import { applySql, openTable, parse, parseArchive, verifyOk, isNull, parseTemplate, expandTemplate, safeUrl } from '../lib/txtab/index.ts';
+import { applySql, checkSqlReferences, openTable, parse, parseArchive, verifyOk, isNull, parseTemplate, expandTemplate, safeUrl } from '../lib/txtab/index.ts';
 import type { ArchiveResult, Diagnostic, Doc, OpenResult, Source, Table } from '../lib/txtab/index.ts';
 import { describeCsv } from '../lib/txtab/describe.ts';
 import { sniffBom, decoderFor } from '../lib/txtab/text.ts';
@@ -77,6 +77,10 @@ interface Run {
   opened: Record<number, OpenResult>;
   converted: { from: string; text: string } | null;
   gap: string | null;
+  /** Where reference= files come from: the dropped files, or the archive's entries. */
+  source: Source | null;
+  /** sql-reference-not-found for scripts that were not dropped with the file. */
+  sqlDiags: Diagnostic[];
 }
 
 function analyse(name: string, files: Files, converted: Run['converted'] = null): Run | { notTxtab: string } {
@@ -112,7 +116,8 @@ function analyse(name: string, files: Files, converted: Run['converted'] = null)
       if (opened[t.index].gap) gap = opened[t.index].gap;
     }
   }
-  return { name, bytes, doc, archive, opened, converted, gap };
+  const sqlDiags = doc.ok ? checkSqlReferences(doc, src) : [];
+  return { name, bytes, doc, archive, opened, converted, gap, source: src, sqlDiags };
 }
 
 function decodeLoose(bytes: Uint8Array, encoding?: string | null): string {
@@ -135,6 +140,7 @@ function render(run: Run) {
   $('pg-file').textContent = run.name;
   const allDiags: Diagnostic[] = [...doc.diagnostics];
   for (const r of Object.values(run.opened)) for (const d of r.diagnostics) if (!allDiags.includes(d)) allDiags.push(d);
+  allDiags.push(...run.sqlDiags);
 
   // convert banner
   const conv = $('pg-convert');
@@ -348,10 +354,11 @@ function renderSql(run: Run) {
   const select = el('select', { id: 'pg-sql-target', 'aria-label': 'Target dialect' }, ...targets.map((t) => el('option', { value: t }, t))) as HTMLSelectElement;
   const outBox = el('div');
   const show = () => {
-    const a = applySql(doc, select.value);
+    const a = applySql(doc, select.value, { source: run.source });
     const dql = doc.sql.filter((l) => l.section === 'dql' && l.dialect === a.lines[0]?.dialect);
+    const terminated = (t: string) => (/;\s*$/.test(t) ? t.replace(/\s+$/, '') : t + ';');
     outBox.replaceChildren(
-      el('pre', { class: 'sql' }, ...a.lines.map((l) => el('span', {}, el('span', { class: 'muted' }, `-- ${l.section}, line ${l.line}${l.table >= 0 ? `, table ${label(doc.tables[l.table])}` : ''}\n`), l.statement + ';\n'))),
+      el('pre', { class: 'sql' }, ...a.statements.map(({ line: l, text }) => el('span', {}, el('span', { class: 'muted' }, `-- ${l.section}, line ${l.line}${l.table >= 0 ? `, table ${label(doc.tables[l.table])}` : ''}${l.reference ? `, ${l.reference}` : ''}\n`), terminated(text) + '\n'))),
       a.warnings.length ? el('p', { class: 'muted' }, a.warnings.map((w) => w.code).join(', ')) : '',
       dql.length ? el('p', { class: 'muted' }, `${dql.length} sql-dql line(s) for this dialect: shown in the source, never executed.`) : '',
     );
@@ -386,14 +393,26 @@ function renderSource(run: Run, diags: Diagnostic[]) {
       const rest = l.slice(P!.length + 1);
       const sp = rest.indexOf(' ');
       const kw = sp < 0 ? rest : rest.slice(0, sp);
-      line.append(el('span', { class: 't-pfx' }, P!), ' ', el('span', { class: kw === '--' ? 't-comment' : 't-kw' }, kw), sp < 0 ? '' : rest.slice(sp));
+      line.append(el('span', { class: 't-pfx' }, P!), ' ', el('span', { class: kw === '--' ? 't-comment' : 't-kw' }, kw));
+      if (sp >= 0) line.append(...payloadNodes(kw, rest.slice(sp)));
     } else if (n === 1 && P !== null) {
-      line.append(el('span', { class: 't-pfx' }, P), el('span', { class: 't-kw' }, l.slice(P.length)));
+      const sp1 = l.indexOf(' ', P.length + 1);
+      line.append(el('span', { class: 't-pfx' }, P), ' ', el('span', { class: 't-kw' }, sp1 < 0 ? l.slice(P.length + 1) : l.slice(P.length + 1, sp1)));
+      if (sp1 >= 0) line.append(...payloadNodes('texttables=', l.slice(sp1)));
     } else line.append(el('span', { class: 't-data' }, l));
     pre.append(line);
   });
   box.replaceChildren(pre);
   if (lines.length > MAX_SOURCE_LINES) box.append(el('p', { class: 'muted' }, `First ${MAX_SOURCE_LINES} of ${lines.length} lines.`));
+}
+
+// key=value payloads show their keys in violet, as on the rest of the site
+const KV_KEYWORDS = new Set(['table', 'column', 'note', 'link', 'chart']);
+function payloadNodes(kw: string, rest: string): (Node | string)[] {
+  if (!KV_KEYWORDS.has(kw) && !kw.startsWith('texttables=')) return [kw === '--' ? el('span', { class: 't-comment' }, rest) : rest];
+  return [...rest.matchAll(/([A-Za-z][\w-]*)=("(?:[^"]|"")*"|\S*)|(\s+|\S+)/g)].map((m) =>
+    m[1] ? el('span', {}, el('span', { class: 't-key' }, m[1]), '=', m[2]) : m[3],
+  );
 }
 
 function jumpTo(line: number) {

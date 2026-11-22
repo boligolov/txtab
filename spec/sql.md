@@ -23,11 +23,12 @@ The section names are those of `pg_dump --section`.
 
 ```
 P <keyword> <dialect>[-<version>] <statement>
+P <keyword> <dialect>[-<version>] reference=<path>
 ```
 
 - The first payload token is the **dialect**, mandatory: a lowercase ASCII identifier, optionally followed by `-<version>`; the version **MAY** contain dots (`postgres-17`, `mysql-8.4`, `clickhouse-24.3`). Missing: `sql-dialect-missing` (FAIL).
 - After one space, the rest of the line is the statement, raw text to end of line.
-- One line holds one statement. There are no continuation lines.
+- One line holds one statement. There are no continuation lines; longer scripts live in a file ([External scripts](#external-scripts-reference)).
 - Every line is self-contained: there is no file-level default dialect. Generic SQL uses `ansi`.
 
 ## Dialects
@@ -66,6 +67,20 @@ When a tool selects statements for target `D`, each line's token `L` is classifi
 
 Versions are compared as strings.
 
+## External scripts (`reference=`)
+
+```
+P sql-pre-data postgres reference=schema.sql
+P sql-post-data postgres reference="sql/keys and indexes.sql"
+```
+
+- When the text after the dialect token is a single `reference=<path>` token (tokenized as on the first line, quoted if it contains spaces), the line stands for the SQL script in that file instead of an inline statement. Anything else after it on the line is `kv-malformed` (FAIL).
+- The path follows the rules of `reference=` on a table ([tables.md](tables.md#reference--external-data)): relative to the directory of the file holding the line, never absolute and never escaping that directory (`reference-escapes-dir`, FAIL); inside a `.txtab.zip` it resolves against archive entries, then next to the archive.
+- The script is UTF-8 (a BOM is stripped) and written in the line's dialect. It **MAY** hold several statements and span many lines; splitting it into statements is the database client's job, as with any `.sql` file.
+- It takes the line's place in the execution order below, and matches a target dialect like an inline line.
+- Parsing never reads the script. A tool that needs it (to print, execute or verify) and cannot find it reports `sql-reference-not-found` (WARN, never escalated) and skips the line; nothing else in the file is affected.
+- Writers **SHOULD** keep short statements inline and use `reference=` for long scripts: procedures, migrations, generated DDL.
+
 ## Binding and order
 
 - `sql-*` in a table block belongs to that table. A foreign key is written in the block of the table that owns it, wherever the target table is in the file.
@@ -78,7 +93,7 @@ Versions are compared as strings.
 
 ## Tooling
 
-Text Tables tools do not run SQL against a database. `txtab sql <dialect> FILE` prints matching statements to stdout in the order above — warnings to stderr — and **MAY** print one section at a time (`--section pre-data|post-data`), like `pg_dump`.
+Text Tables tools do not run SQL against a database. `txtab sql <dialect> FILE` prints matching statements — a referenced script in place of its line — to stdout in the order above — warnings to stderr — and **MAY** print one section at a time (`--section pre-data|post-data`), like `pg_dump`.
 
 ## Computed columns in generated DDL
 

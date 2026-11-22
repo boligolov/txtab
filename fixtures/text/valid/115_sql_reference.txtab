@@ -1,0 +1,8 @@
+# texttables=0.1
+# sql-pre-data postgres CREATE SCHEMA IF NOT EXISTS shop
+# table name=orders rows=1
+# sql-pre-data postgres reference=115_sql_reference.schema.sql
+# sql-post-data postgres reference="115_sql_reference.keys.sql"
+# sql-dql postgres SELECT count(*) FROM shop.orders
+id,amount
+1,10.50

@@ -536,9 +536,19 @@ function run(bytes: Uint8Array, doc: Doc): void {
       if (!token || !SQL_TOKEN.test(token)) fail('sql-dialect-missing', `${kw} needs a dialect token first`, ln, ti);
       const s = splitDialect(token);
       if (!s.known) d.push(diag('sql-unknown-dialect', `unknown SQL dialect ${token}`, ln, ti));
+      let statement = sp2 < 0 ? '' : payload.slice(sp2 + 1);
+      let reference: string | null = null;
+      // sql.md#external-scripts-reference: a single reference=<path> token instead of a statement
+      if (statement.startsWith('reference=')) {
+        const r = tokenizeKv(statement);
+        if (r.error || r.pairs.length !== 1) fail('kv-malformed', r.error ?? 'reference= must be the only token after the dialect', ln, ti);
+        reference = r.pairs[0][1];
+        if (!reference || referenceEscapes(reference)) fail('reference-escapes-dir', `reference=${reference}`, ln, ti);
+        statement = '';
+      }
       const line: SqlLine = {
         line: ln, section: kw.slice(4) as SqlSection, token, dialect: s.dialect, version: s.version, known: s.known,
-        statement: sp2 < 0 ? '' : payload.slice(sp2 + 1), table: t ? t.index : -1,
+        statement, reference, table: t ? t.index : -1,
       };
       doc.sql.push(line);
       if (t) t.sql.push(line);

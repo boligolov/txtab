@@ -145,9 +145,10 @@ for (const e of entries) {
       }
     }
     if (x.apply) {
-      const a = applySql(doc, x.apply.target);
+      const a = applySql(doc, x.apply.target, { source });
       if (x.apply.order) eq('apply.order', a.lines.map((l) => l.line), x.apply.order);
       if (x.apply.warnings) eq('apply.warnings', sorted(a.warnings.map((w) => w.code)), sorted(x.apply.warnings));
+      if (x.apply.references) eq('apply.references', a.references, x.apply.references);
     }
     for (const [key, want] of Object.entries((x.open ?? {}) as Record<string, any>)) {
       const t = doc.tables.find((tt) => tt.name === key) ?? doc.tables[Number(key)];

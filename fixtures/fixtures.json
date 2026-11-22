@@ -67,6 +67,7 @@
   "sql-dialect-family",
   "sql-version-mismatch",
   "sql-no-match",
+  "sql-reference-not-found",
   "ddl-column-mismatch",
   "note-malformed",
   "note-missing-text",
@@ -2373,6 +2374,54 @@
    }
   },
   {
+   "id": "text/valid/115_sql_reference.txtab",
+   "exercises": [
+    "sql#external-scripts-reference"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "sql": {
+     "pre_data": 2,
+     "post_data": 1,
+     "dql": 1
+    },
+    "apply": {
+     "target": "postgres",
+     "order": [
+      2,
+      4,
+      5
+     ],
+     "warnings": [],
+     "references": [
+      "115_sql_reference.schema.sql",
+      "115_sql_reference.keys.sql"
+     ]
+    }
+   }
+  },
+  {
+   "id": "text/valid/116_sql_reference_not_found.txtab",
+   "exercises": [
+    "sql#external-scripts-reference"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "apply": {
+     "target": "ansi",
+     "order": [
+      4
+     ],
+     "warnings": [
+      "sql-reference-not-found"
+     ],
+     "references": []
+    }
+   }
+  },
+  {
    "id": "text/invalid/034_prefix_letter_first.txtab",
    "exercises": [
     "file-structure#the-prefix"
@@ -2622,6 +2671,26 @@
    "expect": {
     "parse": "fail",
     "error_kind": "formula-parse-error"
+   }
+  },
+  {
+   "id": "text/invalid/059_sql_reference_escapes_dir.txtab",
+   "exercises": [
+    "sql#external-scripts-reference"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "reference-escapes-dir"
+   }
+  },
+  {
+   "id": "text/invalid/060_sql_reference_malformed.txtab",
+   "exercises": [
+    "sql#external-scripts-reference"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "kv-malformed"
    }
   },
   {

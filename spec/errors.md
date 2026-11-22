@@ -119,6 +119,7 @@ The single normative list of Text Tables error and warning codes. Codes are keba
 | `sql-dialect-family` | WARN | — | Match kind `family`. |
 | `sql-version-mismatch` | WARN | — | Match kind `version-mismatch`; `--strict` skips the line. |
 | `sql-no-match` | WARN | — | No `sql-*` line matches the target dialect. |
+| `sql-reference-not-found` | WARN | never | The file named by a `sql-*` line's `reference=` is missing; the line is skipped. |
 | `ddl-column-mismatch` | WARN | never | DDL appears to disagree with the `column` set; best-effort detection only. |
 
 ## Notes and links
