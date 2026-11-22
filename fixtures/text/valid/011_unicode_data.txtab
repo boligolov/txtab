@@ -1,0 +1,6 @@
+# texttables=0.1 encoding=UTF-8
+# table rows=3
+id,name,city
+1,Łukasz,Wrocław
+2,Ольга,Київ
+3,李雷,北京

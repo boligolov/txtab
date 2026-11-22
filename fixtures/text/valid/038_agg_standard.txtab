@@ -1,0 +1,18 @@
+# texttables=0.1
+# table rows=3
+# column name=id type=int
+# column name=name type=string
+# column name=amount type=decimal
+# agg-count-nonnull 3,3,3
+# agg-count-null 0,0,0
+# agg-count-distinct 3,3,3
+# agg-sum ,,60.00
+# agg-avg ,,20.00
+# agg-min ,,10.00
+# agg-max ,,30.00
+# agg-len-min ,3,
+# agg-len-max ,5,
+id,name,amount
+1,Amy,10.00
+2,Bob,20.00
+3,Clara,30.00

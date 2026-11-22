@@ -1,0 +1,6 @@
+# texttables=0.1
+# table rows=1
+# column name=name type=string
+# agg-sum 10
+name
+Amy

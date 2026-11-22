@@ -1,0 +1,5 @@
+# texttables=0.1
+# table rows=1
+# column name=id type=int required
+id
+1

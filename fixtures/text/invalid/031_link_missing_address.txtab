@@ -1,0 +1,6 @@
+# texttables=0.1 header=1
+# table rows=1
+# column name=a type=string
+# link col=a href="https://example.com"
+a
+x

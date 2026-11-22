@@ -1,0 +1,7 @@
+# texttables=0.1
+# table rows=1
+# column name=id type=int
+# column name=amount type=decimal
+# agg-sum 10.00
+id,amount
+1,10.00

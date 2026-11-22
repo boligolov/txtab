@@ -1,0 +1,7 @@
+# texttables=0.1
+# table rows=1
+# meta-source warehouse
+# meta-pipeline-id 42
+# meta-x-internal-run nightly
+id
+1

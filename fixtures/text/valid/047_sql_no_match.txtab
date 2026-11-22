@@ -1,0 +1,5 @@
+# texttables=0.1
+# table rows=1
+# sql-pre-data mysql CREATE TABLE t (id INT PRIMARY KEY AUTO_INCREMENT)
+id
+1

@@ -1,0 +1,5 @@
+# texttables=0.1 null=NA
+# table rows=1
+# column name=code type=string default=AAA
+code
+NA

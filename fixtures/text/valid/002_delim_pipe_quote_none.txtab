@@ -1,0 +1,5 @@
+# texttables=0.1 delim=pipe quote=none
+# table rows=2
+id|status
+1|ok
+2|pending

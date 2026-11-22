@@ -1,0 +1,5 @@
+# texttables=0.1 delim=comma header=1
+# table rows=1 reference=015_data_in_reference_table.csv
+# column name=id type=int
+id,value
+1,10
