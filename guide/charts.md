@@ -34,4 +34,6 @@ Charts are drawable as plain text — in a terminal, a CI log, a diff, a model's
 txtab chart data.txtab --table orders --name top_categories
 ```
 
+To draw the same charts by hand, or have an AI assistant draw them, see [asciicharts](https://asciicharts.online/): bar, line, pie and other charts made of plain text characters, with bars to scale and aligned frames.
+
 Charts belong to one table. Charts across tables aren't defined yet.
