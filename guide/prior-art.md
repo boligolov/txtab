@@ -1,6 +1,6 @@
 # Prior art
 
-Text Tables is a new take on [ExCSV](https://github.com/boligolov/excsv) 0.6, which in turn stood on the shoulders of earlier work showing that a CSV can carry its own metadata — inline or next to it — without ceasing to be CSV. This page lists the ideas we borrowed, the ones we left out on purpose, and the ones still missing.
+Text Tables is a new take on [ExCSV](https://excsv.dev) 0.6, which in turn stood on the shoulders of earlier work showing that a CSV can carry its own metadata — inline or next to it — without ceasing to be CSV. This page lists the ideas we borrowed, the ones we left out on purpose, and the ones still missing.
 
 ✅ have · ◐ partly · ❌ not yet · 🚫 left out on purpose
 
