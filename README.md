@@ -22,7 +22,7 @@ id,amount
 
 | | |
 | --- | --- |
-| Status | Draft 0.1 — specification in progress |
+| Status | Draft 0.1 |
 | Extensions | `.txtab`, `.txtab.zip` |
 | MIME types | `text/txtab`, `application/txtab+zip` |
 | CLI | `txtab` |
@@ -33,8 +33,8 @@ id,amount
 | --- | --- |
 | [SUMMARY.md](SUMMARY.md) | Everything decided so far, on one page |
 | [decisions/](decisions/README.md) | Decision log |
-| [spec/](spec/README.md) | Normative specification (in progress) |
-| [guide/](guide/README.md) | Guide for people who work with tables (in progress) |
+| [guide/](guide/README.md) | Guide for people who work with tables (draft) |
+| [spec/](spec/README.md) | Normative specification for tool builders (draft) |
 | [plan/](plan/README.md) | Migration plan from ExCSV |
 
 ## Prior work
