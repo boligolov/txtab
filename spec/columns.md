@@ -37,8 +37,8 @@ For `storage=columns` the binding is by file: `<index>-<name>.col` ([archive.md]
 
 | Attribute | Meaning |
 | --- | --- |
-| `name` | Column identifier. **MUST NOT** contain spaces or `.`; **SHOULD** match `[A-Za-z_][A-Za-z0-9_-]*`. User data, not subject to kebab-case. |
-| `title` | Human-readable name (quoted if it contains spaces) |
+| `name` | Column identifier. **MUST** match `[A-Za-z_][A-Za-z0-9_]*` (`column-name-invalid`, FAIL). Used in references, formulas, link templates, charts, `.col` file names and generated DDL. |
+| `title` | Display name: any text, quoted if it contains spaces. With `header=1` it is what the header cell says (e.g. `title="Сумма (руб.)"`). |
 | `description` | Free-text description (quoted) |
 | `index` | Zero-based position; **MUST** when `header=0` |
 

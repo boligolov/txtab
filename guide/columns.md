@@ -10,6 +10,14 @@ This is where guessing ends. One `column` line per column tells anyone — a per
 
 Columns are optional. Describe the three that matter and skip the rest. With a header row, a column is matched to its header cell by `name` (or `title`), so the order of `column` lines doesn't matter. Without a header row, use `index=` (counting from zero).
 
+`name` is a plain identifier — Latin letters, digits and underscores (`customer_id`), the kind every database accepts without quotes. Whatever the header actually says goes into `title`:
+
+```
+# column name=amount title="Сумма (руб.)" type=decimal unit=RUB
+Сумма (руб.)
+1500.00
+```
+
 ## Type and format
 
 | Type | What it is |

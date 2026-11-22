@@ -52,7 +52,7 @@ The single normative list of Text Tables error and warning codes. Codes are keba
 | `tables-mismatch` | FAIL | — | The number of `P table` lines differs from `tables=` (or from 1 when it is absent). Always a failure: the file is incomplete or wrong. |
 | `tables-missing` | FAIL | — | More than one `P table` line without `tables=` on the first line. |
 | `table-missing-rows` | FAIL | — | `P table` without `rows=`. |
-| `table-name-invalid` | FAIL | — | `name=` does not match `[A-Za-z_][A-Za-z0-9_-]*`. |
+| `table-name-invalid` | FAIL | — | Table `name=` does not match `[A-Za-z_][A-Za-z0-9_]*`. |
 | `table-name-duplicate` | FAIL | — | Two tables with the same `name=`. |
 | `rows-mismatch` | WARN | → FAIL | The actual number of data records differs from `rows=`. |
 | `columns-mismatch` | WARN | → FAIL | The physical column count differs from `columns=`. |
@@ -76,6 +76,7 @@ The single normative list of Text Tables error and warning codes. Codes are keba
 | Code | Severity | Verify | Meaning |
 | --- | --- | --- | --- |
 | `column-missing-name` | FAIL | — | `header=1` and a `column` has no `name=`. |
+| `column-name-invalid` | FAIL | — | Column `name=` does not match `[A-Za-z_][A-Za-z0-9_]*`. |
 | `column-missing-index` | FAIL | — | `header=0` and a `column` has neither `index=` nor is computed. |
 | `column-malformed-attribute` | FAIL | — | A malformed `column` attribute. |
 | `column-unknown-attribute` | WARN | — | Unknown `column` attribute; ignored and preserved. |

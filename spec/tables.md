@@ -32,7 +32,7 @@ Every table, including a single one, starts with a `P table` line. The lines tha
 ## `name`
 
 - Optional, also when the file has several tables.
-- If present: **MUST** match `[A-Za-z_][A-Za-z0-9_-]*` (`table-name-invalid`, FAIL) and **MUST** be unique in the file (`table-name-duplicate`, FAIL). Names are user data and are not subject to kebab-case.
+- If present: **MUST** match `[A-Za-z_][A-Za-z0-9_]*` (`table-name-invalid`, FAIL) and **MUST** be unique in the file (`table-name-duplicate`, FAIL). Names are user data and are not subject to kebab-case.
 - A table without a name is addressed by its zero-based position among the file's tables. A table that is the target of `references=` **MUST** have a name ([columns.md](columns.md)).
 
 ## `columns`
