@@ -1,0 +1,4 @@
+# texttables=0.1 delim=comma delim=tab
+# table rows=1
+a	b
+1	2

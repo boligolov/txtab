@@ -1,0 +1,9 @@
+# texttables=0.1 tables=2
+# table name=orders rows=1
+# column name=customer_id type=long references=customers.id
+customer_id
+7
+# table name=customers rows=1
+# column name=id type=long role=id
+id
+7

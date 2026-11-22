@@ -1,0 +1,7 @@
+# texttables=0.1 tables=2
+# table name=t rows=1
+x
+1
+# table name=t rows=1
+y
+2

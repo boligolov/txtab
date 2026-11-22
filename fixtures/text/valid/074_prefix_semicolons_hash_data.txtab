@@ -1,0 +1,7 @@
+;; texttables=0.1
+;; table rows=2
+;; column name=tag type=string
+;; column name=count type=int
+tag,count
+# release,12
+# bugfix,30

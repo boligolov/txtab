@@ -12,7 +12,6 @@ error_kinds:
 - encoding-unknown
 - encoding-invalid-bytes
 - encoding-mismatch
-- line-malformed
 - keyword-malformed
 - keyword-unknown
 - column-in-file-block
@@ -276,15 +275,19 @@ error_kinds:
   - tables#reference--external-data
   expect:
     parse: ok
-    warnings:
-    - reference-not-found
+    warnings: []
+    open:
+      '0':
+        warnings:
+        - reference-not-found
 - id: text/valid/022_meta_duplicate.txtab
   ported_from: excsv:008_meta_duplicate_last_wins
   exercises:
   - metadata
   expect:
     parse: ok
-    warnings: []
+    warnings:
+    - meta-duplicate
     tables:
     - meta:
         source: newer
@@ -1046,3 +1049,609 @@ error_kinds:
   expect:
     parse: fail
     error_kind: link-malformed
+- id: text/valid/072_minimal.txtab
+  exercises:
+  - file-structure#layout
+  - tables#rows
+  expect:
+    parse: ok
+    warnings: []
+    prefix: '#'
+    version: '0.1'
+    tables:
+    - name: null
+      rows: 2
+      storage: rows
+- id: text/valid/073_tables_zero_stub.txtab
+  exercises:
+  - first-line#tables
+  expect:
+    parse: ok
+    warnings: []
+    tables: []
+- id: text/valid/074_prefix_semicolons_hash_data.txtab
+  exercises:
+  - file-structure#the-prefix
+  - file-structure#reading
+  expect:
+    parse: ok
+    warnings: []
+    prefix: ;;
+    tables:
+    - rows: 2
+- id: text/valid/075_prefix_slash_stars.txtab
+  exercises:
+  - file-structure#the-prefix
+  expect:
+    parse: ok
+    warnings: []
+    prefix: /***/
+    tables:
+    - rows: 1
+- id: text/valid/076_utf16le_bom_tab.txtab
+  exercises:
+  - file-structure#encoding
+  expect:
+    parse: ok
+    warnings: []
+    encoding: UTF-16LE
+    tables:
+    - rows: 2
+- id: text/valid/077_utf16be_bom.txtab
+  exercises:
+  - file-structure#encoding
+  expect:
+    parse: ok
+    warnings: []
+    encoding: UTF-16BE
+    tables:
+    - rows: 2
+- id: text/valid/078_utf32le_bom.txtab
+  exercises:
+  - file-structure#encoding
+  expect:
+    parse: ok
+    warnings: []
+    encoding: UTF-32LE
+    tables:
+    - rows: 2
+- id: text/valid/079_windows1251_no_bom.txtab
+  exercises:
+  - file-structure#encoding
+  expect:
+    parse: ok
+    warnings: []
+    encoding: windows-1251
+    tables:
+    - rows: 2
+- id: text/valid/080_mixed_line_endings.txtab
+  exercises:
+  - file-structure#line-endings
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - rows: 2
+- id: text/valid/081_comments_empty_and_between_tables.txtab
+  exercises:
+  - lines#comments
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - name: a
+      rows: 1
+    - name: b
+      rows: 1
+- id: text/valid/082_key_unknown.txtab
+  exercises:
+  - first-line#tokens
+  expect:
+    parse: ok
+    warnings:
+    - key-unknown
+- id: text/valid/083_key_duplicate.txtab
+  exercises:
+  - first-line#tokens
+  expect:
+    parse: ok
+    warnings:
+    - key-duplicate
+    first_line:
+      delim: tab
+- id: text/valid/084_key_misplaced.txtab
+  exercises:
+  - first-line#keys
+  - tables#keys
+  expect:
+    parse: ok
+    warnings:
+    - key-misplaced
+    - key-misplaced
+    tables:
+    - rows: 1
+- id: text/valid/085_keyword_unknown.txtab
+  exercises:
+  - lines#unknown-keywords-and-extensions
+  expect:
+    parse: ok
+    warnings:
+    - keyword-unknown
+    - keyword-unknown
+- id: text/valid/086_two_tables_named.txtab
+  exercises:
+  - tables
+  - first-line#tables
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - name: orders
+      rows: 2
+    - name: customers
+      rows: 2
+- id: text/valid/087_reference_csv_tsv_encodings.txtab
+  exercises:
+  - tables#reference--external-data
+  - tables#encoding
+  - tables#dialect-overrides
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - name: orders
+      rows: 2
+      delim: comma
+      encoding: windows-1251
+    - name: events
+      rows: 2
+      delim: tab
+    open:
+      orders:
+        rows_read: 2
+        warnings: []
+      events:
+        rows_read: 2
+        warnings: []
+- id: text/valid/088_mixed_inline_reference.txtab
+  exercises:
+  - tables#reference--external-data
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - name: facts
+      rows: 2
+    - name: currencies
+      rows: 2
+    open:
+      facts:
+        rows_read: 2
+        warnings: []
+- id: text/valid/089_reference_with_bom.txtab
+  exercises:
+  - tables#encoding
+  expect:
+    parse: ok
+    warnings: []
+    open:
+      '0':
+        rows_read: 1
+        warnings: []
+- id: text/valid/090_table_header0_override.txtab
+  exercises:
+  - tables#dialect-overrides
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - name: a
+      rows: 1
+    - name: b
+      rows: 2
+      header: '0'
+- id: text/valid/091_columns_outside_archive.txtab
+  exercises:
+  - archive#storage-per-table
+  - archive#column-storage
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - name: orders
+      rows: 3
+      storage: columns
+    open:
+      orders:
+        rows_read: 3
+        warnings: []
+- id: text/valid/092_section_size_without_columns.txtab
+  exercises:
+  - archive#storage-per-table
+  expect:
+    parse: ok
+    warnings:
+    - section-size-without-columns
+- id: text/valid/093_data_size.txtab
+  exercises:
+  - tables#data-size
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - rows: 2
+      data_size: 999999
+- id: text/valid/094_unnamed_tables_by_position.txtab
+  exercises:
+  - tables#name
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - name: null
+      rows: 1
+    - name: null
+      rows: 1
+- id: text/valid/095_record_starts_with_prefix.txtab
+  exercises:
+  - file-structure#count-mismatch-and-recovery
+  expect:
+    parse: ok
+    warnings:
+    - record-starts-with-prefix
+    tables:
+    - rows: 2
+- id: text/valid/096_rows_fewer_recovery.txtab
+  exercises:
+  - file-structure#count-mismatch-and-recovery
+  expect:
+    parse: ok
+    warnings:
+    - rows-mismatch
+    verify: fail
+    tables:
+    - name: a
+      rows_read: 1
+    - name: b
+      rows_read: 2
+- id: text/valid/097_rows_more_recovery.txtab
+  exercises:
+  - file-structure#count-mismatch-and-recovery
+  expect:
+    parse: ok
+    warnings:
+    - rows-mismatch
+    verify: fail
+    tables:
+    - name: a
+      rows_read: 2
+    - name: b
+      rows_read: 1
+- id: text/valid/098_inline_table_encoding_differs.txtab
+  exercises:
+  - tables#encoding
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - rows: 1
+      encoding: windows-1251
+- id: text/valid/099_meta_no_inheritance.txtab
+  exercises:
+  - metadata
+  expect:
+    parse: ok
+    warnings: []
+    meta:
+      source: warehouse
+      as-of: '2026-10-31'
+    tables:
+    - name: a
+      meta:
+        as-of: '2026-11-01'
+    - name: b
+      meta: {}
+- id: text/valid/100_title_cyrillic_header.txtab
+  exercises:
+  - columns#binding-to-data
+  - columns#identity
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - rows: 1
+- id: text/valid/101_unit_forms.txtab
+  exercises:
+  - columns#units-and-money-unit
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - rows: 2
+- id: text/valid/102_example_attribute.txtab
+  exercises:
+  - columns#type-and-format
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - rows: 0
+- id: text/valid/103_references_later_table.txtab
+  exercises:
+  - columns#relations-references
+  expect:
+    parse: ok
+    warnings: []
+- id: text/valid/104_references_unresolved.txtab
+  exercises:
+  - columns#relations-references
+  expect:
+    parse: ok
+    warnings:
+    - references-unresolved
+    - references-unresolved
+- id: text/valid/105_computed_default_ignored.txtab
+  exercises:
+  - columns#computed-columns-formula
+  expect:
+    parse: ok
+    warnings:
+    - computed-default-ignored
+- id: text/valid/106_agg_duplicate.txtab
+  exercises:
+  - aggregates#syntax
+  expect:
+    parse: ok
+    warnings:
+    - agg-duplicate
+    tables:
+    - aggregates:
+        sum:
+        - '5'
+- id: text/valid/107_agg_unknown.txtab
+  exercises:
+  - aggregates#syntax
+  expect:
+    parse: ok
+    warnings:
+    - agg-unknown
+- id: text/valid/108_money_mixed_currency.txtab
+  exercises:
+  - aggregates#standard-aggregates
+  - columns#units-and-money-unit
+  expect:
+    parse: ok
+    warnings: []
+- id: text/valid/109_sql_sections_fk_before_target.txtab
+  exercises:
+  - sql#binding-and-order
+  - sql#keywords
+  expect:
+    parse: ok
+    warnings: []
+    sql:
+      pre_data: 3
+      post_data: 1
+      dql: 1
+    apply:
+      target: postgres
+      order:
+      - 2
+      - 4
+      - 9
+      - 5
+      warnings: []
+- id: text/valid/110_sql_dotted_versions.txtab
+  exercises:
+  - sql#syntax
+  expect:
+    parse: ok
+    warnings: []
+    sql:
+      pre_data: 2
+    apply:
+      target: mysql-8.4
+      order:
+      - 3
+      warnings: []
+- id: text/valid/111_note_file_level.txtab
+  exercises:
+  - notes#scope
+  expect:
+    parse: ok
+    warnings: []
+    notes:
+    - target: file
+- id: text/valid/112_names_valid_identifiers.txtab
+  exercises:
+  - tables#name
+  - columns#identity
+  expect:
+    parse: ok
+    warnings: []
+- id: text/valid/113_data_starts_with_prefix_no_space.txtab
+  exercises:
+  - file-structure#line-classes
+  - file-structure#reading
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - rows: 1
+- id: text/invalid/034_prefix_letter_first.txtab
+  exercises:
+  - file-structure#the-prefix
+  expect:
+    parse: fail
+    error_kind: prefix-invalid
+- id: text/invalid/035_prefix_too_long.txtab
+  exercises:
+  - file-structure#the-prefix
+  expect:
+    parse: fail
+    error_kind: prefix-invalid
+- id: text/invalid/036_prefix_contains_delimiter.txtab
+  exercises:
+  - file-structure#the-prefix
+  expect:
+    parse: fail
+    error_kind: prefix-invalid
+- id: text/invalid/037_prefix_contains_quote.txtab
+  exercises:
+  - file-structure#the-prefix
+  expect:
+    parse: fail
+    error_kind: prefix-invalid
+- id: text/invalid/038_first_line_not_ascii.txtab
+  exercises:
+  - first-line
+  expect:
+    parse: fail
+    error_kind: first-line-not-ascii
+- id: text/invalid/039_tables_mismatch_fewer.txtab
+  exercises:
+  - first-line#tables
+  expect:
+    parse: fail
+    error_kind: tables-mismatch
+    tables_read: 2
+- id: text/invalid/040_tables_mismatch_more.txtab
+  exercises:
+  - first-line#tables
+  expect:
+    parse: fail
+    error_kind: tables-mismatch
+    tables_read: 3
+- id: text/invalid/041_tables_missing.txtab
+  exercises:
+  - first-line#tables
+  expect:
+    parse: fail
+    error_kind: tables-missing
+- id: text/invalid/042_table_name_invalid_hyphen.txtab
+  exercises:
+  - tables#name
+  expect:
+    parse: fail
+    error_kind: table-name-invalid
+- id: text/invalid/043_table_name_duplicate.txtab
+  exercises:
+  - tables#name
+  expect:
+    parse: fail
+    error_kind: table-name-duplicate
+- id: text/invalid/044_storage_columns_without_dir.txtab
+  exercises:
+  - archive#storage-per-table
+  expect:
+    parse: fail
+    error_kind: storage-columns-without-dir
+- id: text/invalid/045_value_invalid_storage.txtab
+  exercises:
+  - archive#storage-per-table
+  expect:
+    parse: fail
+    error_kind: value-invalid
+- id: text/invalid/046_keyword_malformed.txtab
+  exercises:
+  - lines#grammar
+  expect:
+    parse: fail
+    error_kind: keyword-malformed
+- id: text/invalid/047_column_in_file_block.txtab
+  exercises:
+  - lines#keywords
+  expect:
+    parse: fail
+    error_kind: column-in-file-block
+- id: text/invalid/048_agg_in_file_block.txtab
+  exercises:
+  - lines#keywords
+  expect:
+    parse: fail
+    error_kind: agg-in-file-block
+- id: text/invalid/049_link_in_file_block.txtab
+  exercises:
+  - notes#scope
+  expect:
+    parse: fail
+    error_kind: link-in-file-block
+- id: text/invalid/050_chart_in_file_block.txtab
+  exercises:
+  - charts#scope
+  expect:
+    parse: fail
+    error_kind: chart-in-file-block
+- id: text/invalid/051_note_address_in_file_block.txtab
+  exercises:
+  - notes#scope
+  expect:
+    parse: fail
+    error_kind: note-address-in-file-block
+- id: text/invalid/052_directive_after_data.txtab
+  exercises:
+  - file-structure#reading
+  expect:
+    parse: fail
+    error_kind: directive-after-data
+- id: text/invalid/053_encoding_mixed_inline.txtab
+  exercises:
+  - tables#encoding
+  expect:
+    parse: fail
+    error_kind: encoding-mixed-inline
+- id: text/invalid/054_column_name_invalid_hyphen.txtab
+  exercises:
+  - columns#identity
+  expect:
+    parse: fail
+    error_kind: column-name-invalid
+- id: text/invalid/055_column_name_invalid_cyrillic.txtab
+  exercises:
+  - columns#identity
+  expect:
+    parse: fail
+    error_kind: column-name-invalid
+- id: text/invalid/056_unit_unknown_column.txtab
+  exercises:
+  - columns#units-and-money-unit
+  expect:
+    parse: fail
+    error_kind: unit-unknown-column
+- id: text/invalid/057_sql_dialect_missing.txtab
+  exercises:
+  - sql#syntax
+  expect:
+    parse: fail
+    error_kind: sql-dialect-missing
+- id: text/invalid/058_formula_parse_error.txtab
+  exercises:
+  - columns#formula-language
+  expect:
+    parse: fail
+    error_kind: formula-parse-error
+- id: not-txtab/001_empty.txtab
+  exercises:
+  - file-structure#recognition
+  expect:
+    recognized: false
+- id: not-txtab/002_excsv_header.excsv
+  exercises:
+  - file-structure#recognition
+  expect:
+    recognized: false
+- id: not-txtab/003_plain_csv.csv
+  exercises:
+  - file-structure#recognition
+  expect:
+    recognized: false
+- id: not-txtab/004_utf16le_without_bom.txtab
+  exercises:
+  - file-structure#recognition
+  expect:
+    recognized: false
+- id: not-txtab/005_no_space_after_prefix.txtab
+  exercises:
+  - file-structure#recognition
+  expect:
+    recognized: false

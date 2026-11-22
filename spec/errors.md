@@ -34,7 +34,6 @@ The single normative list of Text Tables error and warning codes. Codes are keba
 
 | Code | Severity | Verify | Meaning |
 | --- | --- | --- | --- |
-| `line-malformed` | FAIL | — | Inside a block, a line starts with P but P is not followed by a space. |
 | `keyword-malformed` | FAIL | — | The first token after `P ` is neither `--` nor a valid keyword. |
 | `keyword-unknown` | WARN | — | Unknown keyword; ignored and preserved. |
 | `column-in-file-block` | FAIL | — | `column` before the first `P table`. |

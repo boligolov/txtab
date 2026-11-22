@@ -1,0 +1,6 @@
+# texttables=0.1
+# table rows=1
+# sql-pre-data mysql-8.4 CREATE TABLE t (id int)
+# sql-pre-data clickhouse-24.3 CREATE TABLE t (id UInt32) ENGINE = Memory
+id
+1

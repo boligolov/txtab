@@ -1,0 +1,6 @@
+# texttables=0.1 tables=2
+# table name=facts reference=088_mixed_inline_reference.facts.csv rows=2
+# table name=currencies rows=2
+code
+USD
+EUR

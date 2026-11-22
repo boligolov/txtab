@@ -1,0 +1,5 @@
+# texttables=0.1
+# table rows=1
+# column name=amount type=decimal unit=@cur
+amount
+1.00

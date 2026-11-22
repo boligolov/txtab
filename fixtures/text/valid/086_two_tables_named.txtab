@@ -1,0 +1,9 @@
+# texttables=0.1 tables=2
+# table name=orders rows=2
+id,customer_id
+1001,7
+1002,8
+# table name=customers rows=2
+id,name
+7,Ann
+8,Bob

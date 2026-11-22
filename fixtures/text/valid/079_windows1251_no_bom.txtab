@@ -1,0 +1,6 @@
+# texttables=0.1 encoding=windows-1251
+# table rows=2
+# meta-comment выгрузка из учётной системы
+id,name
+1,Иван
+2,Мария

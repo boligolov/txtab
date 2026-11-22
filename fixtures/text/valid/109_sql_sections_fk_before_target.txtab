@@ -1,0 +1,12 @@
+# texttables=0.1 tables=2
+# sql-pre-data postgres CREATE SCHEMA shop
+# table name=orders rows=1
+# sql-pre-data postgres CREATE TABLE shop.orders (id bigint, customer_id bigint)
+# sql-post-data postgres ALTER TABLE shop.orders ADD FOREIGN KEY (customer_id) REFERENCES shop.customers(id)
+id,customer_id
+1,7
+# table name=customers rows=1
+# sql-pre-data postgres CREATE TABLE shop.customers (id bigint PRIMARY KEY)
+# sql-dql postgres SELECT count(*) FROM shop.customers
+id
+7

@@ -1,0 +1,5 @@
+# texttables=0.1
+# table rows=1
+# column name=amount title="Сумма (руб.)" type=decimal unit=RUB
+Сумма (руб.)
+1500.00

@@ -1,0 +1,5 @@
+# texttables=0.1
+# table rows=2
+id,amount
+1,500.00
+2,550.50

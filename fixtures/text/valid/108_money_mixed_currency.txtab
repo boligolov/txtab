@@ -1,0 +1,9 @@
+# texttables=0.1
+# table rows=2
+# column name=amount type=decimal unit=@cur role=measure agg=sum
+# column name=cur type=string
+# agg-count-nonnull 2,2
+# agg-sum ,
+amount,cur
+5.00,EUR
+99.00,USD

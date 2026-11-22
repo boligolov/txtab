@@ -1,0 +1,7 @@
+# texttables=0.1
+# table rows=1
+# column name=a type=int
+# column name=b type=int
+# column name=s type=int formula="a + b" default=0
+a,b
+1,2
