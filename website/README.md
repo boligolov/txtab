@@ -21,7 +21,7 @@ The markdown is the single source of truth: edit `guide/` or `spec/`, not the si
 | --- | --- |
 | `parse.ts` | `.txtab` bytes → `Doc`: recognition, encodings, first line, blocks, records by count with recovery, columns, aggregates, notes, links, charts, SQL; the first FAIL stops it |
 | `open.ts` | Opens `reference=` files and `storage=columns` directories through a `Source` |
-| `archive.ts`, `zip.ts` | `.txtab.zip`: main file, entries, ZIP64, the ZIP comment. Store and Deflate only: BZIP2, LZMA, Deflate64 and Zstandard are not decoded yet |
+| `archive.ts`, `zip.ts`, `bzip2.ts`, `lzma.ts` | `.txtab.zip`: main file, entries, ZIP64, the ZIP comment; Store, Deflate, BZIP2 and LZMA (Deflate64 and Zstandard are not decoded yet) |
 | `sql.ts` | Statements for a target dialect, in execution order |
 | `describe.ts` | Plain CSV → a `.txtab` that describes it (types inferred, aggregates computed) |
 | `errors.ts` | The error-code registry of `spec/errors.md` |

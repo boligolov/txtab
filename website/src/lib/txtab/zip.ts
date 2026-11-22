@@ -1,5 +1,7 @@
-// Minimal ZIP reader: central directory (with ZIP64), local headers, Store and Deflate.
+// Minimal ZIP reader: central directory (with ZIP64), local headers; Store, Deflate, BZIP2 and LZMA.
 import { inflateSync } from 'fflate';
+import { bunzip2 } from './bzip2.ts';
+import { decodeZipLzma } from './lzma.ts';
 
 export interface ZipEntry {
   name: string;
@@ -24,7 +26,7 @@ export const METHOD_NAMES: Record<number, string> = {
 /** Methods the spec allows (archive.md#compression-and-encryption). */
 export const ALLOWED_METHODS = new Set([0, 8, 9, 12, 14, 93]);
 /** Methods this implementation decodes. */
-export const DECODED_METHODS = new Set([0, 8]);
+export const DECODED_METHODS = new Set([0, 8, 12, 14]);
 
 export class ZipError extends Error {}
 
@@ -93,6 +95,8 @@ export function openZip(bytes: Uint8Array): ZipFile {
     if (entry.flags & 1) throw new ZipError(`${entry.name} is encrypted`);
     if (entry.method === 0) return raw;
     if (entry.method === 8) return inflateSync(raw);
+    if (entry.method === 12) return bunzip2(raw);
+    if (entry.method === 14) return decodeZipLzma(raw, entry.size);
     if (ALLOWED_METHODS.has(entry.method)) throw new ZipGap(`${METHOD_NAMES[entry.method]} is not implemented in this parser`);
     throw new ZipError(`unsupported compression method ${entry.method}`);
   };
