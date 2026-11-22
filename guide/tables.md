@@ -13,7 +13,7 @@ Every table starts with a `table` line — even when the file has only one.
 | `columns` | How many physical columns, if you want it checked |
 | `reference` | Where the data is when it isn't in this file |
 | `storage` | `rows` (the default) or `columns` — see [Archives](archive.md) |
-| `data-size` | Roughly how many bytes of data, for planning |
+| `data-size` | Roughly how many bytes the data takes unpacked, for planning |
 | `delim`, `quote`, `header`, `null`, `encoding` | This table's own dialect, overriding the first line |
 
 ## Several tables in one file
@@ -57,4 +57,4 @@ Often the data already exists as CSV files you shouldn't — or can't — edit: 
 
 ## `data-size`
 
-An approximate number of bytes of the table's values — without delimiters, quotes or line breaks, so it stays the same however the table is stored. Useful for deciding how to read a table before reading it. Nobody checks it.
+Roughly how many bytes the table's data takes on disk once unpacked: the rows in this file, the referenced CSV, or the `.col` files. Useful for deciding how to read a table before reading it. Nobody checks it.

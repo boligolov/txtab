@@ -76,7 +76,7 @@ The archive comment (end-of-central-directory, at most 65535 bytes) lets tools s
   2. The remaining budget is filled by priority level, each level added to all blocks at once while it fits: file metadata (`meta-source`, `meta-author`, `meta-created`, `meta-exported`, `meta-as-of`, `meta-license`, `meta-tool`) → `column` → `agg-*` → `sql-pre-data` → `sql-post-data` → other `meta-*` → `sql-dql` → `chart` / `chart-<engine>` → `note` / `link`. Comments are never included.
   3. If anything was dropped, the line `P meta-comment-truncated` (a flag, no value) follows the first line.
 - The comment is advisory; the main file wins. A comment that is not UTF-8 (`zip-comment-not-utf8`), not a valid prefix (`zip-comment-not-prefix`), or disagrees with the main file beyond truncation (`zip-comment-disagree`) is a WARN and **MUST NOT** block reading.
-- `txtab peek ARCHIVE` reads only the comment; summing `data-size=` over its `P table` lines estimates the data volume.
+- `txtab peek ARCHIVE` reads only the comment; summing `data-size=` over its `P table` lines estimates the unpacked size of the data.
 
 ### Verification
 

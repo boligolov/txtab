@@ -16,7 +16,7 @@ Every table, including a single one, starts with a `P table` line. The lines tha
 | `reference` | MAY | — | External data: a file (`orders.csv`) or a directory (`orders/`) |
 | `storage` | MAY | `rows` | `rows` or `columns` ([archive.md](archive.md)) |
 | `section-size` | MAY, only with `storage=columns` | — | Records per section of a column-stored table ([archive.md](archive.md)) |
-| `data-size` | MAY | — | Approximate data volume in bytes, see below |
+| `data-size` | MAY | — | Approximate unpacked size of the table's data in bytes, see below |
 | `delim`, `quote`, `null`, `header` | MAY | from the first line | Override the file's defaults for this table ([first-line.md](first-line.md)) |
 | `encoding` | MAY | the file's encoding | Encoding of this table's data, see [below](#encoding) |
 
@@ -52,9 +52,9 @@ The physical column count: stored columns plus computed columns with `materializ
 
 ## `data-size`
 
-- Optional and approximate: the total UTF-8 bytes of all values in the table's data records, excluding the header row, delimiters, quotes and line breaks.
-- The definition does not depend on storage: the value stays the same when a table moves between `storage=rows` and `storage=columns`.
-- For estimates only (memory, progress, choice of reading strategy). Parsers **MUST NOT** report a mismatch.
+- Optional and approximate: the number of bytes the table's data occupies on disk when unpacked — for an inline table, its data section (header row, records, line breaks); for `reference=<file>`, that file; for `storage=columns`, the sum of its `.col` files.
+- The value depends on storage; tools that convert a table between storages recompute or drop it.
+- For estimates only (disk, memory, progress, choice of reading strategy). Parsers **MUST NOT** report a mismatch.
 
 ## Dialect overrides
 
