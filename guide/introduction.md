@@ -40,4 +40,4 @@ A file can hold several tables, each starting with its own `table` line. Their d
 
 ## A new take on ExCSV
 
-Text Tables grew out of [ExCSV](https://github.com/boligolov/excsv) 0.6. It keeps ExCSV's idea — CSV that describes itself — and reworks the syntax: a configurable prefix, keywords instead of sigils, several tables per file, one archive form. It is a new format: Text Tables tools don't read ExCSV files.
+Text Tables grew out of [ExCSV](https://excsv.dev) 0.6. It keeps ExCSV's idea — CSV that describes itself — and reworks the syntax: a configurable prefix, keywords instead of sigils, several tables per file, one archive form. It is a new format: Text Tables tools don't read ExCSV files.
