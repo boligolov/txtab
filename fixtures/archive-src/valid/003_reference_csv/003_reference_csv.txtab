@@ -1,0 +1,3 @@
+# texttables=0.1
+# table name=customers reference=customers.csv rows=2
+# column name=id type=long role=id

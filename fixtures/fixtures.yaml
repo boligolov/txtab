@@ -1655,3 +1655,231 @@ error_kinds:
   - file-structure#recognition
   expect:
     recognized: false
+- id: archive/valid/001_inline.txtab.zip
+  exercises:
+  - archive#main-file
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - name: orders
+      rows: 2
+    comment:
+      truncated: false
+- id: archive/valid/002_data_main.txtab.zip
+  exercises:
+  - archive#main-file
+  expect:
+    parse: ok
+    warnings: []
+- id: archive/valid/003_reference_csv.txtab.zip
+  exercises:
+  - archive#main-file
+  - tables#reference--external-data
+  expect:
+    parse: ok
+    warnings: []
+    open:
+      customers:
+        rows_read: 2
+        warnings: []
+- id: archive/valid/004_columns.txtab.zip
+  exercises:
+  - archive#column-storage
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - name: orders
+      rows: 3
+      storage: columns
+    open:
+      orders:
+        rows_read: 3
+        warnings: []
+- id: archive/valid/005_columns_sectioned.txtab.zip
+  exercises:
+  - archive#sections
+  expect:
+    parse: ok
+    warnings: []
+    open:
+      orders:
+        rows_read: 5
+        warnings: []
+- id: archive/valid/006_mixed.txtab.zip
+  exercises:
+  - archive#storage-per-table
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - name: orders
+      storage: columns
+    - name: customers
+    - name: currencies
+      rows: 1
+- id: archive/valid/007_comment_complete.txtab.zip
+  exercises:
+  - archive#zip-comment
+  expect:
+    parse: ok
+    warnings: []
+    comment:
+      truncated: false
+      equals_main_without_data: true
+- id: archive/valid/008_comment_truncated.txtab.zip
+  exercises:
+  - archive#zip-comment
+  expect:
+    parse: ok
+    warnings: []
+    comment:
+      truncated: true
+      flag_line: 2
+      kept_tables:
+      - wide
+      - small
+      max_bytes: 65535
+      includes:
+      - column
+      - agg-count-nonnull
+      - meta-comment
+      excludes:
+      - note
+- id: archive/valid/009_comment_complete_no_comments.txtab.zip
+  exercises:
+  - archive#zip-comment
+  expect:
+    parse: ok
+    warnings: []
+    comment:
+      truncated: false
+      contains_comments: false
+- id: archive/valid/010_store.txtab.zip
+  exercises:
+  - archive#compression-and-encryption
+  expect:
+    parse: ok
+    warnings: []
+- id: archive/valid/011_bzip2.txtab.zip
+  exercises:
+  - archive#compression-and-encryption
+  expect:
+    parse: ok
+    warnings: []
+- id: archive/valid/012_zip64.txtab.zip
+  exercises:
+  - archive#compression-and-encryption
+  expect:
+    parse: ok
+    warnings: []
+- id: archive/valid/013_lzma.txtab.zip
+  exercises:
+  - archive#compression-and-encryption
+  expect:
+    parse: ok
+    warnings: []
+- id: archive/valid/014_comment_not_utf8.txtab.zip
+  exercises:
+  - archive#zip-comment
+  expect:
+    parse: ok
+    warnings:
+    - zip-comment-not-utf8
+- id: archive/valid/015_comment_not_prefix.txtab.zip
+  exercises:
+  - archive#zip-comment
+  expect:
+    parse: ok
+    warnings:
+    - zip-comment-not-prefix
+- id: archive/valid/016_comment_disagree.txtab.zip
+  exercises:
+  - archive#zip-comment
+  expect:
+    parse: ok
+    warnings:
+    - zip-comment-disagree
+- id: archive/valid/017_reference_fallback.txtab.zip
+  exercises:
+  - archive#main-file
+  expect:
+    parse: ok
+    warnings: []
+    open:
+      rates:
+        rows_read: 1
+        warnings: []
+- id: archive/valid/018_extra_entries.txtab.zip
+  exercises:
+  - archive#main-file
+  expect:
+    parse: ok
+    warnings: []
+- id: archive/valid/019_no_comment.txtab.zip
+  exercises:
+  - archive#zip-comment
+  expect:
+    parse: ok
+    warnings: []
+- id: archive/invalid/001_zip_main_not_first.txtab.zip
+  exercises:
+  - archive#main-file
+  expect:
+    parse: fail
+    error_kind: zip-main-not-first
+- id: archive/invalid/002_zip_main_bad_name.txtab.zip
+  exercises:
+  - archive#main-file
+  expect:
+    parse: fail
+    error_kind: zip-main-bad-name
+- id: archive/invalid/003_zip_unsupported_compression.txtab.zip
+  exercises:
+  - archive#compression-and-encryption
+  expect:
+    parse: fail
+    error_kind: zip-unsupported-compression
+- id: archive/invalid/004_zip_encrypted.txtab.zip
+  exercises:
+  - archive#compression-and-encryption
+  expect:
+    parse: fail
+    error_kind: zip-encrypted
+- id: archive/invalid/005_reference_escapes_archive.txtab.zip
+  exercises:
+  - archive#main-file
+  expect:
+    parse: fail
+    error_kind: reference-escapes-dir
+- id: archive/invalid/006_col_file_missing.txtab.zip
+  exercises:
+  - archive#column-storage
+  expect:
+    parse: fail
+    error_kind: col-file-missing
+- id: archive/invalid/007_col_count_mismatch.txtab.zip
+  exercises:
+  - archive#column-storage
+  expect:
+    parse: fail
+    error_kind: col-count-mismatch
+- id: archive/invalid/008_col_line_count_mismatch.txtab.zip
+  exercises:
+  - archive#column-storage
+  expect:
+    parse: fail
+    error_kind: col-line-count-mismatch
+- id: archive/invalid/009_section_partition_error.txtab.zip
+  exercises:
+  - archive#sections
+  expect:
+    parse: fail
+    error_kind: section-partition-error
+- id: archive/invalid/010_section_boundary_mismatch.txtab.zip
+  exercises:
+  - archive#sections
+  expect:
+    parse: fail
+    error_kind: section-boundary-mismatch

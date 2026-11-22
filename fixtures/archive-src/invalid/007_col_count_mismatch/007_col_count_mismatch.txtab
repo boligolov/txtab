@@ -1,0 +1,4 @@
+# texttables=0.1
+# table name=t reference=t/ storage=columns rows=3 columns=2
+# column name=a type=int
+# column name=b type=int
