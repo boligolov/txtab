@@ -5,7 +5,7 @@ You open a CSV someone sent you. Which column is the amount? Is `01720` a ZIP co
 The answers usually live somewhere else: a README, a chat thread, someone's memory. **Text Tables puts them back in the file.** Column types and units, what one row means, pre-computed totals, where the data came from, the `CREATE TABLE` that would recreate it — written as lines that start with a prefix (usually `#`) which CSV tools already know how to skip.
 
 ```
-# texttables=0.1 delim=comma header=1
+# texttables=0.1 delim=comma
 # meta-source crm export
 # table name=orders rows=2
 # column name=id type=long role=id

@@ -3,7 +3,7 @@
 One file that uses most of the vocabulary: two tables, file and table metadata, column schema with units, money, a computed column, a relation, aggregates, SQL in both sections, notes, links and a chart.
 
 ```
-# texttables=0.1 delim=comma quote=double header=1 tables=2
+# texttables=0.1 delim=comma quote=double tables=2
 # meta-source shop_db
 # meta-as-of 2026-11-01
 # meta-exported 2026-11-03T09:00:00Z
@@ -49,7 +49,7 @@ id,name,email
 
 Notes on the example:
 
-- `tables=2` is required because there are two tables; `quote=double` and `header=1` apply to both.
+- `tables=2` is required because there are two tables; `quote=double` applies to both. Both start with a header row: `header` is a table key and defaults to `1`.
 - `total` is virtual: it has no header cell and no field, so `columns=6` and every `agg-*` line has six values.
 - `price` and `total` take their currency from `cur` per row (`unit=@cur`), so `agg-sum`, `agg-min` and `agg-max` leave `price` empty — orders are in EUR and USD, and money in different currencies is never combined.
 - The foreign key from `orders` to `customers` is in the `orders` block although `customers` comes later: `sql-post-data` runs after every table is created and loaded.
@@ -59,7 +59,7 @@ Notes on the example:
 ## The same tables as external files
 
 ```
-# texttables=0.1 header=1 tables=2
+# texttables=0.1 tables=2
 # meta-source shop_db
 # table name=orders reference=orders.csv rows=48213 delim=comma data-size=1900000
 # column name=id type=long role=id
@@ -83,7 +83,7 @@ shop.txtab.zip
 ```
 
 ```
-# texttables=0.1 header=1 tables=2
+# texttables=0.1 tables=2
 # table name=orders reference=orders/ storage=columns rows=48213 section-size=10000 data-size=1900000
 # column name=id type=long role=id
 # column name=customer_id type=long references=customers.id

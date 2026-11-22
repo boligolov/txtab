@@ -5,7 +5,7 @@
 Text Tables (`.txtab`) is a text format for tables: ordinary CSV/TSV rows plus system lines that carry what the rows alone can't — column types and units, what a row means, summary statistics, SQL to recreate the table, and notes. One file can hold one table or several. A single-table file stays readable by any CSV/TSV tool that skips comment lines.
 
 ```
-# texttables=0.1 delim=comma header=1
+# texttables=0.1 delim=comma
 # meta-source crm export
 # table name=orders rows=2
 # column name=id type=long role=id

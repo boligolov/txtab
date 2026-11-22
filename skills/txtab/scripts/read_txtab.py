@@ -38,7 +38,7 @@ def read_txtab(path):
         if is_sys(l):
             word, _, payload = l[len(P) + 1:].partition(' ')
             if word == 'table':
-                t = {**{k: filekv[k] for k in ('delim', 'quote', 'null', 'header', 'encoding') if k in filekv},
+                t = {**{k: filekv[k] for k in ('delim', 'quote', 'null', 'encoding') if k in filekv},
                      **kv(payload), 'lines': [], 'columns': [], 'meta': {}, 'agg': {}, 'sql': []}
                 tables.append(t)
             elif tables:

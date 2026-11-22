@@ -11,13 +11,14 @@ Every table, including a single one, starts with a `P table` line. The lines tha
 | Key | Requirement | Default | Meaning |
 | --- | --- | --- | --- |
 | `rows` | **MUST** | — | Number of data records, not counting the header row |
+| `header` | MAY | `1` | `1`: the data starts with a header row; `0`: it does not ([below](#header)) |
 | `name` | MAY | — | Table name; unique within the file |
 | `columns` | MAY | — | Physical column count: stored columns plus materialized computed columns |
 | `reference` | MAY | — | External data: a file (`orders.csv`) or a directory (`orders/`) |
 | `storage` | MAY | `rows` | `rows` or `columns` ([archive.md](archive.md)) |
 | `section-size` | MAY, only with `storage=columns` | — | Records per section of a column-stored table ([archive.md](archive.md)) |
 | `data-size` | MAY | — | Approximate unpacked size of the table's data in bytes, see below |
-| `delim`, `quote`, `null`, `header` | MAY | from the first line | Override the file's defaults for this table ([first-line.md](first-line.md)) |
+| `delim`, `quote`, `null` | MAY | from the first line | Override the file's defaults for this table ([first-line.md](first-line.md)) |
 | `encoding` | MAY | the file's encoding | Encoding of this table's data, see [below](#encoding) |
 
 `texttables` and `tables` are file keys; on `P table` they are `key-misplaced` (WARN, ignored).
@@ -28,6 +29,14 @@ Every table, including a single one, starts with a `P table` line. The lines tha
 - A non-negative integer: the number of data records, excluding the header row.
 - For an inline table the parser reads exactly `rows` records ([file-structure.md](file-structure.md#reading)). For a `reference=` table, `rows` describes the external data.
 - A mismatch with the actual count is `rows-mismatch`: WARN on read, FAIL in `verify`.
+
+## `header`
+
+- `1` — the table's data starts with a header row of column names; `0` — it does not. Any other value is `value-invalid` (FAIL).
+- Default `1`.
+- A table key only ([decision 0015](../decisions/0015-header-per-table.md)): it describes this table's data, not the file. On the first line it is `key-misplaced` (WARN, ignored).
+- For an inline table the data section is the header row (when `header=1`), then `rows` records. For a `reference=` table it says whether the external file starts with a header row.
+- It decides how `column` lines bind to the data: by header cell with `header=1`, by `index=` with `header=0` ([columns.md](columns.md#binding-to-data)).
 
 ## `name`
 
@@ -58,7 +67,7 @@ The physical column count: stored columns plus computed columns with `materializ
 
 ## Dialect overrides
 
-`delim`, `quote`, `null` and `header` on `P table` override the first line's values for this table only. A table's **effective dialect** is the first line's values with its own overrides applied. One file can therefore describe CSV and TSV tables together:
+`delim`, `quote` and `null` on `P table` override the first line's values for this table only. A table's **effective dialect** is the first line's values with its own overrides applied, plus its own `header`. One file can therefore describe CSV and TSV tables together:
 
 ```
 # texttables=0.1 tables=2

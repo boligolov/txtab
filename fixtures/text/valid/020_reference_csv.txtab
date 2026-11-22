@@ -1,4 +1,4 @@
-# texttables=0.1 delim=comma header=1
+# texttables=0.1 delim=comma
 # table rows=2 reference=020_reference_csv.csv
 # meta-source fixtures_db.orders
 # column name=id type=int

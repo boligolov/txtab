@@ -5,7 +5,7 @@ What a reader needs to parse a file by hand. The normative source is `spec/` in 
 ## Layout
 
 ```
-# texttables=0.1 delim=comma header=1 tables=2   ← line 1: prefix, version, file defaults (ASCII only)
+# texttables=0.1 delim=comma tables=2   ← line 1: prefix, version, file defaults (ASCII only)
 # meta-source shop_db                             ← file block: before the first table
 # table name=orders rows=2                        ← table block starts
 # column name=id type=long role=id
@@ -37,10 +37,10 @@ Line 1, `table`, `column`, `chart`, `note`, `link` use one grammar: tokens separ
 | `tables` | line 1 | Number of `table` lines; required when more than one; strict |
 | `delim` | line 1 default, `table` override | `comma` (default) `tab` `pipe` `semicolon` or a literal |
 | `quote` | same | `none` (default) `double` `single` or a literal |
-| `header` | same | `1` (default) header row present, `0` absent |
 | `null` | same | Extra null marker (`NA`, `\N`); empty is always null |
 | `encoding` | same | Without a BOM: encoding after line 1 (default UTF-8); on `table`: of that table's data |
 | `rows` | `table`, required | Data records, header row not counted |
+| `header` | `table` only | `1` (default) header row present, `0` absent; ignored on line 1 |
 | `name` | `table` | `[A-Za-z_][A-Za-z0-9_]*`, unique |
 | `columns` | `table` | Physical column count |
 | `reference` | `table` | External data: `file.csv` or `dir/` |

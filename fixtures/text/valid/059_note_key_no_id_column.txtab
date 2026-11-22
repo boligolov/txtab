@@ -1,4 +1,4 @@
-# texttables=0.1 header=1
+# texttables=0.1
 # table rows=1
 # column name=a type=int role=id
 # column name=b type=int role=id

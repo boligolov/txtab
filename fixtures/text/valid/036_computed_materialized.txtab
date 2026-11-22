@@ -1,4 +1,4 @@
-# texttables=0.1 header=1
+# texttables=0.1
 # table rows=2
 # column name=price type=decimal unit=USD
 # column name=quantity type=int

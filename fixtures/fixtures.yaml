@@ -181,12 +181,13 @@ error_kinds:
 - id: text/valid/010_header0_index_columns.txtab
   ported_from: excsv:006_header0_with_index_columns
   exercises:
-  - first-line#header
+  - tables#header
   - columns#binding-to-data
   expect:
     parse: ok
     warnings: []
-    first_line:
+    tables:
+    - rows: 2
       header: '0'
 - id: text/valid/011_unicode_data.txtab
   ported_from: excsv:016_unicode_data
@@ -842,7 +843,7 @@ error_kinds:
 - id: text/invalid/004_value_invalid_header.txtab
   ported_from: excsv:018_header_value_invalid
   exercises:
-  - first-line#header
+  - tables#header
   expect:
     parse: fail
     error_kind: value-invalid
@@ -1240,7 +1241,7 @@ error_kinds:
         warnings: []
 - id: text/valid/090_table_header0_override.txtab
   exercises:
-  - tables#dialect-overrides
+  - tables#header
   expect:
     parse: ok
     warnings: []
@@ -1478,6 +1479,17 @@ error_kinds:
     warnings: []
     tables:
     - rows: 1
+- id: text/valid/114_header_on_first_line.txtab
+  exercises:
+  - tables#header
+  - first-line#keys
+  expect:
+    parse: ok
+    warnings:
+    - key-misplaced
+    tables:
+    - rows: 1
+      header: '1'
 - id: text/invalid/034_prefix_letter_first.txtab
   exercises:
   - file-structure#the-prefix

@@ -1,5 +1,5 @@
-# texttables=0.1 header=0
-# table rows=1
+# texttables=0.1
+# table rows=1 header=0
 # column index=0 name=id type=int
 # column index=5 name=ghost type=string
 1

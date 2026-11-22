@@ -1,4 +1,4 @@
-# texttables=0.1 delim=comma header=1
+# texttables=0.1 delim=comma
 # table rows=3 reference=069_notes_on_reference_table.csv
 # meta-source vendor_feed.orders
 # column name=order_id type=int role=id link="https://vendor.example.com/o/{$}"

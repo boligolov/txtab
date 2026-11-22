@@ -31,11 +31,9 @@ def system_lines(text):
         lines = lines[:-1]
     first = lines[0].lstrip('﻿')
     prefix = first.split(' ', 1)[0]
-    m = re.search(r'\bheader=(\d)', first)
-    file_header = int(m.group(1)) if m else 1
     out = [(first, 'texttables')]
     i, n = 1, len(lines)
-    in_table, header, rows, ref = False, file_header, 0, False
+    in_table, header, rows, ref = False, 1, 0, False
     while i < n:
         ln = lines[i]
         is_sys = ln == prefix or ln.startswith(prefix + ' ')
@@ -44,7 +42,7 @@ def system_lines(text):
             if tok == 'table':
                 in_table = True
                 mh = re.search(r'\bheader=(\d)', ln)
-                header = int(mh.group(1)) if mh else file_header
+                header = int(mh.group(1)) if mh else 1  # header is a table key, default 1
                 mr = re.search(r'\brows=(\d+)', ln)
                 rows = int(mr.group(1)) if mr else 0
                 ref = 'reference=' in ln

@@ -14,7 +14,7 @@ Produce files that CSV tools can still read and keep every declaration true for 
 ## A minimal correct file
 
 ```
-# texttables=0.1 delim=comma quote=double header=1
+# texttables=0.1 delim=comma quote=double
 # table name=orders rows=2
 # meta-grain one row per order
 # meta-source shop_db.orders

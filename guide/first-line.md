@@ -1,7 +1,7 @@
 # First line
 
 ```
-# texttables=0.1 delim=comma quote=double header=1
+# texttables=0.1 delim=comma quote=double
 ```
 
 The first line says three things: this is Text Tables (version 0.1), the prefix is `#`, and here's the default CSV dialect for every table in the file.
@@ -14,11 +14,12 @@ Everything is `key=value`, separated by spaces. Values with spaces go in double 
 | `tables` | How many tables the file has — required when there's more than one | `1` |
 | `delim` | Delimiter: `comma`, `tab`, `pipe`, `semicolon`, or a literal like `::` | `comma` |
 | `quote` | Quote character: `none`, `double`, `single`, or a literal | `none` |
-| `header` | `1` if each table's data starts with a header row, `0` if not | `1` |
 | `null` | An extra string that also means null, e.g. `NA` or `\N` (empty is always null) | — |
 | `encoding` | Encoding of the file after the first line when there's no BOM | `UTF-8` |
 
-`delim`, `quote`, `header`, `null` and `encoding` are defaults: each table can override them on its own `table` line.
+`delim`, `quote`, `null` and `encoding` are defaults: each table can override them on its own `table` line.
+
+Whether a table starts with a row of column names is not here: that's `header`, on each [table](tables.md) line, and it defaults to yes.
 
 ## Why `tables=` is strict
 

@@ -1,5 +1,5 @@
-# texttables=0.1 header=0
-# table rows=2
+# texttables=0.1
+# table rows=2 header=0
 # column index=0 name=id type=int
 # column index=1 name=amount type=decimal
 1,10.50

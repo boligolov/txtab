@@ -3,7 +3,7 @@
 Two tables, one file — most of the vocabulary at once. The same file, annotated line by line for tool builders, is in [../spec/example.md](../spec/example.md).
 
 ```
-# texttables=0.1 delim=comma quote=double header=1 tables=2
+# texttables=0.1 delim=comma quote=double tables=2
 # meta-source shop_db
 # meta-as-of 2026-11-01
 # note text="November snapshot; refunds are processed separately"

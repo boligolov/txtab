@@ -1,4 +1,4 @@
-# texttables=0.1 header=1
+# texttables=0.1
 # table rows=2
 # column name=order_id type=int role=id
 # column name=invoice type=string link="https://billing.example.com/inv/{$}"

@@ -1,4 +1,4 @@
-# texttables=0.1 header=1 tables=2
+# texttables=0.1 tables=2
 # table name=orders reference=087_reference_csv_tsv_encodings.orders.csv rows=2 delim=comma encoding=windows-1251
 # column name=id type=long role=id
 # column name=client type=string title="Клиент"

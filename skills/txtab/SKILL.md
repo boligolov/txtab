@@ -8,7 +8,7 @@ description: Read and write Text Tables (.txtab, .txtab.zip) — CSV/TSV whose f
 A Text Tables file is plain text: a first line naming the format, **system lines** that start with the file's prefix (usually `#`) and describe the file and its tables, and ordinary CSV/TSV rows. The system lines answer most questions — row counts, what a row is, types, units, currencies, totals, relations, known problems — before you read a single row. Work **metadata first**: read the system lines, answer what they answer, and touch rows only for the rest.
 
 ```
-# texttables=0.1 delim=comma header=1 tables=2
+# texttables=0.1 delim=comma tables=2
 # meta-source shop_db
 # table name=orders rows=3
 # meta-grain one row per order
@@ -59,7 +59,7 @@ id,name
 
    Say where a number came from ("the file declares `agg-sum` = 1050.50"). If you read only part of the rows, trust `agg-*` and `rows=` over your own recount of that part. When a number feeds a decision and you have the full data, recompute it and report any disagreement.
 
-3. **Load the rows in each table's declared dialect**, never with CSV defaults. A table inherits `delim`, `quote`, `null`, `header`, `encoding` from line 1 unless its `table` line overrides them. Defaults: `delim=comma quote=none header=1`; nulls are empty fields (plus the `null=` marker). Delimiter names: `comma` `,` · `tab` `\t` · `pipe` `|` · `semicolon` `;`; any other value is literal. `quote=double` is `"`, `single` is `'`.
+3. **Load the rows in each table's declared dialect**, never with CSV defaults. A table inherits `delim`, `quote`, `null`, `encoding` from line 1 unless its `table` line overrides them; `header` is set on the `table` line only (`header=` on line 1 is ignored). Defaults: `delim=comma quote=none header=1`; nulls are empty fields (plus the `null=` marker). Delimiter names: `comma` `,` · `tab` `\t` · `pipe` `|` · `semicolon` `;`; any other value is literal. `quote=double` is `"`, `single` is `'`.
 
    - **Inline table:** its data starts at the first line after its block that is not a system line: the header row (when `header=1`), then exactly `rows` records. Read **by count**, not by looking for the prefix. With the line numbers from step 1:
 

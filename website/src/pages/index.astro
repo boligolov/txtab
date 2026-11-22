@@ -13,6 +13,7 @@ interface Line {
   label: string;
   say: string;
   head?: boolean;
+  all?: boolean;
   rows?: number[];
   cols?: number[];
   cells?: [number, number][];
@@ -21,12 +22,12 @@ interface Line {
 }
 
 const lines: Line[] = [
-  { kw: 'texttables=0.1', rest: ' delim=comma header=1', label: 'first line', head: true,
-    say: 'Names the format and the CSV dialect. Everything before the first space, here #, is the prefix every system line starts with.' },
+  { kw: 'texttables=0.1', rest: ' delim=comma', label: 'first line', all: true,
+    say: 'Names the format and the default CSV dialect for every table. Everything before the first space, here #, is the prefix every system line starts with.' },
   { kw: 'meta-source', rest: ' shop_db.orders', label: 'metadata', strip: 'source',
     say: 'Where the data came from. It travels with the rows instead of living in a README.' },
-  { kw: 'table', rest: ' name=orders rows=3', label: 'table', strip: 'rows', rows: [0, 1, 2],
-    say: 'Every table declares its row count. A reader knows exactly where the data ends, and a cut-off file is noticed.' },
+  { kw: 'table', rest: ' name=orders rows=3 header=1', label: 'table', strip: 'rows', head: true, rows: [0, 1, 2],
+    say: 'Every table declares its row count and whether it starts with a header row. A reader knows exactly where the data ends, and a cut-off file is noticed.' },
   { kw: 'meta-grain', rest: ' one row per order', label: 'metadata', strip: 'grain', rows: [0, 1, 2],
     say: 'What one row is. Counting orders and counting rows are now the same question.' },
   { kw: 'column', rest: ' name=id type=long role=id', label: 'column', cols: [0],
@@ -51,16 +52,16 @@ const total = '1050.50';
 const strips = [
   { key: 'source', v: 'shop_db.orders' },
   { key: 'grain', v: 'one row per order' },
-  { key: 'rows', v: '3 declared · 3 read ✓' },
+  { key: 'rows', v: '3 declared · 3 read ✓ · header row' },
 ];
 const start = 6;
 
 function keysOf(l: Line): string[] {
   const out: string[] = [];
-  const cols = l.cols ?? [];
+  const cols = l.all ? header.map((_, c) => c) : l.cols ?? [];
   header.forEach((_, c) => {
     if (l.head || cols.includes(c)) out.push(`c:-1:${c}`);
-    if (cols.includes(c)) out.push(`ty:${c}`);
+    if (cols.includes(c) && !l.all) out.push(`ty:${c}`);
   });
   data.forEach((row, r) =>
     row.forEach((_, c) => {
@@ -69,7 +70,7 @@ function keysOf(l: Line): string[] {
     }),
   );
   if (l.sum) out.push('sum:0', 'sum:2');
-  else if (cols.includes(2)) out.push('sum:2');
+  else if (cols.includes(2) && !l.all) out.push('sum:2');
   if (l.strip) out.push(`s:${l.strip}`);
   return out;
 }

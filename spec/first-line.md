@@ -1,7 +1,7 @@
 # First line
 
 ```
-P texttables=0.1 delim=comma header=1
+P texttables=0.1 delim=comma
 ```
 
 Line 1 is P, one space, then a list of `key=value` tokens. The first token **MUST** be `texttables=<version>`. Every character of line 1 **MUST** be ASCII (`first-line-not-ascii`, FAIL) — values with non-ASCII text belong in `meta-*` lines.
@@ -28,9 +28,8 @@ The first line and every `key=value` payload ([lines.md](lines.md)) use the same
 | `delim` | MAY | `comma` | Default delimiter for all tables |
 | `quote` | MAY | `none` | Default quote character for all tables |
 | `null` | MAY | — | Default extra null marker for all tables |
-| `header` | MAY | `1` | Default: `1` if a table's data starts with a header row, `0` if not |
 
-`delim`, `quote`, `null`, `header` and `encoding` are defaults: a `P table` line **MAY** override each of them for its table ([tables.md](tables.md)). `name`, `rows`, `columns`, `reference`, `storage`, `section-size` and `data-size` are table keys; on the first line they are `key-misplaced` (WARN, ignored).
+`delim`, `quote`, `null` and `encoding` are defaults: a `P table` line **MAY** override each of them for its table ([tables.md](tables.md)). `name`, `rows`, `header`, `columns`, `reference`, `storage`, `section-size` and `data-size` are table keys; on the first line they are `key-misplaced` (WARN, ignored). In particular `header` on the first line has no effect: each table's own `header`, or its default `1`, applies ([tables.md](tables.md#header)).
 
 ### `texttables`
 
@@ -69,7 +68,3 @@ Any other value is the literal quote character. Inside a quoted value the quote 
 ### `null`
 
 An additional non-empty string that also means null, for example `null=NA` or `null=\N`. An empty field is always null.
-
-### `header`
-
-`1` — the table's data section starts with a header row of column names; `0` — it does not. Any other value is `value-invalid` (FAIL).

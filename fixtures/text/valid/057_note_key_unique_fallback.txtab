@@ -1,4 +1,4 @@
-# texttables=0.1 header=1
+# texttables=0.1
 # table rows=2
 # column name=sku type=string unique=1
 # column name=qty type=int
