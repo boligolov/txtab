@@ -1,0 +1,5 @@
+# texttables=1
+# column name=b type=int
+# column name=a type=string
+a,b
+x,1

@@ -1,0 +1,4 @@
+# texttables=1
+# column name=id type=int widget=slider
+id
+1

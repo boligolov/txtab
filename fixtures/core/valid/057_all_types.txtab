@@ -1,0 +1,15 @@
+# texttables=1
+# column name=string type=string
+# column name=int type=int
+# column name=long type=long
+# column name=decimal type=decimal
+# column name=float type=float
+# column name=double type=double
+# column name=boolean type=boolean
+# column name=date type=date
+# column name=time type=time
+# column name=datetime type=datetime
+# column name=uuid type=uuid
+# column name=binary type=binary
+string,int,long,decimal,float,double,boolean,date,time,datetime,uuid,binary
+Ann,-12,9007199254740993,-1234.50,1.5,-2.5e-3,true,2026-11-01,14:30:00,2026-11-01T14:30:00Z,0f8fad5b-d9cb-469f-a165-70867728950e,aGVsbG8=

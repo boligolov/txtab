@@ -1,0 +1,12 @@
+# texttables=1
+# -- file comment
+#
+# table name=t rows=2
+# -- table comment
+# column name=id type=int
+id
+1
+# -- between records
+#
+2
+# -- after data

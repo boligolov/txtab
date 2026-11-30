@@ -1,0 +1,4 @@
+# texttables=1
+# column name=amount title=Total type=decimal
+amount
+1.00

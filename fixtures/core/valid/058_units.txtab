@@ -1,0 +1,8 @@
+# texttables=1
+# column name=weight type=decimal unit=kg
+# column name=total type=decimal unit=USD
+# column name=rate type=decimal unit=EUR/kg
+# column name=price type=decimal unit=@cur
+# column name=cur type=string
+weight,total,rate,price,cur
+1.5,10.00,2.00,3.00,GBP

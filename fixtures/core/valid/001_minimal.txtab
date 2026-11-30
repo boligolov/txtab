@@ -1,0 +1,4 @@
+# texttables=1
+# column name=amount type=decimal unit=USD
+id,amount
+1,500.00

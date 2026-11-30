@@ -1,0 +1,5 @@
+# texttables=1  delim=comma   null=a=b
+# column name=note  description="say ""hi"" = hello"  type=string   
+note
+a=b
+x

@@ -1,0 +1,4 @@
+# texttables=1
+# column name=b index=0 type=int
+a,b
+1,2

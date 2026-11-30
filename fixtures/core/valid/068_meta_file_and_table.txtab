@@ -1,0 +1,6 @@
+# texttables=1
+# meta-source warehouse
+# table name=t
+# meta-grain one row per day
+id
+1

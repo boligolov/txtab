@@ -1,0 +1,12 @@
+# texttables=1
+# meta-source crm export
+# meta-as-of 2026-11-01
+# table name=orders rows=3
+# column name=id type=long
+# column name=placed type=date
+# column name=amount type=decimal unit=USD description="Order total, VAT included"
+# column name=customer title="Customer name" type=string
+id,placed,amount,Customer name
+1,2026-10-30,500.00,"Smith, Ann"
+2,2026-10-31,550.50,"Lee, Bo"
+3,2026-11-01,,"Doe, Jo"

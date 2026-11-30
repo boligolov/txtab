@@ -56,10 +56,10 @@ id,amount
 | `delim` | `comma` | `comma`, `tab`, `semicolon`, `pipe`, or one literal character |
 | `quote` | `double` | `double` (`"`), `single` (`'`), `none`, or one literal character |
 | `null` | — | A string that also means null, e.g. `null=NULL` or `null=\N` |
-| `tables` | — | Number of `# table` lines in the file: a hint, see [Tables](#tables) |
+| `tables` | — | Number of tables in the file, a non-negative integer: a claim, see [Tables](#tables) |
 
-- `texttables=1` names the core. Extensions do not change it; only an incompatible core would be `2`. Another value is `version-unknown` (WARN): read best-effort.
-- `delim` and `quote` **MUST NOT** be a line break, and **MUST NOT** be the same character (`value-invalid`, FAIL).
+- `texttables=1` names the core. Extensions do not change it; only an incompatible core would be `2`. Any other value is `version-unknown` (WARN): read best-effort.
+- `delim` and `quote` are single characters other than a line break, and differ from each other.
 - A table key (`name`, `rows`, `header`) on line 1 is `key-misplaced` (WARN, ignored).
 
 ### Key-value tokens
@@ -69,7 +69,8 @@ The first line, `table` and `column` lines use one tokenizer:
 - Tokens are separated by spaces. A token is `key=value`, split on the first `=`.
 - A value with spaces is wrapped in `"`; a `"` inside is written `""`. A value without spaces is not quoted. No other escapes exist.
 - A token without `=`, or an unterminated quote, is `kv-malformed` (FAIL).
-- Keys are kebab-case. An unknown key is ignored and preserved (`key-unknown`, WARN). Custom keys start with `x-`. A repeated key: the last wins (`key-duplicate`, WARN).
+- A known key with a value outside what it allows is `value-invalid` (FAIL): `header=2`, `rows=-1`, `delim=::`.
+- Keys are kebab-case. Keys starting with `x-` are custom: readers ignore them silently. Any other unknown key is ignored and preserved (`key-unknown`, WARN). A repeated key: the last wins (`key-duplicate`, WARN).
 
 ## System lines
 
@@ -89,7 +90,7 @@ The first line, `table` and `column` lines use one tokenizer:
 | `column` | key-value | table block |
 | `meta-<key>` | text to end of line | file block or table block |
 
-An unknown keyword is ignored and preserved (`keyword-unknown`, WARN). Custom keywords start with `x-`. Directives inside a block **MAY** appear in any order.
+Keywords starting with `x-` are custom: readers ignore them silently. Any other unknown keyword is ignored and preserved (`keyword-unknown`, WARN). Directives inside a block **MAY** appear in any order.
 
 ## Structure
 
@@ -102,14 +103,14 @@ table …           more tables
 
 - `# table` starts a table. The system lines after it, up to its data, are its **table block**.
 - **A file without `# table` lines** has one table, provided it has data: the file block is also the table block, and `column` lines in it describe that table. To give that table a `name`, `rows` or `header=0`, write a `# table` line.
-- In a file with `# table` lines, a `column` before the first of them is `column-in-file-block` (FAIL).
+- In a file with `# table` lines, a `column` before the first of them is `column-in-file-block` (FAIL), and a record before the first of them is `data-in-file-block` (FAIL).
 - `meta-*` in the file block describe the file; in a table block, that table. A table inherits nothing from the file block.
 
 ## Data
 
 - The first line after a block that is not a system line starts the table's **data**. The data ends at the next `# table` line or at the end of the file.
 - Records follow [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180) with the file's `delim` and `quote`:
-  - A field that starts with the quote character is quoted. It **MAY** contain the delimiter, line breaks, and the quote character doubled. It ends at a quote followed by the delimiter, a line break or the end of the file; anything else after the closing quote, or no closing quote, is `quote-malformed` (FAIL).
+  - A field that starts with the quote character is quoted. It **MAY** contain the delimiter, line breaks, and the quote character doubled. It ends at a quote followed by the delimiter, a line break or the end of the file; anything else after the closing quote, or no closing quote, is `quote-malformed` (FAIL). A line break inside a quoted field is part of the value as written: LF stays LF, CRLF stays CRLF.
   - A quote character inside an unquoted field is an ordinary character.
   - With `quote=none` nothing is quoted: a field cannot contain the delimiter or a line break.
 - System lines are recognized **only at the start of a record**. A line inside a quoted field is data, whatever it starts with.
@@ -143,8 +144,10 @@ With `#` as the comment marker, pandas (C engine), polars, DuckDB, R `read.csv`,
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `name` | — | Table name: `[A-Za-z_][A-Za-z0-9_]*` (`table-name-invalid`, FAIL), unique in the file (`table-name-duplicate`, FAIL). A table without a name is addressed by its zero-based position. |
-| `rows` | — | Number of data records, not counting the header row |
+| `rows` | — | Number of data records, not counting the header row: a non-negative integer |
 | `header` | `1` | `1`: the data starts with a header row; `0`: it does not. Anything else is `value-invalid` (FAIL). |
+
+A first-line key (`texttables`, `tables`) on a `# table` line is `key-misplaced` (WARN, ignored).
 
 **Counts are claims.** `rows=` and the first line's `tables=` are optional. They let a reader know the size of the data before reading it, and notice a truncated file. When present they **MUST** be true:
 
@@ -165,13 +168,13 @@ With `#` as the comment marker, pandas (C engine), polars, DuckDB, R `read.csv`,
 | `name` | Identifier: `[A-Za-z_][A-Za-z0-9_]*` (`column-name-invalid`, FAIL). **MUST** with `header=1` (`column-missing-name`, FAIL). |
 | `title` | The header cell's text when it is not a valid `name`: `title="Сумма, руб."` |
 | `description` | Free text |
-| `type` | One of the [types](#types). **SHOULD** be set. |
+| `type` | One of the [types](#types). **SHOULD** be set. Any other value is `type-unknown` (WARN): the column has no type. |
 | `unit` | Unit of measurement or currency, see [Units](#units) |
-| `index` | Zero-based position. **MUST** with `header=0` (`column-missing-index`, FAIL). |
+| `index` | Zero-based position, a non-negative integer. **MUST** with `header=0` (`column-missing-index`, FAIL); ignored with `header=1`. |
 
 - **Binding with `header=1`:** a column binds to the header cell equal to its `title`, or to its `name` when it has no `title`. The order of `column` lines means nothing. If several cells match, the first wins. A column that matches no cell is reported (`column-title-header-mismatch` or `column-name-header-mismatch`, WARN).
 - **Binding with `header=0`:** by `index`. An `index` beyond the record width is `column-count-mismatch` (WARN).
-- An unknown attribute is ignored and preserved (`column-unknown-attribute`, WARN); custom attributes start with `x-`. A malformed one is `column-malformed-attribute` (FAIL).
+- Attributes starting with `x-` are custom and ignored silently. Any other unknown attribute is ignored and preserved (`column-unknown-attribute`, WARN).
 
 ### Types
 
@@ -210,7 +213,7 @@ Values are never converted. Consumers **MUST NOT** add up money in different cur
 # meta-as-of 2026-11-01
 ```
 
-- `meta-<key>`: the key is kebab-case; the payload is raw text to the end of the line, without quoting or escapes. An empty payload makes a flag.
+- `meta-<key>`: the key is kebab-case; the payload is raw text to the end of the line, without quoting or escapes. Leading and trailing spaces are not part of it. An empty payload makes a flag.
 - A key is unique per block; on a repeat the last wins (`meta-duplicate`, WARN). Any key **MAY** be used.
 
 | Keyword | Meaning |
@@ -224,7 +227,7 @@ Values are never converted. Consumers **MUST NOT** add up money in different cur
 
 ## Extensions
 
-An extension adds keywords, keys or column attributes. A core reader ignores them with the warnings above and reads everything else exactly as it would without them. A file does not declare its extensions: its lines show what it uses.
+An extension adds keywords, keys or column attributes. A core reader ignores them with the warnings above and reads everything else exactly as it would without them. An extension **MUST NOT** change how inline data is read: the per-table `delim`, `quote` and `null` of the external-data extension apply only to external files. A file does not declare its extensions: its lines show what it uses.
 
 | Extension | Adds | Now in |
 | --- | --- | --- |
@@ -255,16 +258,16 @@ An extension that moves data out of the file (external data, archive) leaves a c
 | `kv-malformed` | FAIL | |
 | `value-invalid` | FAIL | |
 | `keyword-malformed` | FAIL | |
-| `column-in-file-block` | FAIL | |
+| `column-in-file-block`, `data-in-file-block` | FAIL | |
 | `directive-after-data` | FAIL | |
 | `quote-malformed` | FAIL | |
 | `record-arity-mismatch` | FAIL | |
 | `table-name-invalid`, `table-name-duplicate` | FAIL | |
-| `column-name-invalid`, `column-missing-name`, `column-missing-index`, `column-malformed-attribute` | FAIL | |
+| `column-name-invalid`, `column-missing-name`, `column-missing-index` | FAIL | |
 | `unit-unknown-column` | FAIL | |
 | `rows-mismatch`, `tables-mismatch` | WARN | → FAIL |
 | `version-unknown` | WARN | |
 | `key-unknown`, `key-duplicate`, `key-misplaced` | WARN | |
 | `keyword-unknown`, `meta-duplicate` | WARN | |
-| `column-unknown-attribute`, `column-duplicate` | WARN | |
+| `column-unknown-attribute`, `column-duplicate`, `type-unknown` | WARN | |
 | `column-name-header-mismatch`, `column-title-header-mismatch`, `column-count-mismatch` | WARN | |

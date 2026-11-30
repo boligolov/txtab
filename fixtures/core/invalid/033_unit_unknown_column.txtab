@@ -1,0 +1,4 @@
+# texttables=1
+# column name=price type=decimal unit=@cur
+price,cur
+1.00,USD

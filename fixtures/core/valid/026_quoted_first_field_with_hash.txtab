@@ -1,0 +1,5 @@
+# texttables=1
+tag,n
+"# not a directive",1
+"#hashtag",2
+" # x",3

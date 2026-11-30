@@ -2,6 +2,8 @@
 
 The shared corpus that drives every implementation's tests. Defined once, here; implementation-agnostic.
 
+**Two suites.** [`core/`](core/README.md) is the conformance suite of the Text Tables 1 [core](../spec/core.md). Everything else in this directory is the 0.1 corpus described below. It stays unchanged while the implementations move to Text Tables 1.
+
 ## Purpose
 
 - **Parity.** Implementations MUST agree on every fixture's outcome. A divergence is a bug in one of them or a gap in the spec — both get fixed.
@@ -12,6 +14,7 @@ The shared corpus that drives every implementation's tests. Defined once, here; 
 
 ```
 fixtures/
+├── core/                 ← Text Tables 1 core suite, own manifest (core/README.md)
 ├── text/
 │   ├── valid/            ← parse ok, possibly with warnings
 │   └── invalid/          ← parse fail (FAIL codes only)

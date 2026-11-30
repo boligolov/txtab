@@ -1,0 +1,6 @@
+# texttables=1 x-tool=demo
+# x-ui theme=dark
+# table x-owner=sales
+# column name=id type=int x-widget=slider
+id
+1

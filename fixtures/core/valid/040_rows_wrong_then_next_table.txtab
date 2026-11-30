@@ -1,0 +1,8 @@
+# texttables=1 tables=2
+# table name=a rows=1
+id
+1
+2
+# table name=b rows=1
+id
+3

@@ -1,0 +1,7 @@
+# texttables=1
+id,note
+1,"first
+# table name=fake
+# -- not a comment
+#"
+2,y

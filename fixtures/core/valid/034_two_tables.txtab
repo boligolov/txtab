@@ -1,0 +1,13 @@
+# texttables=1 tables=2
+# meta-source shop
+# table name=orders rows=2
+# column name=id type=long
+# column name=customer_id type=long
+id,customer_id
+1,7
+2,7
+# table name=customers rows=1
+# column name=id type=long
+# column name=email type=string
+id,email
+7,ann@example.org
