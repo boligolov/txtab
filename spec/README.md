@@ -4,8 +4,11 @@ The normative specification for people building Text Tables tools: parsers, writ
 
 Status: draft.
 
+**Text Tables 1 is being reshaped into a small core plus optional extensions.** The core is [core.md](core.md). The pages below are still the 0.1 text; where they conflict with the core (prefix, encoding, `rows=`, quoting), the core wins. They will become extension pages.
+
 | Topic | Document |
 | --- | --- |
+| Core (draft, Text Tables 1) | [core.md](core.md) |
 | Introduction, conformance | [introduction.md](introduction.md) |
 | File structure and reading | [file-structure.md](file-structure.md) |
 | First line | [first-line.md](first-line.md) |
