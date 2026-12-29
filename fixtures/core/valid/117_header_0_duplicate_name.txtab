@@ -1,0 +1,6 @@
+# texttables=1
+# table header=0 primary-key=id
+# column index=0 name=id
+# column index=1 name=id
+1;7
+1;8

@@ -97,9 +97,10 @@ The first line, `table`, `column`, `foreign-key` and `page` lines use one tokeni
 
 - Tokens are separated by spaces. A token is `key=value`, split on the first `=`.
 - A value with spaces is wrapped in `"`; a `"` inside is written `""`. A value without spaces is not quoted. No other escapes exist.
-- A token without `=`, or an unterminated quote, is `kv-malformed` (FAIL).
+- A token without `=`, a token without a key (`=5`), an unterminated quote, or text right after a closing quote (`a="x"y`) is `kv-malformed` (FAIL).
 - A known key with a value outside what it allows is `value-invalid` (FAIL): `header=2`, `rows=-1`, `delim=::`.
-- Keys are kebab-case. Keys starting with `x-` are custom: readers ignore them silently. Any other unknown key is ignored and preserved (`key-unknown`, WARN). A repeated key: the last wins (`key-duplicate`, WARN). `null`, `true` and `false` are lists: each occurrence adds a value.
+- Keys are kebab-case. Keys starting with `x-` are custom: readers ignore them silently. Any other unknown key is ignored and preserved (`key-unknown`, WARN). A repeated key: the last wins and only its value is checked (`key-duplicate`, WARN). `null`, `true` and `false` are lists on the lines that define them: each occurrence adds a value.
+- Keys are checked in the order they are written; the first FAIL counts.
 
 ## System lines
 
@@ -111,7 +112,7 @@ The first line, `table`, `column`, `foreign-key` and `page` lines use one tokeni
 
 - A **system line** starts with `#` followed by a space, or is exactly `#`. A line that starts with `#` followed by any other character is not a system line: `#id,name` is a record.
 - The keyword is the first token after `# `: `[a-z][a-z0-9-]*`. Anything else, other than `--`, is `keyword-malformed` (FAIL).
-- `# --` starts a comment; `#` alone is an empty comment. Comments **MAY** appear anywhere after line 1. Readers ignore them; tools **MAY** drop them when rewriting a file.
+- `# --` starts a comment; `#` alone, or followed only by spaces, is an empty comment. Comments **MAY** appear anywhere after line 1. Readers ignore them; tools **MAY** drop them when rewriting a file.
 
 | Keyword | Payload | Where |
 | --- | --- | --- |
@@ -122,7 +123,7 @@ The first line, `table`, `column`, `foreign-key` and `page` lines use one tokeni
 | `page` | key-value | data, see [Pages](#pages) |
 | `header` | the header row, to end of line | data, after `page` |
 
-Keywords starting with `x-` are custom: readers ignore them silently. Any other unknown keyword is ignored and preserved (`keyword-unknown`, WARN). Directives inside a block **MAY** appear in any order.
+Keywords starting with `x-` are custom: readers ignore them silently, in blocks and in data. Any other unknown keyword is ignored and preserved (`keyword-unknown`, WARN). Directives inside a block **MAY** appear in any order.
 
 ## Structure
 
@@ -133,6 +134,7 @@ table             # table … line, table block, data
 table …           more tables
 ```
 
+- Empty lines before the first `# table` line or the first record are skipped. Anywhere else an empty line is a record.
 - `# table` starts a table. The system lines after it, up to its data, are its **table block**.
 - **A file without `# table` lines** has one table, provided it has data: the file block is also the table block, and `column` lines in it describe that table. To give that table a `name`, `rows`, `header=0`, a `primary-key` or a dialect of its own, write a `# table` line.
 - In a file with `# table` lines, a `column` or `foreign-key` line before the first of them is `column-in-file-block` (FAIL), and a record before the first of them is `data-in-file-block` (FAIL).
@@ -140,16 +142,16 @@ table …           more tables
 
 ## Data
 
-- The first line after a block that is not a system line starts the table's **data**. The data ends at the next `# table` line or at the end of the file.
+- The first line after a block that is not a system line starts the table's **data**; with `header=0` a [`page`](#pages) line does too. The data ends at the next `# table` line or at the end of the file.
 - **One record per line.** Every line of the data is a system line or a record. A value never contains a raw line break; a column that needs one writes it escaped ([Escapes](#escapes)).
 - Fields follow [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180) with the table's `delim` and `quote`, within the line:
   - A field that starts with the quote character is quoted. It **MAY** contain the delimiter and the quote character doubled. It ends at a quote followed by the delimiter or the end of the line; anything else after the closing quote, or no closing quote on the line, is `quote-malformed` (FAIL).
   - A quote character inside an unquoted field is an ordinary character.
   - With `quote=none` nothing is quoted: a field cannot contain the delimiter.
-- In the data, `# table` starts the next table; comments and [`page` and `header`](#pages) lines are skipped. Any other system line is `directive-after-data` (FAIL): directives belong in blocks.
+- In the data, `# table` starts the next table; comments, `x-` lines and [`page` and `header`](#pages) lines are skipped. Any other system line is `directive-after-data` (FAIL), whatever its payload: directives belong in blocks.
 - **Header.** With `header=1` (the default) the first record is the header row: it names the columns. With `header=0` there is none.
 - Every record has as many fields as the header row (with `header=0`, as the first record); otherwise `record-arity-mismatch` (FAIL).
-- An empty line is a record with one empty field. Which fields are null: [Null](#null).
+- An empty line in the data is a record with one empty field. Which fields are null: [Null](#null).
 
 ### Null
 
@@ -204,9 +206,9 @@ id;placed;amount
 - `rows=<first>-<last>`: the zero-based indexes of the page's first and last record, both included; `rows=100-199` is 100 records. Both are non-negative integers and `<first>` ≤ `<last>` (`value-invalid`, FAIL).
 - `table=`: the table's `name`, or its zero-based position when it has none. It **SHOULD** be written in a file with several tables.
 - `# header` **MAY** follow a `# page` line. Its payload, to the end of the line, is the header row written again in the table's dialect, so that a page read alone has its column names. Only with `header=1`.
-- `page` and `header` lines stand in the data, never before its first line: with `header=1` the first `# page` comes after the header row. Records before the first `# page` are on no page.
+- `page` and `header` lines stand in the data. With `header=1` the first `# page` comes after the header row; with `header=0` it may stand right before the first record, and starts the data. Records before the first `# page` are on no page.
 - **Pages change nothing.** A reader skips `page` and `header` lines; the table reads the same with or without them.
-- **Pages are claims**, written by tools. These are `page-mismatch` (WARN, FAIL in a validator): a range that does not match the page's records; a missing `rows=`; a `table=` that names another table; a `# header` that differs from the header row, or does not follow a `# page` line, or is in a table with `header=0`; a `page` or `header` line in a block. A tool that adds, removes or reorders records renumbers the pages or drops them.
+- **Pages are claims**, written by tools. These are `page-mismatch` (WARN, FAIL in a validator): a range that does not match the page's records; a missing `rows=`; a `table=` that names another table; a `# header` that differs from the header row, or does not follow a `# page` line, or is in a table with `header=0`; a `page` or `header` line in a block. A `# page` line is reported once, however many things are wrong with it. A tool that adds, removes or reorders records renumbers the pages or drops them.
 - A file with pages is for readers that know Text Tables or skip `#` lines anywhere ([Compatibility](#compatibility-informative)). A `reference=` file has no pages.
 
 ## Tables
@@ -248,7 +250,7 @@ A first-line key (`texttables`, `tables`) on a `# table` line is `key-misplaced`
 ```
 
 - `reference=` on a `# table` line names a CSV file that holds the table's data. The table has no data in this file: a record in its block is `data-in-reference-table` (FAIL).
-- The path is relative to the directory of the `.txtab` file, with `/` between segments; a path with spaces is quoted. It **MUST NOT** be absolute, be a URL or contain `\`, and **MUST NOT** leave that directory through `..` (`reference-escapes-dir`, FAIL).
+- The path is relative to the directory of the `.txtab` file, with `/` between segments; a path with spaces is quoted. It **MUST NOT** start with `/` or with a scheme (`http:`, `C:`), contain `\`, or leave that directory through `..` (`reference-escapes-dir`, FAIL). `.` and `..` are resolved in the text of the path before the file is opened: `a/../b.csv` is `b.csv`, whether or not `a` exists.
 - The file is plain CSV by RFC 4180, read with the table's `delim`, `quote`, `null` and `header`. Unlike inline data, a quoted field **MAY** contain line breaks, kept as written: LF stays LF, CRLF stays CRLF. The file has no system lines: a line that starts with `#` is a record. `rows=` counts its records.
 - `encoding=` names the file's encoding by a label of the [WHATWG Encoding Standard](https://encoding.spec.whatwg.org/#names-and-labels): `utf-8` (the default), `windows-1251`, `utf-16le` … A reader **MUST** support `utf-8` and **MAY** support others. An unknown label, or one the reader does not support, is `encoding-unsupported` (WARN): the table has no data. A byte order mark is checked first: it wins over `encoding=` and is stripped. On a table without `reference=`, `encoding=` is `key-misplaced` (WARN, ignored).
 - A file that cannot be read — missing, not a regular file, or a reader without file access — is `reference-not-found` (WARN): the table keeps its description and has no data; its counts and header binding are not checked.
@@ -261,7 +263,7 @@ A first-line key (`texttables`, `tables`) on a `# table` line is `key-misplaced`
 # column name=amount type=decimal unit=USD description="Order total, VAT included"
 ```
 
-`column` lines are optional, and may describe only some columns. Each described column has one `column` line; two lines for the same column: the last wins (`column-duplicate`, WARN).
+`column` lines are optional, and may describe only some columns. Each described column has one `column` line; two lines for the same column, by `name` or, with `header=0`, by `name` or `index`: the last wins (`column-duplicate`, WARN).
 
 | Attribute | Meaning |
 | --- | --- |
@@ -277,8 +279,9 @@ A first-line key (`texttables`, `tables`) on a `# table` line is `key-misplaced`
 | `references` | A one-column foreign key: `references=customers` or `references=customers.id`, see [Keys](#keys) |
 | `escape` | `backslash`: values are written with escapes, see [Escapes](#escapes) |
 
-- **Binding with `header=1`:** a column binds to the header cell equal to its `title`, or to its `name` when it has no `title`. The order of `column` lines means nothing. If several cells match, the first wins. A column that matches no cell is reported (`column-title-header-mismatch` or `column-name-header-mismatch`, WARN).
+- **Binding with `header=1`:** a column binds to the header cell equal to its `title`, or to its `name` when it has no `title`. The order of `column` lines matters only when several match one cell. The comparison is exact, after unquoting. If several cells match, the first wins. If several columns match one cell, the first of them binds to it and the others to nothing (`column-duplicate`, WARN). A column that matches no cell is reported (`column-title-header-mismatch` or `column-name-header-mismatch`, WARN).
 - **Binding with `header=0`:** by `index`. An `index` beyond the record width is `column-count-mismatch` (WARN).
+- A table without a first record has nothing to bind to, and none of these is reported.
 - Attributes starting with `x-` are custom and ignored silently. Any other unknown attribute is ignored and preserved (`column-unknown-attribute`, WARN).
 
 ### Types
@@ -352,7 +355,7 @@ Values are never converted. Consumers **MUST NOT** add up money in different cur
 - `references=` on a column is a one-column foreign key: `references=orders`, or `references=orders.id`.
 - A record with a null in a foreign key's columns refers to nothing.
 - Names are resolved after the whole file is read. The target is the table with that `name`, anywhere in the file; columns are declared columns of their table. A key whose names do not resolve, or whose lists differ in length, is `primary-key-unresolved` or `references-unresolved` (WARN, FAIL in a validator) and is ignored. So is a `foreign-key` line without `columns=` or `references=`.
-- **Checks.** A validator checks primary keys: two records with the same values in them, or a null in them, is `primary-key-violation`. Readers do not check them: it takes the whole table in memory. Foreign keys are not checked: a sample or a slice of a database legitimately refers to records outside it.
+- **Checks.** A validator checks primary keys: two records with the same values in them, or a null in them, is `primary-key-violation`. Values are compared as text. A key with a column that is bound to nothing is not checked. Readers do not check them: it takes the whole table in memory. Foreign keys are not checked: a sample or a slice of a database legitimately refers to records outside it.
 
 ## Metadata
 
@@ -361,7 +364,7 @@ Values are never converted. Consumers **MUST NOT** add up money in different cur
 # meta-as-of 2026-11-01
 ```
 
-- `meta-<key>`: the key is kebab-case; the payload is raw text to the end of the line, without quoting or escapes. Leading and trailing spaces are not part of it. An empty payload makes a flag.
+- `meta-<key>`: the key is kebab-case; the payload is raw text to the end of the line, without quoting or escapes. Leading and trailing spaces and tabs are not part of it. An empty payload makes a flag.
 - A key is unique per block; on a repeat the last wins (`meta-duplicate`, WARN). Any key **MAY** be used.
 
 | Keyword | Meaning |

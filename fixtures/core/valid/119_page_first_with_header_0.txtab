@@ -1,0 +1,8 @@
+# texttables=1
+# table name=t header=0
+# column index=0 name=id
+# page table=t rows=0-1
+1;a
+2;b
+# page table=t rows=2-2
+3;c

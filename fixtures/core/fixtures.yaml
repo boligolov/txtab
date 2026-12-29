@@ -1127,6 +1127,114 @@ error_kinds:
     - name: b
       records:
         0: ['1', Bo]
+- id: valid/116_two_columns_one_cell.txtab
+  exercises: [core#columns]
+  expect:
+    parse: ok
+    warnings: [column-duplicate]
+    tables:
+    - bindings: {a: 0, b: null}
+      records: {0: [null], 1: ['-'], 2: ['5']}
+- id: valid/117_header_0_duplicate_name.txtab
+  exercises: [core#columns]
+  expect:
+    parse: ok
+    warnings: [column-duplicate]
+    tables:
+    - bindings: {id: 1}
+      primary_key: [id]
+- id: valid/118_page_two_faults.txtab
+  exercises: [core#pages]
+  expect:
+    parse: ok
+    warnings: [page-mismatch]
+    verify: fail
+    tables:
+    - rows_read: 2
+- id: valid/119_page_first_with_header_0.txtab
+  exercises: [core#pages]
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - rows_read: 3
+- id: valid/120_page_in_reference_block_header_0.txtab
+  exercises: [core#pages]
+  expect:
+    parse: ok
+    warnings: [page-mismatch]
+    verify: fail
+    tables:
+    - rows_read: 1
+      bindings: {id: 0}
+- id: valid/121_custom_keyword_in_data.txtab
+  exercises: [core#system-lines]
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - rows_read: 2
+- id: valid/122_columns_without_records.txtab
+  exercises: [core#columns]
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - name: a
+      rows_read: 0
+      bindings: {id: null}
+- id: valid/123_primary_key_unbound.txtab
+  exercises: [core#keys]
+  expect:
+    parse: ok
+    warnings: [column-name-header-mismatch]
+    tables:
+    - primary_key: [id]
+      bindings: {id: null}
+- id: valid/124_empty_comment_with_spaces.txtab
+  exercises: [core#system-lines]
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - rows_read: 2
+- id: valid/125_empty_lines_before_table.txtab
+  exercises: [core#structure]
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - name: t
+      rows_read: 1
+- id: valid/126_empty_lines_before_header.txtab
+  exercises: [core#structure]
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - header_cells: [id]
+      rows_read: 1
+- id: valid/127_reference_dotdot_missing_dir.txtab
+  exercises: [core#external-data]
+  expect:
+    parse: ok
+    warnings: []
+    tables:
+    - rows_read: 1
+- id: valid/128_duplicate_key_last_is_checked.txtab
+  exercises: [core#key-value-tokens]
+  expect:
+    parse: ok
+    warnings: [key-duplicate]
+    tables:
+    - rows: 1
+- id: valid/129_list_key_on_another_line.txtab
+  exercises: [core#key-value-tokens]
+  expect:
+    parse: ok
+    warnings: [key-duplicate, key-unknown]
+    tables:
+    - rows_read: 1
 - id: invalid/001_kv_no_equals.txtab
   exercises: [core#key-value-tokens]
   expect: {parse: fail, error_kind: kv-malformed}
@@ -1277,6 +1385,24 @@ error_kinds:
 - id: invalid/050_boolean_token_overlaps_default.txtab
   exercises: [core#booleans]
   expect: {parse: fail, error_kind: value-invalid}
+- id: invalid/051_kv_text_after_quote.txtab
+  exercises: [core#key-value-tokens]
+  expect: {parse: fail, error_kind: kv-malformed}
+- id: invalid/052_kv_empty_key.txtab
+  exercises: [core#key-value-tokens]
+  expect: {parse: fail, error_kind: kv-malformed}
+- id: invalid/053_first_key_decides.txtab
+  exercises: [core#key-value-tokens]
+  expect: {parse: fail, error_kind: value-invalid}
+- id: invalid/054_malformed_column_after_data.txtab
+  exercises: [core#data]
+  expect: {parse: fail, error_kind: directive-after-data}
+- id: invalid/055_reference_drive_letter.txtab
+  exercises: [core#external-data]
+  expect: {parse: fail, error_kind: reference-escapes-dir}
+- id: invalid/056_column_after_first_page_header_0.txtab
+  exercises: [core#pages]
+  expect: {parse: fail, error_kind: directive-after-data}
 - id: not-txtab/001_empty.txtab
   exercises: [core#first-line]
   expect: {recognized: false}

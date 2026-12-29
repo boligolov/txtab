@@ -39,6 +39,7 @@
     "delim": "comma",
     "quote": "double",
     "encoding": "utf-8",
+    "byte_order_marks": {"EF BB BF": "utf-8", "FF FE": "utf-16le", "FE FF": "utf-16be"},
     "multiline_values": true,
     "system_lines": false,
     "delim_missing_when": "no delim is written on the table line or the first line"
@@ -58,27 +59,26 @@
     "identifiers": {"pattern": "[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*", "meaning": "column names, comma-separated"},
     "uint": {"pattern": "[0-9]+"},
     "flag": {"one_of": ["0", "1"]},
-    "range": {"pattern": "[0-9]+-[0-9]+", "meaning": "first-last, both included, first <= last"},
+    "range": {"pattern": "[0-9]+-[0-9]+", "ordered": true, "meaning": "first-last, both included"},
     "target": {"pattern": "[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*)?", "meaning": "table, or table.column,column"},
     "target_one": {"pattern": "[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)?", "meaning": "table, or table.column"},
-    "delim": {"names": "delim", "or": "one character other than CR and LF"},
-    "quote": {"names": "quote", "or": "one character other than CR and LF"},
-    "escape": {"one_of": ["backslash"]},
-    "type": {"names": "types"},
-    "path": {"pattern": ".+", "meaning": "relative path with / between segments; not absolute, no URL scheme, never above the .txtab file's directory through .."},
-    "encoding": {"meaning": "a label of the WHATWG Encoding Standard, case-insensitive"}
+    "delim": {"names": "/names/delim", "max_chars": 1, "excluded_chars": ["\r", "\n"], "meaning": "a name, or the character itself"},
+    "quote": {"names": "/names/quote", "max_chars": 1, "excluded_chars": ["\r", "\n"], "meaning": "a name, or the character itself"},
+    "escape": {"names": "/names/escape"},
+    "type": {"names": "/types"},
+    "path": {"pattern": ".+", "unsafe_patterns": ["/.*", ".*\\\\.*", "[A-Za-z][A-Za-z0-9+.-]*:.*"], "meaning": "relative path with / between segments; never above the .txtab file's directory through .."},
+    "encoding": {"utf8_labels": ["utf-8", "utf8", "unicode-1-1-utf-8", "unicode11utf8", "unicode20utf8", "x-unicode20utf8"], "meaning": "a label of the WHATWG Encoding Standard, case-insensitive; utf8_labels are those of UTF-8"}
   },
 
   "tokenizer": {
     "used_by": ["first line", "table", "column", "foreign-key", "page"],
-    "separator": "one or more spaces",
+    "separator": "one or more spaces; leading and trailing ones are ignored",
     "token": "key=value, split at the first =; the value may be empty",
     "quoting": "a value that starts with \" runs to the next \" that is not doubled; \"\" inside is one \". A quote elsewhere in a value is an ordinary character. No other escapes.",
     "malformed": "kv-malformed",
-    "malformed_when": ["a token without =", "a quoted value without its closing quote"],
+    "malformed_when": ["a token without =", "a token without a key", "a quoted value without its closing quote", "a closing quote followed by anything but a space or the end"],
     "duplicate": "key-duplicate",
-    "duplicate_rule": "the last value wins; list keys add a value instead and are never duplicates",
-    "list_keys": ["null", "true", "false"]
+    "duplicate_rule": "the last value wins, and only it is checked; a key with list = true on that line adds a value instead and is never a duplicate; keys starting with x- are never reported"
   },
 
   "lines": {
@@ -135,7 +135,7 @@
       }
     },
     "foreign-key": {
-      "where": "table block",
+      "where": "table block, or the file block of a file without table lines (where its target cannot exist: references-unresolved)",
       "payload": "tokens",
       "example": "# foreign-key columns=order_id,line references=order_lines",
       "unknown_key": "key-unknown",
@@ -145,7 +145,7 @@
       }
     },
     "page": {
-      "where": "data",
+      "where": "data; with header=0 also directly before the first record",
       "payload": "tokens",
       "example": "# page table=orders rows=100-199",
       "unknown_key": "key-unknown",
@@ -155,7 +155,7 @@
       }
     },
     "header": {
-      "where": "data, directly after a page line",
+      "where": "data, after a page line",
       "payload": "a record",
       "example": "# header id;placed;amount",
       "meaning": "The header row written again, in the table's dialect"
@@ -196,6 +196,8 @@
   },
   "types_note": "Types say how to interpret a value and how to write one. A reader does not check values against them: no code exists for a value that does not fit.",
 
+  "order_of_checks": "The steps of reading in their order; in a step, its rules in their order; on a line, the tokens first, then the keys as written, then missing keys. The first FAIL counts.",
+
   "reading": [
     {"step": "recognize", "do": [
       "Strip a UTF-8 BOM. If the bytes do not start with file.recognized_by, the file is not Text Tables: stop, no code applies.",
@@ -207,15 +209,17 @@
       "texttables is not '1': version-unknown, read on.",
       "Open the file block."
     ]},
-    {"step": "check keys", "applies_to": "every line with payload = tokens", "do": [
+    {"step": "check keys", "applies_to": "every line with payload = tokens that stands where it may; a line in the wrong place gets only the code for its place and is not tokenized", "do": [
       "A key starting with x-: ignore silently. A key in misplaced_keys: key-misplaced, ignore. A key not in keys: the line's unknown_key code, ignore but preserve.",
-      "A value outside its kind: the key's invalid code, else value-invalid.",
+      "A value outside its kind: the key's invalid code, else value-invalid. An unsafe path: the key's unsafe code.",
       "A key with only_with, written without that key: key-misplaced, ignore."
     ]},
     {"step": "classify", "applies_to": "every line after line 1", "do": [
-      "Exactly '#': an empty comment. Starts with '# ': a system line. Anything else, an empty line and '#id' included: a record.",
+      "'#' alone or followed only by spaces: an empty comment, skip it anywhere. Starts with '# ': a system line. Anything else, an empty line and '#id' included: a record.",
       "The keyword of a system line is the text between '# ' and the next space or the end; the payload is what follows that one space.",
       "Keyword --: a comment, skip it anywhere.",
+      "A keyword starting with custom_prefix: ignore silently anywhere, like a comment.",
+      "An empty line in the file block, that is before the first table line and the first record: skip it.",
       "In a block, a keyword that does not match file.keyword_pattern: keyword-malformed."
     ]},
     {"step": "table line", "do": [
@@ -223,13 +227,14 @@
       "Finish the current table. Open a new table and its table block. A name already used: table-name-duplicate."
     ]},
     {"step": "block line", "applies_to": "a system line before the table's first record", "do": [
-      "column: check it. With header=1 name is required, with header=0 index is; a missing one is the code in required_with_header. In the file block, header is 1. A second line for the same name (header=1) or index (header=0): column-duplicate, the last wins. type=boolean with a token in both its true and false lists, defaults included: value-invalid.",
+      "column: check it. With header=1 name is required, with header=0 index is; a missing one is the code in required_with_header. In the file block, header is 1. A line whose name, or with header=0 whose name or index, an earlier one has: column-duplicate once, the earlier ones are dropped. type=boolean with a token in both its true and false lists, defaults included: value-invalid.",
       "foreign-key: check it.",
-      "meta-<key>: trim the payload; a repeated key in the block: meta-duplicate, the last wins.",
-      "page or header: page-mismatch, ignore.",
-      "x-...: ignore silently. Any other keyword: keyword-unknown, ignore but preserve."
+      "meta-<key>: trim spaces and tabs around the payload; a repeated key in the block: meta-duplicate, the last wins.",
+      "page in a table with header=0 and no reference=: the data starts here, see data line.",
+      "Any other page, or header: page-mismatch, ignore.",
+      "Any other keyword: keyword-unknown, ignore but preserve."
     ]},
-    {"step": "dialect", "applies_to": "a table, before its first record", "do": [
+    {"step": "dialect", "applies_to": "every table, before its first record, also when it has none or its file cannot be read", "do": [
       "delim, quote: the table line's, else the first line's, else those of native or described. The two are the same character: value-invalid.",
       "null markers: the table line's if it has any, else the first line's.",
       "delim-missing: once per table, by delim_missing_when of native or described."
@@ -240,9 +245,9 @@
       "Split the line into fields. A field that starts with the quote character is quoted: a doubled quote is one quote, a single one ends the field and must be followed by the delimiter or the end of the line, else quote-malformed; no closing quote on the line is quote-malformed. Any other field runs to the next delimiter, and quotes in it are ordinary. With quote=none no field is quoted. An empty line is one empty field.",
       "With header=1 the first record is the header row; it is not counted and its cells are not values. Every record has as many fields as the first: else record-arity-mismatch."
     ]},
-    {"step": "data line", "applies_to": "a system line after the table's first record", "do": [
-      "page: starts a page and ends the one before. No rows=, a first index that is not the index of the next record, or a table= that is not this table: page-mismatch, once per page line. When the page ends (next page or table line, end of file) and its count of records differs from the range: page-mismatch.",
-      "header: split the payload like a record. It does not directly follow a page line (comments between are allowed), the table has header=0, or its cells differ from the header row: page-mismatch.",
+    {"step": "data line", "applies_to": "a system line after the data has started: after the first record, or from a page line that started it", "do": [
+      "page: starts a page and ends the one before. No rows=, a first index that is not the index of the next record, or a table= that is not this table: page-mismatch, and the page is not checked further. Else, when the page ends (next page or table line, end of file) and its count of records differs from the range: page-mismatch.",
+      "header: split the payload like a record. It does not directly follow a page line (comments and x- lines between are allowed), the table has header=0, or its cells differ from the header row: page-mismatch.",
       "Neither changes the table. table: see table line. Any other keyword: directive-after-data."
     ]},
     {"step": "value", "applies_to": "every field of a data record, after unquoting", "do": [
@@ -252,15 +257,16 @@
       "Nothing else is converted."
     ]},
     {"step": "reference", "applies_to": "a table with reference=, when it is finished", "do": [
-      "The path, checked on the table line: starts with /, contains a backslash or a scheme such as http:, or some .. leads above the directory of the .txtab file: reference-escapes-dir. Empty: value-invalid.",
+      "The path is checked on the table line: it is unsafe when it matches one of unsafe_patterns, or when some .. leads above the directory of the .txtab file.",
+      "Resolve . and .. in the text of the path before opening it: a/../b.csv is b.csv, whether or not a exists.",
       "The file is missing, not a regular file, or the reader has no file access: reference-not-found, the table has no data.",
-      "A byte order mark decides the encoding and is stripped; else encoding=. Not supported or unknown: encoding-unsupported, the table has no data. Only utf-8 must be supported. Bytes invalid in the encoding: encoding-invalid-bytes.",
+      "A byte order mark (described.byte_order_marks) decides the encoding and is stripped; else encoding=. Not supported or unknown: encoding-unsupported, the table has no data. Only utf-8 must be supported. Bytes invalid in the encoding: encoding-invalid-bytes.",
       "Read records as above, with two differences: a quoted field may contain line breaks, kept as written, and no line is a system line."
     ]},
     {"step": "finish table", "do": [
-      "Bind columns. header=1: to the first header cell equal to title, or to name when there is no title; no such cell: column-title-header-mismatch or column-name-header-mismatch, once per column. header=0: to index; an index beyond the record width: column-count-mismatch.",
+      "Bind columns, in the order of their lines. header=1: to the first header cell equal to title, or to name when there is no title, compared exactly after unquoting; a cell an earlier column is bound to: column-duplicate, and the later one is bound to nothing; no such cell: column-title-header-mismatch or column-name-header-mismatch, once per column. header=0: to index; an index beyond the record width: column-count-mismatch.",
       "rows= differs from the number of records: rows-mismatch.",
-      "Skip both when the table's reference= file was not read.",
+      "Skip binding when the table has no first record. Skip both when its reference= file was not read.",
       "unit=@c where c is not the name of a column line of the table: unit-unknown-column."
     ]},
     {"step": "finish file", "do": [
@@ -269,7 +275,7 @@
       "Resolve foreign keys, from references= on columns and from foreign-key lines: the target table exists by name; its columns are those listed, else its primary key; both lists are column lines of their tables and equally long. Else references-unresolved, once per key, and the key is ignored."
     ]},
     {"step": "validate", "applies_to": "a validator only", "do": [
-      "Two records with the same values in the primary key, or a null in it: primary-key-violation, once per table. Skip a table whose reference= file was not read.",
+      "Two records with the same values in the primary key, or a null in it: primary-key-violation, once per table. Values are compared as text. Skip a table whose reference= file was not read, or whose key has a column bound to nothing.",
       "Foreign keys are not checked against the data."
     ]}
   ],

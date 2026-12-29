@@ -148,14 +148,20 @@ for c in rows("Native and described data"):
     for cell, kind in ((c[1], "native"), (c[2], "described")):
         same(f"{kind} {ticks(c[0])[0]}", ticks(cell)[0] if ticks(cell) else None, vocab[kind].get(ticks(c[0])[0]))
 lists = {k for line in vocab["lines"].values() for k, d in line.get("keys", {}).items() if d.get("list")}
-same("list keys (in the file itself)", sorted(vocab["tokenizer"]["list_keys"]), sorted(lists))
+same("list keys", sorted(ticks(re.search(r"([^.]*) are lists on the lines", section("Key-value tokens"))[1])), sorted(lists))
+for name, d in vocab["kinds"].items():
+    at = vocab
+    for part in d.get("names", "/").strip("/").split("/"):
+        at = at.get(part) if part and isinstance(at, dict) else at
+    if "names" in d and not isinstance(at, dict):
+        problems.append(f"core.json: kind {name}: nothing at {d['names']}")
 for line, d in vocab["lines"].items():
     for k, v in d.get("keys", {}).items():
         if v["kind"] not in vocab["kinds"]:
             problems.append(f"core.json: {line} {k}: no such kind {v['kind']}")
 for d in [*vocab["kinds"].values(), *vocab["types"].values()]:
-    if "pattern" in d:
-        re.compile(d["pattern"])
+    for pattern in [*filter(None, [d.get("pattern")]), *d.get("unsafe_patterns", [])]:
+        re.compile(pattern)
 rules = json.dumps({k: v for k, v in vocab.items() if k != "codes"})
 for c in vocab["codes"]:
     if not re.search(rf"(?<![a-z0-9-]){c}(?![a-z0-9-])", rules):

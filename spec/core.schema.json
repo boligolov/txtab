@@ -181,6 +181,14 @@
           },
           "minItems": 1,
           "description": "Characters that suggest another delimiter"
+        },
+        "byte_order_marks": {
+          "description": "First bytes in hex, and the encoding they mean",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -287,14 +295,6 @@
         "duplicate_rule": {
           "type": "string",
           "minLength": 1
-        },
-        "list_keys": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "minItems": 1,
-          "description": "Keys whose repeats add values"
         }
       },
       "required": [
@@ -305,8 +305,7 @@
         "malformed",
         "malformed_when",
         "duplicate",
-        "duplicate_rule",
-        "list_keys"
+        "duplicate_rule"
       ],
       "additionalProperties": false
     },
@@ -356,6 +355,11 @@
       "propertyNames": {
         "pattern": "^[a-z0-9]+(-[a-z0-9]+)+$"
       }
+    },
+    "order_of_checks": {
+      "description": "Which FAIL is the first one",
+      "type": "string",
+      "minLength": 1
     }
   },
   "required": [
@@ -372,7 +376,8 @@
     "types",
     "reading",
     "writing",
-    "codes"
+    "codes",
+    "order_of_checks"
   ],
   "additionalProperties": false,
   "$defs": {
@@ -402,18 +407,42 @@
           "description": "The only values allowed"
         },
         "names": {
-          "enum": [
-            "delim",
-            "quote",
-            "escape",
-            "types"
-          ],
-          "description": "The value is a name in names.<this>, or in types"
-        },
-        "or": {
+          "description": "JSON Pointer to the object whose keys are the allowed names",
           "type": "string",
-          "minLength": 1,
-          "description": "What is allowed besides the names"
+          "pattern": "^/"
+        },
+        "max_chars": {
+          "description": "Besides the names, any text of at most this many characters, and at least one",
+          "type": "integer",
+          "minimum": 1
+        },
+        "excluded_chars": {
+          "description": "Characters the text may not contain",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "ordered": {
+          "description": "The first number is not greater than the second",
+          "type": "boolean"
+        },
+        "unsafe_patterns": {
+          "description": "A value that matches one of them gives the key's unsafe code",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/pattern"
+          }
+        },
+        "utf8_labels": {
+          "description": "Labels of UTF-8, lowercase",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
         },
         "meaning": {
           "type": "string",

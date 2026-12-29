@@ -1,0 +1,6 @@
+# texttables=1
+# table name=t primary-key=id
+# column name=id
+key;name
+1;Ann
+1;Bo
