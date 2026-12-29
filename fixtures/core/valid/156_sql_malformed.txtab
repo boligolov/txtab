@@ -1,0 +1,7 @@
+# texttables=1
+# sql-dql
+# sql-dql postgres
+# sql-dql SELECT 1
+# sql-dql ansi SELECT 2
+a
+1

@@ -1,0 +1,6 @@
+# texttables=1
+# table name=t
+a;b
+# note about the table
+# note col=b about the column
+1;2

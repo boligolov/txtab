@@ -360,6 +360,33 @@
       "description": "Which FAIL is the first one",
       "type": "string",
       "minLength": 1
+    },
+    "sql": {
+      "description": "SQL lines",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dialect_pattern",
+        "dialects",
+        "script_key"
+      ],
+      "properties": {
+        "dialect_pattern": {
+          "$ref": "#/$defs/pattern"
+        },
+        "dialects": {
+          "description": "Known dialects and their databases",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "script_key": {
+          "description": "The key that names a script instead of a statement",
+          "type": "string"
+        }
+      }
     }
   },
   "required": [
@@ -377,7 +404,8 @@
     "reading",
     "writing",
     "codes",
-    "order_of_checks"
+    "order_of_checks",
+    "sql"
   ],
   "additionalProperties": false,
   "$defs": {
@@ -465,9 +493,11 @@
           "enum": [
             "tokens",
             "text",
-            "a record"
+            "a record",
+            "keys, then text",
+            "dialect, then text"
           ],
-          "description": "tokens: key=value by tokenizer; text: raw to the end of the line; a record: fields in the table's dialect"
+          "description": "tokens: key=value by tokenizer; text: raw to the end of the line; a record: fields in the table's dialect; keys, then text: tokens of keys, then raw text; dialect, then text: a SQL dialect, then raw text"
         },
         "example": {
           "type": "string",
@@ -534,7 +564,6 @@
       },
       "else": {
         "properties": {
-          "keys": false,
           "unknown_key": false,
           "misplaced_keys": false
         }

@@ -1,0 +1,6 @@
+# texttables=1
+# sql-pre-data postgres-17 CREATE SCHEMA shop
+# table name=t
+# sql-dql mysql-8.4 SELECT 1
+a
+1

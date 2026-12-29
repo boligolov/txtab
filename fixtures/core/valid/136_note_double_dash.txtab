@@ -1,0 +1,6 @@
+# texttables=1
+# note -- row=5 is wrong
+# note col=a -- key=7
+# note --dashes
+a
+1

@@ -8,7 +8,7 @@ Status: draft.
 
 | Topic | Document |
 | --- | --- |
-| Core (draft, Text Tables 1) | [core.md](core.md) |
+| Core (draft, Text Tables 1): tables, columns, notes, SQL | [core.md](core.md) |
 | Core as data, for programs | [core.json](core.json), its structure: [core.schema.json](core.schema.json) |
 | Extension: constraints (draft, Text Tables 1) | [constraints.md](constraints.md) |
 | Extension: formats (draft, Text Tables 1) | [formats.md](formats.md) |

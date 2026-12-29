@@ -1,0 +1,9 @@
+# texttables=1
+# table name=orders primary-key=id
+# column name=id type=long
+# column name=amount type=decimal unit=USD
+# sql-pre-data postgres CREATE TABLE orders (id bigint PRIMARY KEY, amount numeric(12,2))
+# sql-post-data postgres CREATE INDEX orders_amount ON orders (amount)
+# sql-dql postgres SELECT id, amount FROM shop.orders WHERE placed >= '2026-11-01'
+id;amount
+1;500.00

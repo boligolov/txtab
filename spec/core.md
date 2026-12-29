@@ -2,7 +2,9 @@
 
 Status: draft · Text Tables 1
 
-The core is what every Text Tables reader implements. It fits on this page, and a reader for it is an evening's work. Everything else is an optional [extension](#extensions) on top: constraints, formats, aggregates, SQL, notes, charts, archives. The same rules as data, for programs: [core.json](core.json), see [Vocabulary](#vocabulary).
+A plain text table that carries what people need to know about it: columns and units, [notes](#notes) for people and programs, and the [SQL](#sql) that goes with it.
+
+The core is what every Text Tables reader implements. It fits on this page, and a reader for it is an evening's work. Everything else is an optional [extension](#extensions) on top: constraints, formats, aggregates, links, charts, archives. The same rules as data, for programs: [core.json](core.json), see [Vocabulary](#vocabulary).
 
 ```
 # texttables=1
@@ -13,9 +15,12 @@ The core is what every Text Tables reader implements. It fits on this page, and 
 # column name=placed type=date
 # column name=amount type=decimal unit=USD description="Order total, VAT included"
 # column name=customer title="Customer name" type=string
+# note col=amount Empty until the invoice is issued
+# sql-dql postgres SELECT id, placed, amount, customer FROM orders WHERE placed >= '2026-10-30'
 id;placed;amount;Customer name
 1;2026-10-30;500.00;Smith, Ann
 2;2026-10-31;550.50;Lee, Bo
+# note Paid twice, refund pending
 3;2026-11-01;;Doe, Jo
 ```
 
@@ -99,7 +104,7 @@ The first line, `table`, `column`, `foreign-key` and `page` lines use one tokeni
 - A value with spaces is wrapped in `"`; a `"` inside is written `""`. A value without spaces is not quoted. No other escapes exist.
 - A token without `=`, a token without a key (`=5`), an unterminated quote, or text right after a closing quote (`a="x"y`) is `kv-malformed` (FAIL).
 - A known key with a value outside what it allows is `value-invalid` (FAIL): `header=2`, `rows=-1`, `delim=::`.
-- Keys are kebab-case. Keys starting with `x-` are custom: readers ignore them silently. Any other unknown key is ignored and preserved (`key-unknown`, WARN). A repeated key: the last wins and only its value is checked (`key-duplicate`, WARN). `null`, `true` and `false` are lists on the lines that define them: each occurrence adds a value.
+- Keys are kebab-case. Keys starting with `x-` are custom: readers ignore them silently. Any other unknown key is ignored and preserved (`key-unknown`, WARN). A repeated key: the last wins and only its value is checked (`key-duplicate`, WARN). `null`, `true`, `false` and `key` are lists on the lines that define them: each occurrence adds a value.
 - Keys are checked in the order they are written; the first FAIL counts.
 
 ## System lines
@@ -112,7 +117,7 @@ The first line, `table`, `column`, `foreign-key` and `page` lines use one tokeni
 
 - A **system line** starts with `#` followed by a space, or is exactly `#`. A line that starts with `#` followed by any other character is not a system line: `#id,name` is a record.
 - The keyword is the first token after `# `: `[a-z][a-z0-9-]*`. Anything else, other than `--`, is `keyword-malformed` (FAIL).
-- `# --` starts a comment; `#` alone, or followed only by spaces, is an empty comment. Comments **MAY** appear anywhere after line 1. Readers ignore them; tools **MAY** drop them when rewriting a file.
+- `# --` starts a comment, a remark for whoever reads the file as text; one that should stay with the data is a [note](#notes); `#` alone, or followed only by spaces, is an empty comment. Comments **MAY** appear anywhere after line 1. Readers ignore them; tools **MAY** drop them when rewriting a file.
 
 | Keyword | Payload | Where |
 | --- | --- | --- |
@@ -120,6 +125,8 @@ The first line, `table`, `column`, `foreign-key` and `page` lines use one tokeni
 | `column` | key-value | table block |
 | `foreign-key` | key-value | table block, see [Keys](#keys) |
 | `meta-<key>` | text to end of line | file block or table block |
+| `note` | address, then text | file block, table block or data, see [Notes](#notes) |
+| `sql-pre-data`, `sql-post-data`, `sql-dql` | dialect, then SQL | file block or table block, see [SQL](#sql) |
 | `page` | key-value | data, see [Pages](#pages) |
 | `header` | the header row, to end of line | data, after `page` |
 
@@ -148,7 +155,7 @@ table …           more tables
   - A field that starts with the quote character is quoted. It **MAY** contain the delimiter and the quote character doubled. It ends at a quote followed by the delimiter or the end of the line; anything else after the closing quote, or no closing quote on the line, is `quote-malformed` (FAIL).
   - A quote character inside an unquoted field is an ordinary character.
   - With `quote=none` nothing is quoted: a field cannot contain the delimiter.
-- In the data, `# table` starts the next table; comments, `x-` lines and [`page` and `header`](#pages) lines are skipped. Any other system line is `directive-after-data` (FAIL), whatever its payload: directives belong in blocks.
+- In the data, `# table` starts the next table; comments, `x-` lines, [notes](#notes), and [`page` and `header`](#pages) lines are not records and are skipped. Any other system line is `directive-after-data` (FAIL), whatever its payload: directives belong in blocks.
 - **Header.** With `header=1` (the default) the first record is the header row: it names the columns. With `header=0` there is none.
 - Every record has as many fields as the header row (with `header=0`, as the first record); otherwise `record-arity-mismatch` (FAIL).
 - An empty line in the data is a record with one empty field. Which fields are null: [Null](#null).
@@ -171,7 +178,7 @@ table …           more tables
 - A writer **MUST** quote a first field that starts with `#`, or with spaces or tabs followed by `#`. Otherwise CSV tools drop the record as a comment, and a record that starts with `# ` reads as a system line.
 - A writer **SHOULD** quote every field that contains `#`. Several CSV tools take `#` anywhere outside quotes as the start of a comment and cut the rest of the record: `1;Order #5` becomes `1;Order `.
 - A writer **MUST NOT** write a line break inside a value: it escapes it in a column with `escape=backslash`, or refuses the value.
-- In a single-table file a writer **SHOULD** put every system line above the data, so that tools that can only skip the first N lines read the file. [Pages](#pages) give that up.
+- In a single-table file a writer **SHOULD** put every system line above the data, so that tools that can only skip the first N lines read the file. [Pages](#pages) and notes between the records give that up.
 - With `quote=none` values that need quoting cannot be written; a writer refuses them.
 
 ### Compatibility (informative)
@@ -182,7 +189,7 @@ With `#` as the comment marker and the table's delimiter (`;` for native data), 
 - Pass the marker explicitly: comment skipping is off by default, and DuckDB's auto-detection is not reliable.
 - pandas with `engine="python"` cuts at `#` even inside quotes. pandas switches to that engine on its own for `sep=None` and multi-character separators.
 - Miller drops a record whose first value starts with `#`, even when it is quoted.
-- Python `csv`, pyarrow, PostgreSQL `COPY`, SQLite `.import`, Excel and LibreOffice have no comment option: skip the system lines by count. That does not work for a file with pages.
+- Python `csv`, pyarrow, PostgreSQL `COPY`, SQLite `.import`, Excel and LibreOffice have no comment option: skip the system lines by count. That does not work for a file with pages or notes between the records.
 
 ## Pages
 
@@ -357,6 +364,92 @@ Values are never converted. Consumers **MUST NOT** add up money in different cur
 - Names are resolved after the whole file is read. The target is the table with that `name`, anywhere in the file; columns are declared columns of their table. A key whose names do not resolve, or whose lists differ in length, is `primary-key-unresolved` or `references-unresolved` (WARN, FAIL in a validator) and is ignored. So is a `foreign-key` line without `columns=` or `references=`.
 - **Checks.** A validator checks primary keys: two records with the same values in them, or a null in them, is `primary-key-violation`. Values are compared as text. A key with a column that is bound to nothing is not checked. Readers do not check them: it takes the whole table in memory. Foreign keys are not checked: a sample or a slice of a database legitimately refers to records outside it.
 
+## Notes
+
+```
+# texttables=1
+# note November snapshot; refunds are processed separately
+# table name=orders primary-key=id
+# column name=id type=long
+# note col=status key=1002 author=ann Awaiting payment confirmation
+id;status;amount
+1001;completed;500.00
+1002;pending;99.00
+1003;cancelled;5.00
+# note Cancelled by phone
+```
+
+A **note** is a comment that belongs to something: a cell, a record, a column, a table or the file. A person writes it as plain text, without quotes; a program knows what it is about.
+
+- `# note`, then an optional address in `key=value` tokens, then the text to the end of the line, as written.
+- The text starts at the first token that is not one of the keys below or an `x-` key with a complete value. To start a text with something that looks like one, put `--` before it: `# note -- row=5 is wrong`. A note is never malformed.
+
+| Key | Meaning |
+| --- | --- |
+| `col` | A column: the `name` of a `column` line, or else the text of a header cell; with `header=0`, a name or a zero-based position |
+| `row` | A record, by its zero-based index |
+| `key` | A record, by the value of its [primary key](#keys); for a key of several columns, one `key=` for each, in order |
+| `author` | Who wrote it |
+| `created` | When (ISO 8601) |
+
+| Where | Without `row` and `key`, it is about |
+| --- | --- |
+| data, after a record | the record right above it, or with `col` that cell |
+| table block, or data before the first record | the table, or with `col` that column |
+| file block | the file; in a file without `# table` lines, with `col` that column |
+
+- With `row` or `key`, a note is about that record of its table, wherever it stands. `key` survives sorting and filtering, `row` does not: a writer **SHOULD** use `key` when the table has a primary key.
+- `key` is compared as text. If several records match, the first one counts.
+- An address that names nothing is `note-unresolved` (WARN): a `col` or `row` that does not exist, a `key` without a match or without a primary key, `row` together with `key`, an address in the file block of a file with `# table` lines. The note is kept. It is not checked when the table's `reference=` file was not read.
+- Several notes **MAY** have the same address; their order is kept.
+- **Notes change nothing.** They are not values, and the table reads the same without them. But unlike a comment, a note is kept: a tool that rewrites the file **MUST** keep it, move a note between the records along with its record, correct `row=`, and drop a note only with what it is about.
+
+## SQL
+
+```
+# texttables=1
+# table name=orders primary-key=id
+# column name=id type=long
+# column name=amount type=decimal unit=USD
+# sql-pre-data postgres CREATE TABLE orders (id bigint PRIMARY KEY, amount numeric(12,2))
+# sql-post-data postgres CREATE INDEX orders_amount ON orders (amount)
+# sql-dql postgres SELECT id, amount FROM shop.orders WHERE placed >= '2026-11-01'
+id;amount
+1;500.00
+```
+
+SQL next to the data it belongs to: how to create the table, and the query the data came from.
+
+| Keyword | What it holds |
+| --- | --- |
+| `sql-pre-data` | What runs before the data is loaded: `CREATE TABLE`, schemas, types |
+| `sql-post-data` | What runs after: indexes, foreign keys, constraints |
+| `sql-dql` | Queries, for reference: where the data came from, examples of use. Never part of loading. |
+
+- The payload is a dialect, a space, and one statement to the end of the line, as written: no quoting, no escapes.
+- The dialect is a lowercase name, with a version if it matters: `postgres`, `postgres-17`, `mysql-8.4`. A name that is not in the table below is `sql-dialect-unknown` (WARN); the line is kept and usable.
+- A longer script stays in a file: `# sql-pre-data postgres reference=schema.sql`. The path follows the rules of [`reference=`](#external-data) on a table (`reference-escapes-dir`, FAIL). The script is UTF-8 and may hold several statements. A reader does not open it.
+- A line without a dialect or without a statement, or with something after `reference=`, is `sql-malformed` (WARN, FAIL in a validator) and is ignored.
+- SQL in a table block belongs to the table, in the file block to the file. For one dialect the order is: every `sql-pre-data` line of the file from top to bottom, the data, every `sql-post-data` line from top to bottom.
+- A line is for a target when the dialects are the same and the versions are the same or one of them is not given.
+- **A reader never runs SQL**, and a tool **MUST NOT** run it unless the user asks: the file may come from anyone.
+
+| Dialect | Database |
+| --- | --- |
+| `ansi` | Standard SQL |
+| `postgres` | PostgreSQL |
+| `mysql` | MySQL |
+| `mariadb` | MariaDB |
+| `sqlite` | SQLite |
+| `duckdb` | DuckDB |
+| `mssql` | Microsoft SQL Server |
+| `oracle` | Oracle Database |
+| `db2` | IBM Db2 |
+| `clickhouse` | ClickHouse |
+| `snowflake` | Snowflake |
+| `bigquery` | Google BigQuery |
+| `databricks` | Databricks SQL |
+
 ## Metadata
 
 ```
@@ -396,8 +489,7 @@ The first four below are rewritten for Text Tables 1, and [extensions.json](exte
 | formats | `parse-as=`, `format=`, `decimal-mark=`, `group-mark=` for non-ISO dates and numbers; `separator=`, `example=` | [formats.md](formats.md) |
 | analytics | `role`, `agg`, `order`; `agg-*` lines | [analytics.md](analytics.md) |
 | sizes | `max-value-length=` on columns; `columns=`, `data-size=` on tables | [sizes.md](sizes.md) |
-| notes | `note`, `link`, `link=` | [notes.md](notes.md) |
-| SQL | `sql-pre-data`, `sql-post-data`, `sql-dql` | [sql.md](sql.md) |
+| links | `link`, `link=` | [notes.md](notes.md) |
 | charts | `chart` | [charts.md](charts.md) |
 | archive | `.txtab.zip`, `storage=columns` | [archive.md](archive.md) |
 
@@ -427,10 +519,12 @@ The archive extension can keep a table's data where a core reader cannot read it
 | `rows-mismatch`, `tables-mismatch` | WARN | → FAIL |
 | `primary-key-unresolved`, `references-unresolved` | WARN | → FAIL |
 | `delim-missing`, `page-mismatch` | WARN | → FAIL |
+| `sql-malformed` | WARN | → FAIL |
 | `primary-key-violation` | — | FAIL |
 | `reference-not-found`, `encoding-unsupported` | WARN | |
 | `version-unknown` | WARN | |
 | `key-unknown`, `key-duplicate`, `key-misplaced` | WARN | |
 | `keyword-unknown`, `meta-duplicate` | WARN | |
+| `note-unresolved`, `sql-dialect-unknown` | WARN | |
 | `column-unknown-attribute`, `column-duplicate`, `type-unknown` | WARN | |
 | `column-name-header-mismatch`, `column-title-header-mismatch`, `column-count-mismatch` | WARN | |

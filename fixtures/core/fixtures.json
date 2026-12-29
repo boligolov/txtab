@@ -1,5 +1,8 @@
 {
  "error_kinds": [
+  "sql-malformed",
+  "note-unresolved",
+  "sql-dialect-unknown",
   "encoding-invalid-bytes",
   "first-line-not-ascii",
   "kv-malformed",
@@ -3025,6 +3028,768 @@
    }
   },
   {
+   "id": "valid/130_note_page_example.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "notes": [
+     {
+      "table": null,
+      "col": null,
+      "row": null,
+      "text": "November snapshot; refunds are processed separately"
+     },
+     {
+      "table": 0,
+      "col": "status",
+      "row": 1,
+      "key": [
+       "1002"
+      ],
+      "author": "ann",
+      "text": "Awaiting payment confirmation"
+     },
+     {
+      "table": 0,
+      "col": null,
+      "row": 2,
+      "text": "Cancelled by phone"
+     }
+    ],
+    "tables": [
+     {
+      "rows_read": 3,
+      "records": {
+       "2": [
+        "1003",
+        "cancelled",
+        "5.00"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/131_note_between_records.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "notes": [
+     {
+      "table": 0,
+      "col": null,
+      "row": 0,
+      "text": "first"
+     },
+     {
+      "table": 0,
+      "col": "b",
+      "row": 0,
+      "text": "cell"
+     }
+    ],
+    "tables": [
+     {
+      "rows_read": 2,
+      "records": {
+       "1": [
+        "3",
+        "4"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/132_note_before_first_record.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "notes": [
+     {
+      "table": 0,
+      "col": null,
+      "row": null,
+      "text": "about the table"
+     },
+     {
+      "table": 0,
+      "col": "b",
+      "row": null,
+      "text": "about the column"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/133_note_implicit_table_block.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "notes": [
+     {
+      "table": 0,
+      "col": "b",
+      "row": null,
+      "text": "about the column"
+     },
+     {
+      "table": null,
+      "col": null,
+      "row": null,
+      "text": "about the file"
+     },
+     {
+      "table": 0,
+      "col": null,
+      "row": 0,
+      "text": "about the record"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/134_note_address_elsewhere_in_data.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "notes": [
+     {
+      "table": 0,
+      "col": "amount",
+      "row": 0,
+      "text": "Checked"
+     },
+     {
+      "table": 0,
+      "col": null,
+      "row": 1,
+      "key": [
+       "1002"
+      ],
+      "text": "Late"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/135_note_text_as_written.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "notes": [
+     {
+      "table": null,
+      "col": null,
+      "row": null,
+      "text": "He said \"no\"; see a=b, #5"
+     },
+     {
+      "table": null,
+      "col": null,
+      "row": null,
+      "text": "see=this is text"
+     },
+     {
+      "table": null,
+      "col": null,
+      "row": null,
+      "text": ""
+     },
+     {
+      "table": null,
+      "col": null,
+      "row": null,
+      "text": "100% \"x"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/136_note_double_dash.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "notes": [
+     {
+      "table": null,
+      "col": null,
+      "row": null,
+      "text": "row=5 is wrong"
+     },
+     {
+      "table": 0,
+      "col": "a",
+      "row": null,
+      "text": "key=7"
+     },
+     {
+      "table": null,
+      "col": null,
+      "row": null,
+      "text": "--dashes"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/137_note_incomplete_quote_is_text.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "notes": [
+     {
+      "table": null,
+      "col": null,
+      "row": null,
+      "text": "col=\"a is quoted"
+     },
+     {
+      "table": null,
+      "col": null,
+      "row": null,
+      "author": "Ann Lee",
+      "x-ticket": "17",
+      "text": "Paid"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/138_note_col_by_title.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "notes": [
+     {
+      "table": 0,
+      "col": "customer",
+      "row": null,
+      "text": "by name"
+     },
+     {
+      "table": 0,
+      "col": "Customer name",
+      "row": null,
+      "text": "by title"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/139_note_col_position_without_header.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "note-unresolved"
+    ],
+    "notes": [
+     {
+      "table": 0,
+      "col": "1",
+      "row": null,
+      "text": "second"
+     },
+     {
+      "table": 0,
+      "col": "2",
+      "row": null,
+      "text": "none"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/140_note_composite_key.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "note-unresolved"
+    ],
+    "notes": [
+     {
+      "table": 0,
+      "col": null,
+      "row": 1,
+      "key": [
+       "1",
+       "y"
+      ],
+      "text": "Both"
+     },
+     {
+      "table": 0,
+      "col": null,
+      "row": null,
+      "key": [
+       "1"
+      ],
+      "text": "One"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/141_note_key_as_text.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "note-unresolved"
+    ],
+    "notes": [
+     {
+      "table": 0,
+      "col": null,
+      "row": null,
+      "key": [
+       "07"
+      ],
+      "text": "x"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/142_note_key_repeated_value_first_wins.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "notes": [
+     {
+      "table": 0,
+      "col": null,
+      "row": 0,
+      "key": [
+       "7"
+      ],
+      "text": "x"
+     }
+    ],
+    "verify_errors": [
+     "primary-key-violation"
+    ]
+   }
+  },
+  {
+   "id": "valid/143_note_key_without_primary_key.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "note-unresolved"
+    ],
+    "notes": [
+     {
+      "table": 0,
+      "col": null,
+      "row": null,
+      "key": [
+       "1"
+      ],
+      "text": "x"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/144_note_row_and_key.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "note-unresolved"
+    ]
+   }
+  },
+  {
+   "id": "valid/145_note_row_past_the_end.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "note-unresolved",
+     "note-unresolved"
+    ]
+   }
+  },
+  {
+   "id": "valid/146_note_unknown_column.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "note-unresolved"
+    ],
+    "notes": [
+     {
+      "table": 0,
+      "col": "total",
+      "row": null,
+      "text": "x"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/147_note_address_in_file_block.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "note-unresolved"
+    ],
+    "notes": [
+     {
+      "table": null,
+      "col": "id",
+      "row": null,
+      "text": "x"
+     },
+     {
+      "table": null,
+      "col": null,
+      "row": null,
+      "text": "about the file"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/148_note_repeated_key_last_wins.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "key-duplicate"
+    ],
+    "notes": [
+     {
+      "table": null,
+      "col": null,
+      "row": null,
+      "author": "bo",
+      "text": "x"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/149_note_same_address_in_order.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "notes": [
+     {
+      "table": 0,
+      "col": "id",
+      "row": null,
+      "text": "one"
+     },
+     {
+      "table": 0,
+      "col": "id",
+      "row": null,
+      "text": "two"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/150_note_reference_not_read.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "reference-not-found"
+    ],
+    "notes": [
+     {
+      "table": 0,
+      "col": "zip",
+      "row": null,
+      "text": "x"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/151_note_reference_read.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "notes": [
+     {
+      "table": 0,
+      "col": "v",
+      "row": 1,
+      "key": [
+       "2"
+      ],
+      "text": "x"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/152_sql_page_example.txtab",
+   "exercises": [
+    "core#sql"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "sql": [
+     {
+      "table": 0,
+      "keyword": "sql-pre-data",
+      "dialect": "postgres",
+      "statement": "CREATE TABLE orders (id bigint PRIMARY KEY, amount numeric(12,2))"
+     },
+     {
+      "table": 0,
+      "keyword": "sql-post-data",
+      "dialect": "postgres",
+      "statement": "CREATE INDEX orders_amount ON orders (amount)"
+     },
+     {
+      "table": 0,
+      "keyword": "sql-dql",
+      "dialect": "postgres",
+      "statement": "SELECT id, amount FROM shop.orders WHERE placed >= '2026-11-01'"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/153_sql_file_block.txtab",
+   "exercises": [
+    "core#sql"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "sql": [
+     {
+      "table": null,
+      "keyword": "sql-pre-data",
+      "dialect": "postgres-17",
+      "statement": "CREATE SCHEMA shop"
+     },
+     {
+      "table": 0,
+      "keyword": "sql-dql",
+      "dialect": "mysql-8.4",
+      "statement": "SELECT 1"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/154_sql_statement_as_written.txtab",
+   "exercises": [
+    "core#sql"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "sql": [
+     {
+      "table": null,
+      "keyword": "sql-dql",
+      "dialect": "ansi",
+      "statement": "SELECT \"a\"\"b\", 'x\\n;' -- # c"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/155_sql_unknown_dialect.txtab",
+   "exercises": [
+    "core#sql"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "sql-dialect-unknown"
+    ],
+    "sql": [
+     {
+      "table": null,
+      "keyword": "sql-dql",
+      "dialect": "presto",
+      "statement": "SELECT 1"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/156_sql_malformed.txtab",
+   "exercises": [
+    "core#sql"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "sql-malformed",
+     "sql-malformed",
+     "sql-malformed"
+    ],
+    "verify": "fail",
+    "sql": [
+     {
+      "table": null,
+      "keyword": "sql-dql",
+      "dialect": "ansi",
+      "statement": "SELECT 2"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/157_sql_reference.txtab",
+   "exercises": [
+    "core#sql"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "sql": [
+     {
+      "table": null,
+      "keyword": "sql-pre-data",
+      "dialect": "postgres",
+      "reference": "schema.sql"
+     },
+     {
+      "table": null,
+      "keyword": "sql-post-data",
+      "dialect": "postgres",
+      "reference": "sql/keys and indexes.sql"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/158_sql_reference_with_more.txtab",
+   "exercises": [
+    "core#sql"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "sql-malformed",
+     "sql-malformed"
+    ],
+    "verify": "fail",
+    "sql": []
+   }
+  },
+  {
+   "id": "valid/159_sql_dialect_twice_same_order.txtab",
+   "exercises": [
+    "core#sql"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "sql": [
+     {
+      "table": null,
+      "keyword": "sql-post-data",
+      "dialect": "ansi",
+      "statement": "B"
+     },
+     {
+      "table": null,
+      "keyword": "sql-pre-data",
+      "dialect": "ansi",
+      "statement": "A"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/160_note_quote_in_address.txtab",
+   "exercises": [
+    "core#notes",
+    "core#key-value-tokens"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "notes": [
+     {
+      "table": 0,
+      "col": "size, 5\" pipe",
+      "row": null,
+      "text": "Measured outside"
+     }
+    ]
+   }
+  },
+  {
    "id": "invalid/001_kv_no_equals.txtab",
    "exercises": [
     "core#key-value-tokens"
@@ -3580,6 +4345,27 @@
    "id": "invalid/056_column_after_first_page_header_0.txtab",
    "exercises": [
     "core#pages"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "directive-after-data"
+   }
+  },
+  {
+   "id": "invalid/057_sql_reference_escapes_dir.txtab",
+   "exercises": [
+    "core#sql"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "reference-escapes-dir"
+   }
+  },
+  {
+   "id": "invalid/058_sql_after_data.txtab",
+   "exercises": [
+    "core#sql",
+    "core#data"
    ],
    "expect": {
     "parse": "fail",

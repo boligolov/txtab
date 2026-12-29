@@ -1,0 +1,4 @@
+# texttables=1
+# table reference=151_note_reference_read.x.csv delim=comma primary-key=id
+# column name=id
+# note key=2 col=v x

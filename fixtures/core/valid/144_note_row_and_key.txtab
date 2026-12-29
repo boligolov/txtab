@@ -1,0 +1,6 @@
+# texttables=1
+# table primary-key=id
+# column name=id
+# note row=0 key=1 x
+id
+1

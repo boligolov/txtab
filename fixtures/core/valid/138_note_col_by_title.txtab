@@ -1,0 +1,7 @@
+# texttables=1
+# table
+# column name=customer title="Customer name"
+# note col=customer by name
+# note col="Customer name" by title
+Customer name;n
+Ann;1

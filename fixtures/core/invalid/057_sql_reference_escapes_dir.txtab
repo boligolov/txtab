@@ -1,0 +1,4 @@
+# texttables=1
+# sql-pre-data postgres reference=../schema.sql
+a
+1

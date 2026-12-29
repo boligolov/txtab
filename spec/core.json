@@ -144,6 +144,37 @@
         "references": {"kind": "target", "required": true, "missing": "references-unresolved", "meaning": "Target table, by its primary key, or the listed columns of it"}
       }
     },
+    "note": {
+      "where": "file block, table block or data",
+      "payload": "keys, then text",
+      "example": "# note col=status key=1002 author=ann Awaiting payment confirmation",
+      "meaning": "A comment about a cell, a record, a column, a table or the file",
+      "keys": {
+        "col": {"kind": "text", "meaning": "Name of a column line, else text of a header cell; with header=0 a name, else a zero-based position"},
+        "row": {"kind": "text", "meaning": "Zero-based index of a record"},
+        "key": {"kind": "text", "list": true, "meaning": "Value of the record's primary key; one per column of the key, in order"},
+        "author": {"kind": "text", "meaning": "Who wrote it"},
+        "created": {"kind": "text", "meaning": "When (ISO 8601)"}
+      }
+    },
+    "sql-pre-data": {
+      "where": "file block or table block",
+      "payload": "dialect, then text",
+      "example": "# sql-pre-data postgres CREATE TABLE orders (id bigint)",
+      "meaning": "SQL that runs before the data is loaded"
+    },
+    "sql-post-data": {
+      "where": "file block or table block",
+      "payload": "dialect, then text",
+      "example": "# sql-post-data postgres CREATE INDEX orders_id ON orders (id)",
+      "meaning": "SQL that runs after the data is loaded"
+    },
+    "sql-dql": {
+      "where": "file block or table block",
+      "payload": "dialect, then text",
+      "example": "# sql-dql postgres SELECT id FROM orders",
+      "meaning": "A query, for reference; never part of loading"
+    },
     "page": {
       "where": "data; with header=0 also directly before the first record",
       "payload": "tokens",
@@ -178,6 +209,12 @@
         "tags": "Comma-separated tags"
       }
     }
+  },
+
+  "sql": {
+    "dialect_pattern": "[a-z][a-z0-9]*(-[0-9][0-9A-Za-z.]*)?",
+    "dialects": {"ansi": "Standard SQL", "postgres": "PostgreSQL", "mysql": "MySQL", "mariadb": "MariaDB", "sqlite": "SQLite", "duckdb": "DuckDB", "mssql": "Microsoft SQL Server", "oracle": "Oracle Database", "db2": "IBM Db2", "clickhouse": "ClickHouse", "snowflake": "Snowflake", "bigquery": "Google BigQuery", "databricks": "Databricks SQL"},
+    "script_key": "reference"
   },
 
   "types": {
@@ -230,6 +267,7 @@
       "column: check it. With header=1 name is required, with header=0 index is; a missing one is the code in required_with_header. In the file block, header is 1. A line whose name, or with header=0 whose name or index, an earlier one has: column-duplicate once, the earlier ones are dropped. type=boolean with a token in both its true and false lists, defaults included: value-invalid.",
       "foreign-key: check it.",
       "meta-<key>: trim spaces and tabs around the payload; a repeated key in the block: meta-duplicate, the last wins.",
+      "note: see note. sql-pre-data, sql-post-data, sql-dql: see sql.",
       "page in a table with header=0 and no reference=: the data starts here, see data line.",
       "Any other page, or header: page-mismatch, ignore.",
       "Any other keyword: keyword-unknown, ignore but preserve."
@@ -248,7 +286,20 @@
     {"step": "data line", "applies_to": "a system line after the data has started: after the first record, or from a page line that started it", "do": [
       "page: starts a page and ends the one before. No rows=, a first index that is not the index of the next record, or a table= that is not this table: page-mismatch, and the page is not checked further. Else, when the page ends (next page or table line, end of file) and its count of records differs from the range: page-mismatch.",
       "header: split the payload like a record. It does not directly follow a page line (comments and x- lines between are allowed), the table has header=0, or its cells differ from the header row: page-mismatch.",
-      "Neither changes the table. table: see table line. Any other keyword: directive-after-data."
+      "note: see note; it does not end a page and may stand between page and header.",
+      "None of these changes the table. table: see table line. Any other keyword: directive-after-data."
+    ]},
+    {"step": "note", "do": [
+      "Read tokens of the form key=value from the start of the payload while the key is in lines.note.keys or starts with x- and the value is complete: unquoted up to the next space, or quoted as in tokenizer, followed by a space or the end. The first thing that does not fit starts the text. If it is --, the text starts after the space that follows it. The text is kept as written, without leading and trailing spaces. A repeated key: key-duplicate, the last wins; key is a list. Nothing in a note is malformed.",
+      "Without row and key: in data after a record it is about that record; else about the table, and in the file block about the file. col narrows it to the cell or the column. In a file without table lines, a note in the file block that has col, row or key is about the one table.",
+      "With row or key: about that record of the table the note stands in.",
+      "Resolve when the file is read: col, row as an existing index, key as text against the resolved primary key, all its columns bound, the first match. col, row or key names nothing, row and key together, not as many key as the primary key has columns, or an address in the file block of a file with table lines: note-unresolved, once per note, and the note is kept. Not checked when the table's reference= file was not read."
+    ]},
+    {"step": "sql", "do": [
+      "Leading spaces are dropped. The dialect is the text up to the next space and matches sql.dialect_pattern; the statement is the rest, without leading and trailing spaces. No dialect or no statement: sql-malformed, ignore but preserve.",
+      "The name before the first hyphen is not in sql.dialects: sql-dialect-unknown, the line stays usable.",
+      "The statement starts with reference=: it is one token naming a script file, else sql-malformed. An unsafe path: reference-escapes-dir. The reader does not open the script.",
+      "Never run any of it."
     ]},
     {"step": "value", "applies_to": "every field of a data record, after unquoting", "do": [
       "1. In a boolean column, a field equal to one of its tokens (true= and false=, each else its default in types.boolean) is a value, never null.",
@@ -288,6 +339,7 @@
     "Quote a first field that starts with #, also after spaces or tabs. Quote every field that contains # where possible.",
     "A one-column header that contains a comma, a tab or | is quoted.",
     "rows=, tables= and page ranges are true or absent.",
+    "Address a note by key= when the table has a primary key. When rewriting a file keep every note, move a note in the data with its record, and correct row=.",
     "In a file with one table and no pages, put every system line above the data."
   ],
 
@@ -315,6 +367,7 @@
     "primary-key-unresolved": {"severity": "WARN", "verify": "FAIL"},
     "references-unresolved": {"severity": "WARN", "verify": "FAIL"},
     "delim-missing": {"severity": "WARN", "verify": "FAIL"},
+    "sql-malformed": {"severity": "WARN", "verify": "FAIL"},
     "page-mismatch": {"severity": "WARN", "verify": "FAIL"},
     "primary-key-violation": {"severity": null, "verify": "FAIL"},
     "reference-not-found": {"severity": "WARN"},
@@ -325,6 +378,8 @@
     "key-misplaced": {"severity": "WARN"},
     "keyword-unknown": {"severity": "WARN"},
     "meta-duplicate": {"severity": "WARN"},
+    "note-unresolved": {"severity": "WARN"},
+    "sql-dialect-unknown": {"severity": "WARN"},
     "column-unknown-attribute": {"severity": "WARN"},
     "column-duplicate": {"severity": "WARN"},
     "type-unknown": {"severity": "WARN"},

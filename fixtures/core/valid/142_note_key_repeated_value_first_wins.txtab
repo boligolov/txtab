@@ -1,0 +1,7 @@
+# texttables=1
+# table primary-key=id
+# column name=id
+# note key=7 x
+id;v
+7;a
+7;b

@@ -1,0 +1,4 @@
+# texttables=1
+# sql-dql ansi   SELECT "a""b", 'x\n;' -- # c  
+a
+1

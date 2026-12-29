@@ -1,0 +1,9 @@
+# texttables=1
+# table primary-key=a,b
+# column name=a
+# column name=b
+# note key=1 key=y Both
+# note key=1 One
+a;b;c
+1;x;0
+1;y;0

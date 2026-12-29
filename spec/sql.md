@@ -1,5 +1,7 @@
 # SQL (`sql-pre-data`, `sql-post-data`, `sql-dql`)
 
+> **Text Tables 0.1.** In Text Tables 1 SQL is part of the [core](core.md#sql), in a simpler form.
+
 ```
 P sql-pre-data postgres CREATE TABLE orders (id bigint, customer_id bigint, amount numeric(12,2))
 P sql-post-data postgres ALTER TABLE orders ADD FOREIGN KEY (customer_id) REFERENCES customers(id)

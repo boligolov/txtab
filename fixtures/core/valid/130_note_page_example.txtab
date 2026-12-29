@@ -1,0 +1,10 @@
+# texttables=1
+# note November snapshot; refunds are processed separately
+# table name=orders primary-key=id
+# column name=id type=long
+# note col=status key=1002 author=ann Awaiting payment confirmation
+id;status;amount
+1001;completed;500.00
+1002;pending;99.00
+1003;cancelled;5.00
+# note Cancelled by phone

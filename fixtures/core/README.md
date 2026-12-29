@@ -53,6 +53,8 @@ Two YAML documents, as in the 0.1 corpus: `{error_kinds: [...]}`, which **MUST**
 | `first_line` | Spot checks of first-line values **as written**: `delim: tab`; the list key `null` as a list: `null: [NULL]` |
 | `meta` | File-block `meta-*`, by key without `meta-`; spot check, `{}` means none |
 | `table_count` | Number of tables, the implicit one included |
+| `notes` | All notes in file order, each with `table` (index, `null`: the file block), `col`, `row` (the index of the record it is about, resolved; `null`: none), `text`, and the other keys it has; `key` as a list |
+| `sql` | All usable `sql-*` lines in file order: `table`, `keyword`, `dialect` as written, and `statement` or `reference` |
 | `tables[k]` | Spot checks of table `k`, zero-based, with the fields below |
 
 | Table field | Meaning |

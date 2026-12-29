@@ -1,0 +1,5 @@
+# texttables=1
+# sql-post-data ansi B
+# sql-pre-data ansi A
+a
+1

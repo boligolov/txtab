@@ -133,15 +133,17 @@ def code_table():
 
 
 same("codes", code_table(), {c: (d["severity"], d.get("verify")) for c, d in vocab["codes"].items()})
-for title, kind in (("First line", "first line"), ("Tables", "table"), ("Columns", "column")):
+for title, kind in (("First line", "first line"), ("Tables", "table"), ("Columns", "column"), ("Notes", "note")):
     cells = rows(title)
     keys = vocab["lines"][kind]["keys"]
     same(f"{kind} keys", sorted(k for c in cells for k in ticks(c[0])), sorted(keys))
-    if kind != "column":
+    if kind not in ("column", "note"):
         for c in cells:
             if re.fullmatch(r"`[^`]+`", c[1]):
                 same(f"default of {c[0]} on {kind}", ticks(c[1])[0], keys.get(ticks(c[0])[0], {}).get("default"))
-same("keywords", sorted(ticks(c[0])[0].replace("<key>", "*") for c in rows("System lines")), sorted(set(vocab["lines"]) - {"first line"}))
+same("keywords", sorted(k.replace("<key>", "*") for c in rows("System lines") for k in ticks(c[0])), sorted(set(vocab["lines"]) - {"first line"}))
+sql = section("SQL")
+same("SQL dialects", {ticks(c[0])[0]: c[1] for c in rows("SQL") if not ticks(c[0])[0].startswith("sql-")}, vocab["sql"]["dialects"])
 same("types", [ticks(c[0])[0] for c in rows("Types") if c[0] != "`type`"], list(vocab["types"]))
 same("meta keys", sorted(k[5:] for c in rows("Metadata") for k in ticks(c[0])), sorted(vocab["lines"]["meta-*"]["known"]))
 for c in rows("Native and described data"):
