@@ -1,0 +1,329 @@
+{
+  "$schema": "core.schema.json",
+  "format": "texttables",
+  "version": "1",
+  "status": "draft",
+  "prose": "core.md",
+  "notes": [
+    "The Text Tables 1 core as data. A reader can be written from this file alone; core.md says the same in prose.",
+    "Every pattern matches the whole string. Patterns use only syntax common to ECMAScript, RE2, PCRE and Python.",
+    "Positions, indexes and page ranges are zero-based.",
+    "Severity: FAIL rejects the file and the first one stops reading; WARN is reported and reading goes on. A validator also fails on codes with verify = FAIL."
+  ],
+
+  "file": {
+    "extension": ".txtab",
+    "media_type": "text/txtab",
+    "encoding": "utf-8",
+    "bom": "optional UTF-8 BOM, stripped",
+    "recognized_by": "# texttables=",
+    "line_breaks": ["\n", "\r\n"],
+    "prefix": "#",
+    "comment_keyword": "--",
+    "keyword_pattern": "[a-z][a-z0-9-]*",
+    "custom_prefix": "x-"
+  },
+
+  "native": {
+    "applies_to": "a table whose data is in the .txtab file",
+    "delim": "semicolon",
+    "quote": "double",
+    "encoding": "utf-8",
+    "multiline_values": false,
+    "system_lines": true,
+    "delim_missing_when": "no delim is written on the table line or the first line, and the table's first record is a single unquoted field containing one of delim_suspects",
+    "delim_suspects": [",", "\t", "|"]
+  },
+  "described": {
+    "applies_to": "a table with reference=, whose data is in that file",
+    "delim": "comma",
+    "quote": "double",
+    "encoding": "utf-8",
+    "multiline_values": true,
+    "system_lines": false,
+    "delim_missing_when": "no delim is written on the table line or the first line"
+  },
+
+  "names": {
+    "delim": {"comma": ",", "tab": "\t", "semicolon": ";", "pipe": "|"},
+    "quote": {"double": "\"", "single": "'", "none": null},
+    "escape": {
+      "backslash": {"\\n": "\n", "\\r": "\r", "\\t": "\t", "\\\\": "\\"}
+    }
+  },
+
+  "kinds": {
+    "text": {"meaning": "any text"},
+    "identifier": {"pattern": "[A-Za-z_][A-Za-z0-9_]*"},
+    "identifiers": {"pattern": "[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*", "meaning": "column names, comma-separated"},
+    "uint": {"pattern": "[0-9]+"},
+    "flag": {"one_of": ["0", "1"]},
+    "range": {"pattern": "[0-9]+-[0-9]+", "meaning": "first-last, both included, first <= last"},
+    "target": {"pattern": "[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*)?", "meaning": "table, or table.column,column"},
+    "target_one": {"pattern": "[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)?", "meaning": "table, or table.column"},
+    "delim": {"names": "delim", "or": "one character other than CR and LF"},
+    "quote": {"names": "quote", "or": "one character other than CR and LF"},
+    "escape": {"one_of": ["backslash"]},
+    "type": {"names": "types"},
+    "path": {"pattern": ".+", "meaning": "relative path with / between segments; not absolute, no URL scheme, never above the .txtab file's directory through .."},
+    "encoding": {"meaning": "a label of the WHATWG Encoding Standard, case-insensitive"}
+  },
+
+  "tokenizer": {
+    "used_by": ["first line", "table", "column", "foreign-key", "page"],
+    "separator": "one or more spaces",
+    "token": "key=value, split at the first =; the value may be empty",
+    "quoting": "a value that starts with \" runs to the next \" that is not doubled; \"\" inside is one \". A quote elsewhere in a value is an ordinary character. No other escapes.",
+    "malformed": "kv-malformed",
+    "malformed_when": ["a token without =", "a quoted value without its closing quote"],
+    "duplicate": "key-duplicate",
+    "duplicate_rule": "the last value wins; list keys add a value instead and are never duplicates",
+    "list_keys": ["null", "true", "false"]
+  },
+
+  "lines": {
+    "first line": {
+      "where": "line 1",
+      "payload": "tokens",
+      "example": "# texttables=1 delim=tab null=NULL",
+      "unknown_key": "key-unknown",
+      "misplaced_keys": ["name", "rows", "header", "primary-key", "reference", "encoding"],
+      "keys": {
+        "texttables": {"kind": "text", "required": true, "meaning": "The version, always the first token. Other than 1: version-unknown."},
+        "delim": {"kind": "delim", "meaning": "Delimiter for tables that do not write their own. When not written: see native and described."},
+        "quote": {"kind": "quote", "default": "double", "meaning": "Quote character for tables that do not write their own"},
+        "null": {"kind": "text", "list": true, "meaning": "Null marker for tables that do not write their own"},
+        "tables": {"kind": "uint", "meaning": "Number of tables in the file, the implicit one included"}
+      }
+    },
+    "table": {
+      "where": "starts a table: in the file block, a table block or data",
+      "payload": "tokens",
+      "example": "# table name=orders rows=1200 primary-key=id",
+      "unknown_key": "key-unknown",
+      "misplaced_keys": ["texttables", "tables"],
+      "keys": {
+        "name": {"kind": "identifier", "invalid": "table-name-invalid", "meaning": "Unique in the file"},
+        "rows": {"kind": "uint", "meaning": "Number of data records, header row not counted"},
+        "header": {"kind": "flag", "default": "1", "meaning": "1: the first record is the header row; 0: there is none"},
+        "primary-key": {"kind": "identifiers", "meaning": "Columns whose values together identify a record"},
+        "reference": {"kind": "path", "unsafe": "reference-escapes-dir", "meaning": "CSV file that holds the data, relative to the .txtab file's directory"},
+        "encoding": {"kind": "encoding", "default": "utf-8", "only_with": "reference", "meaning": "Encoding of the reference= file"},
+        "delim": {"kind": "delim", "default_from": "first line", "meaning": "The table's own delimiter"},
+        "quote": {"kind": "quote", "default_from": "first line", "meaning": "The table's own quote character"},
+        "null": {"kind": "text", "list": true, "default_from": "first line", "meaning": "The table's own null markers; they replace the first line's"}
+      }
+    },
+    "column": {
+      "where": "table block, or the file block of a file without table lines",
+      "payload": "tokens",
+      "example": "# column name=amount type=decimal unit=USD description=\"Order total, VAT included\"",
+      "unknown_key": "column-unknown-attribute",
+      "keys": {
+        "name": {"kind": "identifier", "invalid": "column-name-invalid", "required_with_header": {"1": "column-missing-name"}, "meaning": "Identifier"},
+        "title": {"kind": "text", "meaning": "The header cell's text, when it is not a valid name"},
+        "description": {"kind": "text", "meaning": "Free text"},
+        "type": {"kind": "type", "invalid": "type-unknown", "meaning": "A key of types; an unknown one means no type"},
+        "unit": {"kind": "text", "meaning": "Unit of measurement, ISO 4217 currency code, a/b for per unit, or @column for a unit per row"},
+        "index": {"kind": "uint", "required_with_header": {"0": "column-missing-index"}, "meaning": "Zero-based position; ignored with header=1"},
+        "null": {"kind": "text", "list": true, "meaning": "Null marker of this column, in addition to the table's"},
+        "true": {"kind": "text", "list": true, "meaning": "True token of a boolean column, replaces the defaults; ignored on other types"},
+        "false": {"kind": "text", "list": true, "meaning": "False token of a boolean column, replaces the defaults; ignored on other types"},
+        "codelist": {"kind": "text", "meaning": "Code system of the values, by short name or URL; not checked"},
+        "references": {"kind": "target_one", "meaning": "One-column foreign key"},
+        "escape": {"kind": "escape", "meaning": "Values are written with the escapes of names.escape"}
+      }
+    },
+    "foreign-key": {
+      "where": "table block",
+      "payload": "tokens",
+      "example": "# foreign-key columns=order_id,line references=order_lines",
+      "unknown_key": "key-unknown",
+      "keys": {
+        "columns": {"kind": "identifiers", "required": true, "missing": "references-unresolved", "meaning": "Columns of this table"},
+        "references": {"kind": "target", "required": true, "missing": "references-unresolved", "meaning": "Target table, by its primary key, or the listed columns of it"}
+      }
+    },
+    "page": {
+      "where": "data",
+      "payload": "tokens",
+      "example": "# page table=orders rows=100-199",
+      "unknown_key": "key-unknown",
+      "keys": {
+        "table": {"kind": "text", "meaning": "The table's name, or its zero-based position when it has none"},
+        "rows": {"kind": "range", "required": true, "missing": "page-mismatch", "meaning": "Indexes of the page's first and last record"}
+      }
+    },
+    "header": {
+      "where": "data, directly after a page line",
+      "payload": "a record",
+      "example": "# header id;placed;amount",
+      "meaning": "The header row written again, in the table's dialect"
+    },
+    "meta-*": {
+      "where": "file block or table block",
+      "payload": "text",
+      "example": "# meta-source crm export",
+      "meaning": "Free metadata; the key is what follows meta-",
+      "known": {
+        "source": "Where the data comes from: system, table, export",
+        "comment": "What the dataset is",
+        "grain": "What one row is",
+        "as-of": "The moment the data reflects (ISO 8601)",
+        "exported": "When the data was exported (ISO 8601)",
+        "created": "When the file was written (ISO 8601)",
+        "author": "Author",
+        "license": "License identifier",
+        "tool": "Writing tool",
+        "tags": "Comma-separated tags"
+      }
+    }
+  },
+
+  "types": {
+    "string": {"meaning": "Any text"},
+    "int": {"pattern": "-?[0-9]+", "min": "-2147483648", "max": "2147483647"},
+    "long": {"pattern": "-?[0-9]+", "min": "-9223372036854775808", "max": "9223372036854775807"},
+    "decimal": {"pattern": "-?[0-9]+(\\.[0-9]+)?", "meaning": "Exact decimal, no grouping"},
+    "float": {"pattern": "-?[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?", "meaning": "32-bit IEEE 754"},
+    "double": {"pattern": "-?[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?", "meaning": "64-bit IEEE 754"},
+    "boolean": {"true": ["true", "1"], "false": ["false", "0"]},
+    "date": {"example": "2026-11-01", "meaning": "ISO 8601 date"},
+    "time": {"example": "14:30:00", "meaning": "ISO 8601 time"},
+    "datetime": {"example": "2026-11-01T14:30:00Z", "meaning": "ISO 8601 date and time"},
+    "uuid": {"pattern": "[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"},
+    "binary": {"meaning": "Base64"}
+  },
+  "types_note": "Types say how to interpret a value and how to write one. A reader does not check values against them: no code exists for a value that does not fit.",
+
+  "reading": [
+    {"step": "recognize", "do": [
+      "Strip a UTF-8 BOM. If the bytes do not start with file.recognized_by, the file is not Text Tables: stop, no code applies.",
+      "Line 1 has a byte >= 0x80: first-line-not-ascii. The rest is not valid UTF-8: encoding-invalid-bytes.",
+      "Split at LF and drop one CR before each LF or at the end of the file. A line break at the end of the file does not start another line."
+    ]},
+    {"step": "first line", "do": [
+      "Tokenize what follows '# ' and check it against lines['first line'].",
+      "texttables is not '1': version-unknown, read on.",
+      "Open the file block."
+    ]},
+    {"step": "check keys", "applies_to": "every line with payload = tokens", "do": [
+      "A key starting with x-: ignore silently. A key in misplaced_keys: key-misplaced, ignore. A key not in keys: the line's unknown_key code, ignore but preserve.",
+      "A value outside its kind: the key's invalid code, else value-invalid.",
+      "A key with only_with, written without that key: key-misplaced, ignore."
+    ]},
+    {"step": "classify", "applies_to": "every line after line 1", "do": [
+      "Exactly '#': an empty comment. Starts with '# ': a system line. Anything else, an empty line and '#id' included: a record.",
+      "The keyword of a system line is the text between '# ' and the next space or the end; the payload is what follows that one space.",
+      "Keyword --: a comment, skip it anywhere.",
+      "In a block, a keyword that does not match file.keyword_pattern: keyword-malformed."
+    ]},
+    {"step": "table line", "do": [
+      "The implicit table already has data: data-in-file-block. The file block has column or foreign-key lines: column-in-file-block.",
+      "Finish the current table. Open a new table and its table block. A name already used: table-name-duplicate."
+    ]},
+    {"step": "block line", "applies_to": "a system line before the table's first record", "do": [
+      "column: check it. With header=1 name is required, with header=0 index is; a missing one is the code in required_with_header. In the file block, header is 1. A second line for the same name (header=1) or index (header=0): column-duplicate, the last wins. type=boolean with a token in both its true and false lists, defaults included: value-invalid.",
+      "foreign-key: check it.",
+      "meta-<key>: trim the payload; a repeated key in the block: meta-duplicate, the last wins.",
+      "page or header: page-mismatch, ignore.",
+      "x-...: ignore silently. Any other keyword: keyword-unknown, ignore but preserve."
+    ]},
+    {"step": "dialect", "applies_to": "a table, before its first record", "do": [
+      "delim, quote: the table line's, else the first line's, else those of native or described. The two are the same character: value-invalid.",
+      "null markers: the table line's if it has any, else the first line's.",
+      "delim-missing: once per table, by delim_missing_when of native or described."
+    ]},
+    {"step": "record", "applies_to": "a line that is not a system line", "do": [
+      "No table is open: open the implicit table. It has no name and header=1; its columns, foreign keys and meta are the file block's.",
+      "The table has reference=: data-in-reference-table.",
+      "Split the line into fields. A field that starts with the quote character is quoted: a doubled quote is one quote, a single one ends the field and must be followed by the delimiter or the end of the line, else quote-malformed; no closing quote on the line is quote-malformed. Any other field runs to the next delimiter, and quotes in it are ordinary. With quote=none no field is quoted. An empty line is one empty field.",
+      "With header=1 the first record is the header row; it is not counted and its cells are not values. Every record has as many fields as the first: else record-arity-mismatch."
+    ]},
+    {"step": "data line", "applies_to": "a system line after the table's first record", "do": [
+      "page: starts a page and ends the one before. No rows=, a first index that is not the index of the next record, or a table= that is not this table: page-mismatch, once per page line. When the page ends (next page or table line, end of file) and its count of records differs from the range: page-mismatch.",
+      "header: split the payload like a record. It does not directly follow a page line (comments between are allowed), the table has header=0, or its cells differ from the header row: page-mismatch.",
+      "Neither changes the table. table: see table line. Any other keyword: directive-after-data."
+    ]},
+    {"step": "value", "applies_to": "every field of a data record, after unquoting", "do": [
+      "1. In a boolean column, a field equal to one of its tokens (true= and false=, each else its default in types.boolean) is a value, never null.",
+      "2. Otherwise an empty field, or one equal to a null marker of the table or the column, is null. Comparison is exact.",
+      "3. With escape=backslash, decode names.escape.backslash left to right in a value that is not null; any other backslash stays.",
+      "Nothing else is converted."
+    ]},
+    {"step": "reference", "applies_to": "a table with reference=, when it is finished", "do": [
+      "The path, checked on the table line: starts with /, contains a backslash or a scheme such as http:, or some .. leads above the directory of the .txtab file: reference-escapes-dir. Empty: value-invalid.",
+      "The file is missing, not a regular file, or the reader has no file access: reference-not-found, the table has no data.",
+      "A byte order mark decides the encoding and is stripped; else encoding=. Not supported or unknown: encoding-unsupported, the table has no data. Only utf-8 must be supported. Bytes invalid in the encoding: encoding-invalid-bytes.",
+      "Read records as above, with two differences: a quoted field may contain line breaks, kept as written, and no line is a system line."
+    ]},
+    {"step": "finish table", "do": [
+      "Bind columns. header=1: to the first header cell equal to title, or to name when there is no title; no such cell: column-title-header-mismatch or column-name-header-mismatch, once per column. header=0: to index; an index beyond the record width: column-count-mismatch.",
+      "rows= differs from the number of records: rows-mismatch.",
+      "Skip both when the table's reference= file was not read.",
+      "unit=@c where c is not the name of a column line of the table: unit-unknown-column."
+    ]},
+    {"step": "finish file", "do": [
+      "tables= differs from the number of tables: tables-mismatch. A file without table lines and without data has none.",
+      "Resolve primary keys: every name is a column line of the table, else primary-key-unresolved, and the table has no primary key.",
+      "Resolve foreign keys, from references= on columns and from foreign-key lines: the target table exists by name; its columns are those listed, else its primary key; both lists are column lines of their tables and equally long. Else references-unresolved, once per key, and the key is ignored."
+    ]},
+    {"step": "validate", "applies_to": "a validator only", "do": [
+      "Two records with the same values in the primary key, or a null in it: primary-key-violation, once per table. Skip a table whose reference= file was not read.",
+      "Foreign keys are not checked against the data."
+    ]}
+  ],
+
+  "writing": [
+    "New or converted data: no delim, quote or null keys (semicolon, double quotes, empty field for null), UTF-8, values in the notation of their type, booleans as true and false.",
+    "Described data: leave the file untouched and write reference=, delim= and every key that differs from the described defaults.",
+    "Quote a field that contains the delimiter or starts with the quote character, and double quotes inside it. With quote=none refuse such a value.",
+    "Never write a line break inside a value: use escape=backslash on the column, and then write every backslash as \\\\, or refuse the value.",
+    "Quote a first field that starts with #, also after spaces or tabs. Quote every field that contains # where possible.",
+    "A one-column header that contains a comma, a tab or | is quoted.",
+    "rows=, tables= and page ranges are true or absent.",
+    "In a file with one table and no pages, put every system line above the data."
+  ],
+
+  "codes": {
+    "encoding-invalid-bytes": {"severity": "FAIL"},
+    "first-line-not-ascii": {"severity": "FAIL"},
+    "kv-malformed": {"severity": "FAIL"},
+    "value-invalid": {"severity": "FAIL"},
+    "keyword-malformed": {"severity": "FAIL"},
+    "column-in-file-block": {"severity": "FAIL"},
+    "data-in-file-block": {"severity": "FAIL"},
+    "directive-after-data": {"severity": "FAIL"},
+    "quote-malformed": {"severity": "FAIL"},
+    "record-arity-mismatch": {"severity": "FAIL"},
+    "table-name-invalid": {"severity": "FAIL"},
+    "table-name-duplicate": {"severity": "FAIL"},
+    "column-name-invalid": {"severity": "FAIL"},
+    "column-missing-name": {"severity": "FAIL"},
+    "column-missing-index": {"severity": "FAIL"},
+    "unit-unknown-column": {"severity": "FAIL"},
+    "reference-escapes-dir": {"severity": "FAIL"},
+    "data-in-reference-table": {"severity": "FAIL"},
+    "rows-mismatch": {"severity": "WARN", "verify": "FAIL"},
+    "tables-mismatch": {"severity": "WARN", "verify": "FAIL"},
+    "primary-key-unresolved": {"severity": "WARN", "verify": "FAIL"},
+    "references-unresolved": {"severity": "WARN", "verify": "FAIL"},
+    "delim-missing": {"severity": "WARN", "verify": "FAIL"},
+    "page-mismatch": {"severity": "WARN", "verify": "FAIL"},
+    "primary-key-violation": {"severity": null, "verify": "FAIL"},
+    "reference-not-found": {"severity": "WARN"},
+    "encoding-unsupported": {"severity": "WARN"},
+    "version-unknown": {"severity": "WARN"},
+    "key-unknown": {"severity": "WARN"},
+    "key-duplicate": {"severity": "WARN"},
+    "key-misplaced": {"severity": "WARN"},
+    "keyword-unknown": {"severity": "WARN"},
+    "meta-duplicate": {"severity": "WARN"},
+    "column-unknown-attribute": {"severity": "WARN"},
+    "column-duplicate": {"severity": "WARN"},
+    "type-unknown": {"severity": "WARN"},
+    "column-name-header-mismatch": {"severity": "WARN"},
+    "column-title-header-mismatch": {"severity": "WARN"},
+    "column-count-mismatch": {"severity": "WARN"}
+  }
+}

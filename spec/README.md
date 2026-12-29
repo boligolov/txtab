@@ -9,6 +9,8 @@ Status: draft.
 | Topic | Document |
 | --- | --- |
 | Core (draft, Text Tables 1) | [core.md](core.md) |
+| Core as data, for programs | [core.json](core.json), its structure: [core.schema.json](core.schema.json) |
+| Extension: sizes (draft, Text Tables 1) | [sizes.md](sizes.md) |
 | Introduction, conformance | [introduction.md](introduction.md) |
 | File structure and reading | [file-structure.md](file-structure.md) |
 | First line | [first-line.md](first-line.md) |

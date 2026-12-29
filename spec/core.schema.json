@@ -1,0 +1,674 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Text Tables vocabulary",
+  "description": "The structure of core.json: the Text Tables core as data. It does not describe .txtab files.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": "texttables"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+$",
+      "description": "The value of texttables= on the first line"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "stable"
+      ]
+    },
+    "prose": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The specification page that says the same in prose, relative to this file"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "file": {
+      "description": "The file as a whole",
+      "type": "object",
+      "properties": {
+        "extension": {
+          "type": "string",
+          "minLength": 1
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "encoding": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bom": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recognized_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The bytes a file starts with, after an optional BOM"
+        },
+        "line_breaks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "prefix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "comment_keyword": {
+          "type": "string",
+          "minLength": 1
+        },
+        "keyword_pattern": {
+          "$ref": "#/$defs/pattern"
+        },
+        "custom_prefix": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Keywords and keys that start with it are ignored silently"
+        }
+      },
+      "required": [
+        "extension",
+        "encoding",
+        "recognized_by",
+        "line_breaks",
+        "prefix",
+        "comment_keyword",
+        "keyword_pattern",
+        "custom_prefix"
+      ],
+      "additionalProperties": false
+    },
+    "native": {
+      "description": "Defaults of a table whose data is in the .txtab file",
+      "type": "object",
+      "properties": {
+        "applies_to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "delim": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "encoding": {
+          "type": "string",
+          "minLength": 1
+        },
+        "multiline_values": {
+          "type": "boolean"
+        },
+        "system_lines": {
+          "type": "boolean"
+        },
+        "delim_missing_when": {
+          "type": "string",
+          "minLength": 1
+        },
+        "delim_suspects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Characters that suggest another delimiter"
+        }
+      },
+      "required": [
+        "applies_to",
+        "delim",
+        "quote",
+        "encoding",
+        "multiline_values",
+        "system_lines",
+        "delim_missing_when"
+      ],
+      "additionalProperties": false
+    },
+    "described": {
+      "description": "Defaults of a table whose data is in a reference= file",
+      "type": "object",
+      "properties": {
+        "applies_to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "delim": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "encoding": {
+          "type": "string",
+          "minLength": 1
+        },
+        "multiline_values": {
+          "type": "boolean"
+        },
+        "system_lines": {
+          "type": "boolean"
+        },
+        "delim_missing_when": {
+          "type": "string",
+          "minLength": 1
+        },
+        "delim_suspects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Characters that suggest another delimiter"
+        }
+      },
+      "required": [
+        "applies_to",
+        "delim",
+        "quote",
+        "encoding",
+        "multiline_values",
+        "system_lines",
+        "delim_missing_when"
+      ],
+      "additionalProperties": false
+    },
+    "names": {
+      "description": "Names that stand for characters",
+      "type": "object",
+      "properties": {
+        "delim": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1
+          }
+        },
+        "quote": {
+          "description": "null: nothing is quoted",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 1
+          }
+        },
+        "escape": {
+          "description": "Escape scheme: sequence as written, what it stands for",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "required": [
+        "delim",
+        "quote",
+        "escape"
+      ],
+      "additionalProperties": false
+    },
+    "kinds": {
+      "description": "Kinds of values that keys take, by name",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/kind"
+      }
+    },
+    "tokenizer": {
+      "description": "key=value payloads",
+      "type": "object",
+      "properties": {
+        "used_by": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "separator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "token": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quoting": {
+          "type": "string",
+          "minLength": 1
+        },
+        "malformed": {
+          "$ref": "#/$defs/code"
+        },
+        "malformed_when": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "duplicate": {
+          "$ref": "#/$defs/code"
+        },
+        "duplicate_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "list_keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Keys whose repeats add values"
+        }
+      },
+      "required": [
+        "used_by",
+        "separator",
+        "token",
+        "quoting",
+        "malformed",
+        "malformed_when",
+        "duplicate",
+        "duplicate_rule",
+        "list_keys"
+      ],
+      "additionalProperties": false
+    },
+    "lines": {
+      "description": "Kinds of system lines, by keyword; 'first line' is line 1, and * stands for any rest of a keyword",
+      "type": "object",
+      "required": [
+        "first line",
+        "table",
+        "column"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/line"
+      }
+    },
+    "types": {
+      "description": "Column types, by the value of type=",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/type"
+      }
+    },
+    "types_note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reading": {
+      "$ref": "#/$defs/steps",
+      "description": "Procedure of a reader, in order; the last step is a validator's"
+    },
+    "writing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Rules for writers"
+    },
+    "codes": {
+      "description": "Error and warning codes",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/severity"
+      },
+      "propertyNames": {
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)+$"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "prose",
+    "file",
+    "native",
+    "described",
+    "names",
+    "kinds",
+    "tokenizer",
+    "lines",
+    "types",
+    "reading",
+    "writing",
+    "codes"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "pattern": {
+      "type": "string",
+      "format": "regex",
+      "description": "A regular expression that matches the whole string, in the syntax common to ECMAScript, RE2, PCRE and Python"
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)+$",
+      "description": "One of the names in codes"
+    },
+    "kind": {
+      "description": "What values are allowed; no pattern, one_of or names: any text",
+      "type": "object",
+      "properties": {
+        "pattern": {
+          "$ref": "#/$defs/pattern"
+        },
+        "one_of": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "The only values allowed"
+        },
+        "names": {
+          "enum": [
+            "delim",
+            "quote",
+            "escape",
+            "types"
+          ],
+          "description": "The value is a name in names.<this>, or in types"
+        },
+        "or": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What is allowed besides the names"
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "line": {
+      "type": "object",
+      "properties": {
+        "where": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the line may stand"
+        },
+        "payload": {
+          "enum": [
+            "tokens",
+            "text",
+            "a record"
+          ],
+          "description": "tokens: key=value by tokenizer; text: raw to the end of the line; a record: fields in the table's dialect"
+        },
+        "example": {
+          "type": "string",
+          "pattern": "^# "
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unknown_key": {
+          "$ref": "#/$defs/code",
+          "description": "Code for a key that is not in keys"
+        },
+        "misplaced_keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Keys of another line: key-misplaced"
+        },
+        "keys": {
+          "description": "Keys of the payload",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/key"
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          }
+        },
+        "known": {
+          "description": "Suggested values of *",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          }
+        }
+      },
+      "required": [
+        "where",
+        "payload",
+        "example"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "payload": {
+            "const": "tokens"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "keys",
+          "unknown_key"
+        ]
+      },
+      "else": {
+        "properties": {
+          "keys": false,
+          "unknown_key": false,
+          "misplaced_keys": false
+        }
+      }
+    },
+    "key": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One of the names in kinds"
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "missing": {
+          "$ref": "#/$defs/code",
+          "description": "Code when a required key is absent"
+        },
+        "required_with_header": {
+          "type": "object",
+          "properties": {
+            "0": {
+              "$ref": "#/$defs/code"
+            },
+            "1": {
+              "$ref": "#/$defs/code"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1,
+          "description": "Required for this value of the table's header=; the code when it is absent"
+        },
+        "list": {
+          "type": "boolean",
+          "description": "Repeats add values"
+        },
+        "default": {
+          "type": "string"
+        },
+        "default_from": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The line whose key of the same name gives the default"
+        },
+        "only_with": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Counts only when this key is written too, otherwise key-misplaced"
+        },
+        "invalid": {
+          "$ref": "#/$defs/code",
+          "description": "Code for a value outside its kind; value-invalid when absent"
+        },
+        "unsafe": {
+          "$ref": "#/$defs/code",
+          "description": "Code for a path that leaves the directory"
+        }
+      },
+      "required": [
+        "kind",
+        "meaning"
+      ],
+      "additionalProperties": false
+    },
+    "type": {
+      "description": "How values of the type are written; min and max are strings because they may not fit a JSON number",
+      "type": "object",
+      "properties": {
+        "pattern": {
+          "$ref": "#/$defs/pattern"
+        },
+        "min": {
+          "type": "string",
+          "pattern": "^-?[0-9]+$"
+        },
+        "max": {
+          "type": "string",
+          "pattern": "^-?[0-9]+$"
+        },
+        "true": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Default true tokens"
+        },
+        "false": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Default false tokens"
+        },
+        "example": {
+          "type": "string",
+          "minLength": 1
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "minLength": 1
+          },
+          "applies_to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "do": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "step",
+          "do"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "severity": {
+      "type": "object",
+      "properties": {
+        "severity": {
+          "enum": [
+            "FAIL",
+            "WARN",
+            null
+          ],
+          "description": "On read. FAIL: reject the file; WARN: report and go on; null: readers do not check"
+        },
+        "verify": {
+          "const": "FAIL",
+          "description": "In a validator, when it differs from severity"
+        }
+      },
+      "required": [
+        "severity"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

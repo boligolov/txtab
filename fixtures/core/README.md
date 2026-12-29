@@ -69,11 +69,11 @@ Two YAML documents, as in the 0.1 corpus: `{error_kinds: [...]}`, which **MUST**
 
 ## Checks
 
-From `fixtures/`:
+From `fixtures/` (needs `pip install pyyaml jsonschema`):
 
 ```sh
 python3 generate/manifest_json.py   # writes fixtures.json next to each fixtures.yaml
-python3 generate/check_core.py      # files ↔ entries, codes ↔ spec/core.md, coverage
+python3 generate/check_core.py      # files ↔ entries, codes ↔ spec/core.md ↔ spec/core.json, coverage
 ```
 
-External files of a fixture sit next to it as companions, `NNN_<slug>.<name>` (a file or a directory, see [`fixtures/README.md`](../README.md#naming)). `check_core.py` fails when a file is neither an entry nor a companion of one, when an entry has no file, when `superseded_by` names no entry, when `error_kinds` differs from the code table in `spec/core.md`, when a code has no fixture, when an `exercises` anchor is not a heading of `spec/core.md`, when a normative heading has no fixture, or when `fixtures.json` is stale.
+External files of a fixture sit next to it as companions, `NNN_<slug>.<name>` (a file or a directory, see [`fixtures/README.md`](../README.md#naming)). `check_core.py` fails when a file is neither an entry nor a companion of one, when an entry has no file, when `superseded_by` names no entry, when `error_kinds` differs from the code table in `spec/core.md`, when a code has no fixture, when an `exercises` anchor is not a heading of `spec/core.md`, when a normative heading has no fixture, when `fixtures.json` is stale, or when the vocabulary [`spec/core.json`](../../spec/core.json) and `spec/core.md` differ in codes, keywords, keys, defaults or types, or when `core.json` does not fit [`core.schema.json`](../../spec/core.schema.json).

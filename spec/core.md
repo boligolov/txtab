@@ -2,10 +2,10 @@
 
 Status: draft · Text Tables 1
 
-The core is what every Text Tables reader implements. It fits on this page, and a reader for it is an evening's work. Everything else is an optional [extension](#extensions) on top: constraints, formats, aggregates, SQL, notes, charts, computed columns, archives.
+The core is what every Text Tables reader implements. It fits on this page, and a reader for it is an evening's work. Everything else is an optional [extension](#extensions) on top: constraints, formats, aggregates, SQL, notes, charts, computed columns, archives. The same rules as data, for programs: [core.json](core.json), see [Vocabulary](#vocabulary).
 
 ```
-# texttables=1 delim=comma
+# texttables=1
 # meta-source crm export
 # meta-as-of 2026-11-01
 # table name=orders rows=3 primary-key=id
@@ -13,13 +13,13 @@ The core is what every Text Tables reader implements. It fits on this page, and 
 # column name=placed type=date
 # column name=amount type=decimal unit=USD description="Order total, VAT included"
 # column name=customer title="Customer name" type=string
-id,placed,amount,Customer name
-1,2026-10-30,500.00,"Smith, Ann"
-2,2026-10-31,550.50,"Lee, Bo"
-3,2026-11-01,,"Doe, Jo"
+id;placed;amount;Customer name
+1;2026-10-30;500.00;Smith, Ann
+2;2026-10-31;550.50;Lee, Bo
+3;2026-11-01;;Doe, Jo
 ```
 
-The smallest useful file is a CSV with two lines on top:
+An existing CSV becomes a Text Tables file with two lines on top; its delimiter is written down:
 
 ```
 # texttables=1 delim=comma
@@ -31,8 +31,8 @@ id,amount
 A file can also describe a CSV it does not contain, without touching it:
 
 ```
-# texttables=1 delim=comma
-# table name=orders reference=orders.csv primary-key=id
+# texttables=1
+# table name=orders reference=orders.csv delim=comma primary-key=id
 # column name=id type=long
 # column name=amount type=decimal unit=USD
 ```
@@ -40,9 +40,26 @@ A file can also describe a CSV it does not contain, without touching it:
 ## Principles
 
 - **Text Tables describes data; it does not change it.** A reader **MUST NOT** convert, reformat or substitute values. A value is the field's text after CSV unquoting, and after [unescaping](#escapes) where a column asks for it; the `type` says how to interpret it.
-- **A single-table file is CSV.** A CSV tool told to skip comment lines starting with `#` reads it as ordinary CSV, if the writer follows the [quoting rules](#writers). See [Compatibility](#compatibility-informative) for the exceptions.
+- **A single-table file is CSV.** A CSV tool told the delimiter and to skip comment lines starting with `#` reads it as ordinary CSV, if the writer follows the [quoting rules](#writers). See [Compatibility](#compatibility-informative) for the exceptions.
 - **An export is described as it is.** A file describes CSV files next to it ([External data](#external-data)) with their own delimiter, encoding, null markers and boolean tokens, without rewriting them.
 - **Extensions only add.** An extension adds keywords, keys or column attributes; it never changes the meaning of a core line.
+
+## Native and described data
+
+Text Tables is two things: a format to store tables in, and a way to describe CSV and TSV files that already exist. Where the data is decides which rules it follows; nothing declares it.
+
+| | Native: in the `.txtab` file | Described: a file named by `reference=` |
+| --- | --- | --- |
+| `delim` when not written | `semicolon` | `comma`, and `delim-missing` is reported |
+| `quote` when not written | `double` | `double` |
+| Records | one per line | a quoted field **MAY** contain line breaks |
+| Encoding | UTF-8 | `encoding=`, UTF-8 when not written |
+| Lines starting with `# ` | system lines | records |
+
+- **Native data has defaults.** The format is ours, so what is not written is known: a file written from scratch or converted to Text Tables needs no dialect keys. One file can hold native and described tables.
+- **Described data is stated.** The format is someone else's, so its delimiter **MUST** be written, on the `# table` line or on the first line: a file read with the wrong delimiter becomes one column without an error. Without it a reader uses `comma` and reports `delim-missing` (WARN, FAIL in a validator), once per table.
+- **A CSV with system lines put on top** is native data in a dialect of its own, and writes that dialect: `delim=comma`. If it does not, a reader still uses `semicolon`. When the table's first record is then a single unquoted field that contains a comma, a tab or a `|`, that is `delim-missing` as well. A real one-column table with such a header quotes it.
+- **A writer** that creates a file or converts data to Text Tables **SHOULD** use the native form throughout: no `delim`, `quote` or `null`, missing values as empty fields, values in the notation of their [type](#types), booleans as `true` and `false`, line breaks through [`escape=backslash`](#escapes). A tool that describes existing data leaves the data as it is and writes down how it differs.
 
 ## File
 
@@ -54,7 +71,7 @@ A file can also describe a CSV it does not contain, without touching it:
 ## First line
 
 ```
-# texttables=1 delim=comma quote=double
+# texttables=1 delim=tab null=NULL
 ```
 
 - Line 1 is `# texttables=<version>`, optionally followed by more `key=value` tokens. It **MUST** be ASCII (`first-line-not-ascii`, FAIL).
@@ -63,14 +80,14 @@ A file can also describe a CSV it does not contain, without touching it:
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `texttables` | — | **MUST**, first token. The version: `1` |
-| `delim` | — | **MUST**. `comma`, `tab`, `semicolon`, `pipe`, or one literal character |
+| `delim` | `semicolon` for native data | `comma`, `tab`, `semicolon`, `pipe`, or one literal character |
 | `quote` | `double` | `double` (`"`), `single` (`'`), `none`, or one literal character |
 | `null` | — | A null marker; may repeat: `null=NULL null=\N`. See [Null](#null) |
 | `tables` | — | Number of tables in the file, a non-negative integer: a claim, see [Tables](#tables) |
 
 - `texttables=1` names the core. Extensions do not change it; only an incompatible core would be `2`. Any other value is `version-unknown` (WARN): read best-effort.
-- `delim` **MUST** be written: a file read with the wrong delimiter becomes one column without an error. Without it a reader uses `comma` and reports `delim-missing` (WARN, FAIL in a validator).
-- `delim` and `quote` are single characters other than a line break, and differ from each other.
+- `delim` may be left out for native data only: see [Native and described data](#native-and-described-data).
+- `delim` and `quote` are single characters other than a line break. The two a table is read with differ from each other (`value-invalid`, FAIL).
 - `delim`, `quote` and `null` are the defaults for every table; a `# table` line can override them ([Tables](#tables)).
 - A table-only key (`name`, `rows`, `header`, `primary-key`, `reference`, `encoding`) on line 1 is `key-misplaced` (WARN, ignored).
 
@@ -137,7 +154,7 @@ table …           more tables
 ### Null
 
 ```
-# texttables=1 delim=comma null=NULL
+# texttables=1 null=NULL
 # column name=filed type=date null=9999-12-31
 # column name=country type=string null="  " null=XX
 ```
@@ -150,15 +167,16 @@ table …           more tables
 ### Writers
 
 - A writer **MUST** quote a first field that starts with `#`, or with spaces or tabs followed by `#`. Otherwise CSV tools drop the record as a comment, and a record that starts with `# ` reads as a system line.
-- A writer **SHOULD** quote every field that contains `#`. Several CSV tools take `#` anywhere outside quotes as the start of a comment and cut the rest of the record: `1,Order #5` becomes `1,Order `.
+- A writer **SHOULD** quote every field that contains `#`. Several CSV tools take `#` anywhere outside quotes as the start of a comment and cut the rest of the record: `1;Order #5` becomes `1;Order `.
 - A writer **MUST NOT** write a line break inside a value: it escapes it in a column with `escape=backslash`, or refuses the value.
 - In a single-table file a writer **SHOULD** put every system line above the data, so that tools that can only skip the first N lines read the file. [Pages](#pages) give that up.
 - With `quote=none` values that need quoting cannot be written; a writer refuses them.
 
 ### Compatibility (informative)
 
-With `#` as the comment marker, pandas (C engine), polars, DuckDB, R `read.csv`, readr, data.table, Spark, Go `encoding/csv`, Rust `csv` and Apache Commons CSV read a single-table file written by these rules.
+With `#` as the comment marker and the table's delimiter (`;` for native data), pandas (C engine), polars, DuckDB, R `read.csv`, readr, data.table, Spark, Go `encoding/csv`, Rust `csv` and Apache Commons CSV read a single-table file written by these rules.
 
+- Pass the delimiter: most tools assume a comma.
 - Pass the marker explicitly: comment skipping is off by default, and DuckDB's auto-detection is not reliable.
 - pandas with `engine="python"` cuts at `#` even inside quotes. pandas switches to that engine on its own for `sep=None` and multi-character separators.
 - Miller drops a record whose first value starts with `#`, even when it is quoted.
@@ -167,18 +185,18 @@ With `#` as the comment marker, pandas (C engine), polars, DuckDB, R `read.csv`,
 ## Pages
 
 ```
-# texttables=1 delim=comma
+# texttables=1
 # table name=orders rows=250
-id,placed,amount
+id;placed;amount
 # page table=orders rows=0-99
-1001,2026-10-30,500.00
+1001;2026-10-30;500.00
 …
 # page table=orders rows=100-199
-# header id,placed,amount
-1101,2026-11-02,75.00
+# header id;placed;amount
+1101;2026-11-02;75.00
 …
 # page table=orders rows=200-249
-# header id,placed,amount
+# header id;placed;amount
 …
 ```
 
@@ -205,9 +223,9 @@ id,placed,amount
 | `primary-key` | — | Columns whose values identify a record, comma-separated: see [Keys](#keys) |
 | `reference` | — | A CSV file that holds the table's data: see [External data](#external-data) |
 | `encoding` | `utf-8` | Encoding of the `reference=` file |
-| `delim`, `quote`, `null` | the first line's | The table's own dialect |
+| `delim`, `quote`, `null` | the first line's, else [by where the data is](#native-and-described-data) | The table's own dialect |
 
-A table reads its data with its own `delim`, `quote` and `null`, or else the first line's, or else the defaults. A table with `null=` of its own does not use the first line's markers. One file can so describe a comma-separated and a semicolon-separated export.
+A table reads its data with its own `delim`, `quote` and `null`, or else the first line's, or else the [defaults for its kind of data](#native-and-described-data). A table with `null=` of its own does not use the first line's markers. One file can so describe a comma-separated and a semicolon-separated export.
 
 A first-line key (`texttables`, `tables`) on a `# table` line is `key-misplaced` (WARN, ignored).
 
@@ -221,8 +239,8 @@ A first-line key (`texttables`, `tables`) on a `# table` line is `key-misplaced`
 ## External data
 
 ```
-# texttables=1 delim=comma
-# table name=orders reference=orders.csv rows=48213 primary-key=id
+# texttables=1
+# table name=orders reference=orders.csv delim=comma rows=48213 primary-key=id
 # column name=id type=long
 # column name=amount type=decimal unit=USD
 # table name=clients reference="exports/clients 2026.csv" delim=semicolon encoding=windows-1251 null=NULL
@@ -291,7 +309,7 @@ Dates and numbers in other notations — `31.12.2026`, `1 234,56` — are descri
 
 - A `boolean` column's values are `true`, `false`, `1` and `0`, unless it lists its own: `true=` replaces the true tokens, `false=` the false ones. Both are lists: `true=Y true=y`.
 - A token of the column, its own or a default one, is never null, even an empty one or a null marker: with `false=""` an empty field is false.
-- A token in both lists is `value-invalid` (FAIL). On a column of another type, `true=` and `false=` are ignored.
+- A token in both lists, defaults included, is `value-invalid` (FAIL): `true=0` needs a `false=` of its own. On a column of another type, `true=` and `false=` are ignored.
 
 ### Escapes
 
@@ -318,12 +336,12 @@ Values are never converted. Consumers **MUST NOT** add up money in different cur
 ## Keys
 
 ```
-# table name=orders reference=orders.csv primary-key=id
+# table name=orders reference=orders.csv delim=comma primary-key=id
 # column name=id type=long
-# table name=order_lines reference=order_lines.csv primary-key=order_id,line
+# table name=order_lines reference=order_lines.csv delim=comma primary-key=order_id,line
 # column name=order_id type=long references=orders
 # column name=line type=int
-# table name=shipments reference=shipments.csv
+# table name=shipments reference=shipments.csv delim=comma
 # column name=order_id type=long
 # column name=line type=int
 # foreign-key columns=order_id,line references=order_lines
@@ -355,6 +373,10 @@ Values are never converted. Consumers **MUST NOT** add up money in different cur
 | `meta-exported`, `meta-created` | When the data was exported, when the file was written (ISO 8601) |
 | `meta-author`, `meta-license`, `meta-tool`, `meta-tags` | Author, license identifier, writing tool, comma-separated tags |
 
+## Vocabulary
+
+[core.json](core.json) is this page as data: every keyword, key, default, value pattern, type and code, and the reading and writing procedures as ordered steps. It is enough to write a reader from, without this page, and a program can load it instead of repeating the tables in code. The two say the same; a difference is a bug, and until it is fixed this page wins. Its own structure is described by a JSON Schema, [core.schema.json](core.schema.json). A `.txtab` file never refers to either.
+
 ## Extensions
 
 An extension adds keywords, keys or column attributes. A core reader ignores them with the warnings above and reads everything else exactly as it would without them. An extension **MUST NOT** change how data is read. A file does not declare its extensions: its lines show what it uses.
@@ -364,7 +386,7 @@ An extension adds keywords, keys or column attributes. A core reader ignores the
 | constraints | `required`, `unique`, `enum`, `min`, `max`, `len-min`, `len-max`, `pattern`, `default` | [columns.md](columns.md#constraints) |
 | formats | `format=` for non-ISO dates and numbers, `example=`, `separator=` | [columns.md](columns.md) |
 | analytics | `role`, `agg`, `order`; `agg-*` lines | [columns.md](columns.md#analytical-role), [aggregates.md](aggregates.md) |
-| sizes | `columns=`, `data-size=` | [tables.md](tables.md) |
+| sizes | `max-value-length=` on columns; `columns=`, `data-size=` on tables | [sizes.md](sizes.md), [tables.md](tables.md) |
 | notes | `note`, `link`, `link=` | [notes.md](notes.md) |
 | SQL | `sql-pre-data`, `sql-post-data`, `sql-dql` | [sql.md](sql.md) |
 | charts | `chart` | [charts.md](charts.md) |

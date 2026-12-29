@@ -1,0 +1,7 @@
+# texttables=1
+# table name=a
+id;name
+1;Ann
+# table name=b delim=tab
+id	name
+1	Bo

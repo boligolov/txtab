@@ -1,0 +1,5 @@
+# texttables=1 tables=2
+# table name=notes
+id;note
+1;a, b
+# table name=orders reference=112_native_and_described.orders.csv delim=comma

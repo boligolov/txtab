@@ -1,0 +1,5 @@
+# texttables=1
+# column name=amount type=decimal unit=USD
+id;amount;customer
+1;500.00;Smith, Ann
+2;;"Lee; Bo"

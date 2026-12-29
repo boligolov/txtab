@@ -1564,13 +1564,11 @@
     "tables": [
      {
       "header_cells": [
-       "id",
-       "name"
+       "id,name"
       ],
       "records": {
        "0": [
-        "1",
-        "Ann"
+        "1,Ann"
        ]
       }
      }
@@ -2553,6 +2551,218 @@
    }
   },
   {
+   "id": "valid/108_native.txtab",
+   "exercises": [
+    "core#native-and-described-data",
+    "core#first-line"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "header_cells": [
+       "id",
+       "amount",
+       "customer"
+      ],
+      "records": {
+       "0": [
+        "1",
+        "500.00",
+        "Smith, Ann"
+       ],
+       "1": [
+        "2",
+        null,
+        "Lee; Bo"
+       ]
+      },
+      "bindings": {
+       "amount": 1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/109_native_one_column.txtab",
+   "exercises": [
+    "core#native-and-described-data"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "header_cells": [
+       "name"
+      ],
+      "records": {
+       "0": [
+        "Smith, Ann"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/110_native_one_column_header_quoted.txtab",
+   "exercises": [
+    "core#native-and-described-data"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "header_cells": [
+       "last, first"
+      ],
+      "records": {
+       "0": [
+        "Smith, Ann"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/111_native_delim_missing_header_0.txtab",
+   "exercises": [
+    "core#native-and-described-data"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "delim-missing"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "header": 0,
+      "records": {
+       "0": [
+        "1,Ann"
+       ],
+       "1": [
+        "2,Bo"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/112_native_and_described.txtab",
+   "exercises": [
+    "core#native-and-described-data",
+    "core#external-data"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "table_count": 2,
+    "tables": [
+     {
+      "name": "notes",
+      "records": {
+       "0": [
+        "1",
+        "a, b"
+       ]
+      }
+     },
+     {
+      "name": "orders",
+      "records": {
+       "0": [
+        "1",
+        "a; b"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/113_described_delim_missing.txtab",
+   "exercises": [
+    "core#native-and-described-data",
+    "core#external-data"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "delim-missing"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "header_cells": [
+       "id",
+       "amount"
+      ],
+      "records": {
+       "0": [
+        "1",
+        "500.00"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/114_native_page_header.txtab",
+   "exercises": [
+    "core#pages",
+    "core#native-and-described-data"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/115_native_table_delim.txtab",
+   "exercises": [
+    "core#tables",
+    "core#native-and-described-data"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "name": "a",
+      "records": {
+       "0": [
+        "1",
+        "Ann"
+       ]
+      }
+     },
+     {
+      "name": "b",
+      "records": {
+       "0": [
+        "1",
+        "Bo"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
    "id": "invalid/001_kv_no_equals.txtab",
    "exercises": [
     "core#key-value-tokens"
@@ -3027,6 +3237,27 @@
    "id": "invalid/048_references_malformed.txtab",
    "exercises": [
     "core#keys"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "value-invalid"
+   }
+  },
+  {
+   "id": "invalid/049_quote_is_native_delim.txtab",
+   "exercises": [
+    "core#first-line",
+    "core#native-and-described-data"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "value-invalid"
+   }
+  },
+  {
+   "id": "invalid/050_boolean_token_overlaps_default.txtab",
+   "exercises": [
+    "core#booleans"
    ],
    "expect": {
     "parse": "fail",
