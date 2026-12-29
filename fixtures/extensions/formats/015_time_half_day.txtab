@@ -1,0 +1,6 @@
+# texttables=1
+# column name=v type=string parse-as=time format="h:mm a"
+v
+12:05 AM
+12:05 pm
+1:00 PM

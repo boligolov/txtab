@@ -76,7 +76,7 @@ The single normative list of Text Tables error and warning codes. Codes are keba
 | --- | --- | --- | --- |
 | `column-missing-name` | FAIL | — | `header=1` and a `column` has no `name=`. |
 | `column-name-invalid` | FAIL | — | Column `name=` does not match `[A-Za-z_][A-Za-z0-9_]*`. |
-| `column-missing-index` | FAIL | — | `header=0` and a `column` has neither `index=` nor is computed. |
+| `column-missing-index` | FAIL | — | `header=0` and a `column` has no `index=`. |
 | `column-malformed-attribute` | FAIL | — | A malformed `column` attribute. |
 | `column-unknown-attribute` | WARN | — | Unknown `column` attribute; ignored and preserved. |
 | `column-name-header-mismatch` | WARN | — | `header=1`: no header cell equals the column's `name=` (no `title=`). |
@@ -86,19 +86,6 @@ The single normative list of Text Tables error and warning codes. Codes are keba
 | `default-with-nulls` | WARN | never | `default=` set but the data has nulls. |
 | `references-unresolved` | WARN | — | `references=` names a table or column that does not exist, or a table without a name. |
 | `unit-unknown-column` | FAIL | — | `unit=@<column>` names an undeclared column. |
-
-## Computed columns
-
-| Code | Severity | Verify | Meaning |
-| --- | --- | --- | --- |
-| `formula-references-computed` | FAIL | — | A formula references another computed column. |
-| `formula-unknown-reference` | FAIL | — | A formula references a name that is not a stored column of the table. |
-| `formula-parse-error` | FAIL | — | A formula does not parse. |
-| `formula-index-forbidden` | FAIL | — | `index=` on a computed column. |
-| `formula-requires-header` | FAIL | — | A computed column while `header=0`. |
-| `computed-materialized-mismatch` | FAIL | — | `materialized=1` without data, or data without `materialized=1`. |
-| `computed-default-ignored` | WARN | — | `default=` or `required=` on a computed column; ignored. |
-| `computed-stale` | WARN | never | A materialized value may not match the current formula. |
 
 ## Aggregates
 
@@ -136,7 +123,7 @@ The single normative list of Text Tables error and warning codes. Codes are keba
 | `note-unresolved` | WARN | never | A `note` address does not resolve; preserved. |
 | `link-unresolved` | WARN | never | A `link` address does not resolve; preserved. |
 | `link-duplicate` | WARN | — | Two `link` lines on one cell; last wins. |
-| `link-unknown-column` | WARN | — | A `link=` placeholder names no stored or materialized column. |
+| `link-unknown-column` | WARN | — | A `link=` placeholder names no column of the table. |
 | `link-template-malformed` | WARN | — | A `link=` template has an unterminated `{`. |
 | `link-unsafe-scheme` | WARN | never | A final URL's scheme is not `http`, `https` or `mailto`; shown as text. |
 

@@ -2,7 +2,7 @@
 
 Status: draft · Text Tables 1
 
-The core is what every Text Tables reader implements. It fits on this page, and a reader for it is an evening's work. Everything else is an optional [extension](#extensions) on top: constraints, formats, aggregates, SQL, notes, charts, computed columns, archives. The same rules as data, for programs: [core.json](core.json), see [Vocabulary](#vocabulary).
+The core is what every Text Tables reader implements. It fits on this page, and a reader for it is an evening's work. Everything else is an optional [extension](#extensions) on top: constraints, formats, aggregates, SQL, notes, charts, archives. The same rules as data, for programs: [core.json](core.json), see [Vocabulary](#vocabulary).
 
 ```
 # texttables=1
@@ -382,18 +382,23 @@ Values are never converted. Consumers **MUST NOT** add up money in different cur
 
 ## Extensions
 
-An extension adds keywords, keys or column attributes. A core reader ignores them with the warnings above and reads everything else exactly as it would without them. An extension **MUST NOT** change how data is read. A file does not declare its extensions: its lines show what it uses.
+An extension adds keywords, keys or column attributes. A core reader ignores them with the warnings above and reads everything else exactly as it would without them. A file does not declare its extensions: its lines show what it uses.
+
+- An extension **MUST NOT** change how data is read, or what a core line means.
+- **An extension never rejects a file.** Its codes are WARN, or are reported only by a validator that knows the extension. Whatever is wrong with an extension's line or key, the reader ignores that line or key and goes on. So a file is readable or not whatever extensions the reader knows.
+- A reader that knows an extension does not report its keywords and keys as unknown.
+
+The first four below are rewritten for Text Tables 1, and [extensions.json](extensions.json) has them as data, like [core.json](#vocabulary). The others are still the 0.1 text.
 
 | Extension | Adds | Now in |
 | --- | --- | --- |
-| constraints | `required`, `unique`, `enum`, `min`, `max`, `len-min`, `len-max`, `pattern`, `default` | [columns.md](columns.md#constraints) |
-| formats | `format=` for non-ISO dates and numbers, `example=`, `separator=` | [columns.md](columns.md) |
-| analytics | `role`, `agg`, `order`; `agg-*` lines | [columns.md](columns.md#analytical-role), [aggregates.md](aggregates.md) |
-| sizes | `max-value-length=` on columns; `columns=`, `data-size=` on tables | [sizes.md](sizes.md), [tables.md](tables.md) |
+| constraints | `required`, `unique`, `enum`, `min`, `max`, `len-min`, `len-max`, `pattern`, `default` | [constraints.md](constraints.md) |
+| formats | `parse-as=`, `format=`, `decimal-mark=`, `group-mark=` for non-ISO dates and numbers; `separator=`, `example=` | [formats.md](formats.md) |
+| analytics | `role`, `agg`, `order`; `agg-*` lines | [analytics.md](analytics.md) |
+| sizes | `max-value-length=` on columns; `columns=`, `data-size=` on tables | [sizes.md](sizes.md) |
 | notes | `note`, `link`, `link=` | [notes.md](notes.md) |
 | SQL | `sql-pre-data`, `sql-post-data`, `sql-dql` | [sql.md](sql.md) |
 | charts | `chart` | [charts.md](charts.md) |
-| computed columns | `formula=`, `materialized=` | [columns.md](columns.md#computed-columns-formula) |
 | archive | `.txtab.zip`, `storage=columns` | [archive.md](archive.md) |
 
 The archive extension can keep a table's data where a core reader cannot read it (`storage=columns`: a directory of column files). For a core reader such a table is `reference-not-found`: a description without data.

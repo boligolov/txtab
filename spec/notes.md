@@ -4,7 +4,7 @@
 - **`link=`** — a `column` attribute: a URL template that makes every value of the column a link.
 - **`link`** — a URL on one cell, for links that don't follow the column's template.
 
-All three are optional and advisory. A note or link is never part of a value: it does not affect aggregates, formulas or `rows=`, and is never read as data.
+All three are optional and advisory. A note or link is never part of a value: it does not affect aggregates or `rows=`, and is never read as data.
 
 ## Syntax
 
@@ -78,7 +78,7 @@ The displayed value stays the cell's own value; `link=` only says where it point
 - Placeholders take the raw value after CSV unquoting; `format=`, `unit=` and `type=` do not apply.
 - Each substituted value **MUST** be percent-encoded as UTF-8 with uppercase hex, leaving only RFC 3986 unreserved characters (`A–Z a–z 0–9 - . _ ~`). **Exception:** a template that is exactly one placeholder (`link="{$}"`, `link="{url}"`) substitutes without encoding — the value is the URL.
 - A null placeholder value means the cell has no link.
-- A placeholder **MUST** name a stored or materialized column of the same table; otherwise `link-unknown-column` (WARN, the column is shown without links). An unterminated `{` is `link-template-malformed` (WARN).
+- A placeholder **MUST** name a column of the same table; otherwise `link-unknown-column` (WARN, the column is shown without links). An unterminated `{` is `link-template-malformed` (WARN).
 
 ## `link`
 
@@ -110,7 +110,6 @@ Link templates and `href` values from an untrusted file are untrusted input.
 - **Reordering or removing rows:** update every `row=`; drop lines whose row was removed. `key=` lines change only when their row was removed (dropped).
 - **Renaming a column:** update `col=` and every `{name}` that refers to it.
 - **Removing a column:** drop notes and `link` lines on it; a template that referenced it becomes `link-unknown-column`.
-- **Materializing or dematerializing:** notes are unaffected; with `header=0`, renumber index-based `col=` and `{N}` if positions shift.
 
 `note` and `link` are for the handful of remarks a person actually leaves; a per-row status is a column, not a note. Writers **SHOULD** keep them to a few KiB per table.
 

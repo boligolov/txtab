@@ -1,0 +1,4 @@
+# texttables=1
+# table reference=010_reference.x.csv delim=comma
+# column name=v type=int
+# agg-sum 4

@@ -1,0 +1,8 @@
+# texttables=1
+# table name=customers rows=3 columns=2 data-size=31
+# column name=id type=long max-value-length=2
+# column name=name type=string max-value-length=10
+id;name
+1;Ann
+2;Smith, Bob
+10;

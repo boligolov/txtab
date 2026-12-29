@@ -1,0 +1,5 @@
+# texttables=1
+# table columns=two data-size=1MB
+# column name=a max-value-length=-1
+a
+1

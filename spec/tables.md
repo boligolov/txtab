@@ -13,7 +13,7 @@ Every table, including a single one, starts with a `P table` line. The lines tha
 | `rows` | **MUST** | — | Number of data records, not counting the header row |
 | `header` | MAY | `1` | `1`: the data starts with a header row; `0`: it does not ([below](#header)) |
 | `name` | MAY | — | Table name; unique within the file |
-| `columns` | MAY | — | Physical column count: stored columns plus materialized computed columns |
+| `columns` | MAY | — | Number of columns in the data |
 | `reference` | MAY | — | External data: a file (`orders.csv`) or a directory (`orders/`) |
 | `storage` | MAY | `rows` | `rows` or `columns` ([archive.md](archive.md)) |
 | `section-size` | MAY, only with `storage=columns` | — | Records per section of a column-stored table ([archive.md](archive.md)) |
@@ -46,7 +46,7 @@ Every table, including a single one, starts with a `P table` line. The lines tha
 
 ## `columns`
 
-The physical column count: stored columns plus computed columns with `materialized=1`; virtual computed columns do not count ([columns.md](columns.md)). A mismatch with the data is `columns-mismatch`: WARN on read, FAIL in `verify`.
+The number of columns in the data. A mismatch with the data is `columns-mismatch`: WARN on read, FAIL in `verify`.
 
 ## `reference` — external data
 
@@ -54,8 +54,8 @@ The physical column count: stored columns plus computed columns with `materializ
 - The path is relative to the directory of the file that contains the `P table` line. It **MUST NOT** be absolute and **MUST NOT** escape that directory with `..` (`reference-escapes-dir`, FAIL). Inside an archive it resolves against archive entries ([archive.md](archive.md)).
 - A `reference=` table has no data section in this file. A record in its block is `data-in-reference-table` (FAIL).
 - The external file is ordinary CSV/TSV in the table's effective dialect, with no Text Tables lines. `rows`, `columns`, `data-size` and `agg-*` describe it.
-- Parsing reads only this file and always succeeds without the external data. Opening the table's data resolves `reference=`; if the target is missing, the parser **MUST** report `reference-not-found` (WARN) and treat the table as metadata-only: reading rows, verifying counts and aggregates, and materializing are unavailable.
-- Tools **MUST NOT** modify a referenced file as a side effect of any operation on this file. Operations that change data (for example materializing a computed column) produce a new inline table or a new file.
+- Parsing reads only this file and always succeeds without the external data. Opening the table's data resolves `reference=`; if the target is missing, the parser **MUST** report `reference-not-found` (WARN) and treat the table as metadata-only: reading rows, and verifying counts and aggregates are unavailable.
+- Tools **MUST NOT** modify a referenced file as a side effect of any operation on this file. Operations that change data produce a new inline table or a new file.
 - Inline tables and `reference=` tables **MAY** be mixed in one file, and one file **MAY** describe several external files.
 - **Discovery:** when opening `sales.csv`, a tool **MAY** look for `sales.txtab` in the same directory and use the table whose `reference=` names `sales.csv`.
 

@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Text Tables extensions",
+  "description": "The structure of extensions.json: extensions of the core as data.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "format": {
+      "const": "texttables"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "stable"
+      ]
+    },
+    "extends": {
+      "description": "The core vocabulary, relative to this file",
+      "type": "string",
+      "minLength": 1
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "extensions": {
+      "description": "Extensions by name",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/extension"
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "extends",
+    "notes",
+    "extensions"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "extension": {
+      "type": "object",
+      "properties": {
+        "prose": {
+          "description": "The page that says the same in prose",
+          "type": "string",
+          "minLength": 1
+        },
+        "kinds": {
+          "description": "Kinds of values, besides those of the core",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "core.schema.json#/$defs/kind"
+          }
+        },
+        "tokens": {
+          "description": "Tokens of a date format",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "part": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pattern": {
+                "$ref": "core.schema.json#/$defs/pattern"
+              }
+            },
+            "required": [
+              "part",
+              "pattern"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "table": {
+          "description": "Keys added to table lines",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/key"
+          }
+        },
+        "column": {
+          "description": "Attributes added to column lines",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/key"
+          }
+        },
+        "lines": {
+          "description": "Keywords added; * stands for the rest of a keyword",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/line"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "codes": {
+          "description": "Codes; an extension has no FAIL on read",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/severity"
+          },
+          "propertyNames": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)+$"
+          }
+        }
+      },
+      "required": [
+        "prose",
+        "kinds",
+        "rules",
+        "codes"
+      ],
+      "additionalProperties": false
+    },
+    "key": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "A name in kinds of the extension, else of the core",
+          "type": "string",
+          "minLength": 1
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "types": {
+          "description": "Column types it is for",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "default": {
+          "type": "string"
+        },
+        "only_with": {
+          "description": "Another attribute it needs",
+          "type": "string",
+          "minLength": 1
+        },
+        "not_less_than": {
+          "description": "Another attribute whose value is not greater",
+          "type": "string",
+          "minLength": 1
+        },
+        "invalid": {
+          "description": "Code for a wrong value",
+          "$ref": "core.schema.json#/$defs/code"
+        }
+      },
+      "required": [
+        "kind",
+        "meaning"
+      ],
+      "additionalProperties": false
+    },
+    "line": {
+      "type": "object",
+      "properties": {
+        "where": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payload": {
+          "enum": [
+            "tokens",
+            "text",
+            "a record"
+          ]
+        },
+        "example": {
+          "type": "string",
+          "pattern": "^# "
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "known": {
+          "description": "Known values of *",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "types": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "result": {
+                "enum": [
+                  "uint",
+                  "number",
+                  "same type"
+                ]
+              },
+              "checked": {
+                "type": "string",
+                "minLength": 1
+              },
+              "meaning": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "result",
+              "checked",
+              "meaning"
+            ],
+            "additionalProperties": false
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          }
+        }
+      },
+      "required": [
+        "where",
+        "payload",
+        "example",
+        "meaning"
+      ],
+      "additionalProperties": false
+    },
+    "severity": {
+      "type": "object",
+      "properties": {
+        "severity": {
+          "description": "WARN on read, or null: only a validator reports it",
+          "enum": [
+            "WARN",
+            null
+          ]
+        },
+        "verify": {
+          "const": "FAIL"
+        }
+      },
+      "required": [
+        "severity"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

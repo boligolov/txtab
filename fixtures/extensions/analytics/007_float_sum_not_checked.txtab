@@ -1,0 +1,6 @@
+# texttables=1
+# column name=v type=double
+# agg-sum 0.3
+v
+0.1
+0.2000001

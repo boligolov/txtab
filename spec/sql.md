@@ -95,13 +95,6 @@ P sql-post-data postgres reference="sql/keys and indexes.sql"
 
 Text Tables tools do not run SQL against a database. `txtab sql <dialect> FILE` prints matching statements — a referenced script in place of its line — to stdout in the order above — warnings to stderr — and **MAY** print one section at a time (`--section pre-data|post-data`), like `pg_dump`.
 
-## Computed columns in generated DDL
+## Generated DDL
 
-When a tool generates DDL from `column` lines (rather than printing `sql-*` lines), a column with `formula=` becomes a generated column:
-
-| State | PostgreSQL ≥ 12 / MySQL ≥ 5.7 | ClickHouse | No generated-column support |
-| --- | --- | --- | --- |
-| Virtual | `GENERATED ALWAYS AS (<expr>) VIRTUAL` | `ALIAS <expr>` | omit the column, or emit the expression as a comment |
-| Materialized | `GENERATED ALWAYS AS (<expr>) STORED` | `MATERIALIZED <expr>` | ordinary stored column |
-
-`<expr>` is the formula translated into the target dialect; the formula grammar maps onto ANSI SQL everywhere ([columns.md](columns.md#formula-language)). Generated DDL puts `CREATE TABLE` in pre-data and keys, indexes and `references=` foreign keys in post-data.
+When a tool generates DDL from `column` lines (rather than printing `sql-*` lines), it puts `CREATE TABLE` in pre-data, and keys, indexes and `references=` foreign keys in post-data.

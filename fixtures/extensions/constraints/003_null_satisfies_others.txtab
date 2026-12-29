@@ -1,0 +1,6 @@
+# texttables=1
+# column name=v type=string required=0 unique=1 enum=a len-min=1 pattern=a
+v
+a
+
+

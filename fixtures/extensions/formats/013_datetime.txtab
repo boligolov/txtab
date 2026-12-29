@@ -1,0 +1,4 @@
+# texttables=1
+# column name=v type=string parse-as=datetime format="dd.MM.yyyy HH:mm"
+v
+31.12.2026 14:05

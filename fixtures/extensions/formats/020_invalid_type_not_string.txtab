@@ -1,0 +1,4 @@
+# texttables=1
+# column name=v type=decimal parse-as=decimal decimal-mark=","
+v
+1

@@ -24,7 +24,7 @@ orders/
 └── 02-amount.col
 ```
 
-- One file per physical column (stored and materialized; virtual computed columns have none), named `<index>-<name>.col` with a zero-padded zero-based index; `<index>.col` when the column has no name (`header=0`).
+- One file per column, named `<index>-<name>.col` with a zero-padded zero-based index; `<index>.col` when the column has no name (`header=0`).
 - Each file holds one value per line, in record order, in the table's encoding; an empty line is an empty field; the table's `null` marker applies. Values are not quoted and contain no line breaks.
 - Every `.col` file **MUST** have exactly `rows` lines (`col-line-count-mismatch`, FAIL). A missing file is `col-file-missing` (FAIL); the number of files **MUST** equal `columns=` when declared (`col-count-mismatch`, FAIL).
 - The directory holds only `.col` files (or section directories). There is no per-table header file: the table's metadata is its block in the main file.

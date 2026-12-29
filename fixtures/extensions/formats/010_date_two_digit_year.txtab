@@ -1,0 +1,5 @@
+# texttables=1
+# column name=v type=string parse-as=date format=dd/MM/yy
+v
+01/02/69
+01/02/70

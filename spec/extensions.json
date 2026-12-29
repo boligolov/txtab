@@ -1,0 +1,213 @@
+{
+  "$schema": "extensions.schema.json",
+  "format": "texttables",
+  "version": "1",
+  "status": "draft",
+  "extends": "core.json",
+  "notes": [
+    "Extensions of the Text Tables 1 core as data. Structure and terms are those of core.json: kinds of values, keys, codes with severity.",
+    "A reader may know any subset of these. What it does not know it reports as the core says: column-unknown-attribute, key-unknown, keyword-unknown.",
+    "No extension rejects a file or changes how it is read. A wrong key or line is reported, ignored and preserved.",
+    "rules say what the tables cannot. Codes with severity null come from a validator that knows the extension.",
+    "The type of a column is parse-as when the formats extension is known and the key is valid, else type. Lengths are in Unicode code points. Values are taken after unquoting and unescaping; nulls are decided first."
+  ],
+  "extensions": {
+    "constraints": {
+      "prose": "constraints.md",
+      "kinds": {
+        "flag": {"one_of": ["0", "1"]},
+        "enum": {"meaning": "values separated by |"},
+        "bound": {"meaning": "a value of the column's type in core notation"},
+        "regex": {"meaning": "a regular expression in the syntax common to ECMAScript, RE2, PCRE and Python; matches the whole value"}
+      },
+      "column": {
+        "required": {"kind": "flag", "invalid": "constraint-invalid", "meaning": "1: no value is null"},
+        "unique": {"kind": "flag", "invalid": "constraint-invalid", "meaning": "1: no two values that are not null are equal as text"},
+        "enum": {"kind": "enum", "invalid": "constraint-invalid", "meaning": "The only values allowed, compared as text"},
+        "min": {
+          "kind": "bound",
+          "types": ["int", "long", "decimal", "float", "double", "date", "time", "datetime"],
+          "invalid": "constraint-invalid",
+          "meaning": "Smallest value allowed"
+        },
+        "max": {
+          "kind": "bound",
+          "types": ["int", "long", "decimal", "float", "double", "date", "time", "datetime"],
+          "not_less_than": "min",
+          "invalid": "constraint-invalid",
+          "meaning": "Largest value allowed"
+        },
+        "len-min": {"kind": "uint", "invalid": "constraint-invalid", "meaning": "Smallest length allowed"},
+        "len-max": {"kind": "uint", "not_less_than": "len-min", "invalid": "constraint-invalid", "meaning": "Largest length allowed"},
+        "pattern": {"kind": "regex", "invalid": "constraint-invalid", "meaning": "Matches the whole value"},
+        "default": {"kind": "text", "meaning": "What a database puts in when no value is given; never put in place of a null by a reader"}
+      },
+      "rules": [
+        "Check each key on its own. A key whose value is outside its kind, or on a column whose type is not in types: its invalid code, once per key.",
+        "not_less_than: when both keys are valid and this one is less, the invalid code once, and this key is ignored.",
+        "A null satisfies everything except required=1.",
+        "min and max: compare numbers by value, dates, times and datetimes in time; a value that cannot be read in the type breaks the bound; two datetimes of which only one has a UTC offset are not compared.",
+        "With a valid separator (formats), enum, min, max, len-min, len-max and pattern apply to each part, required and unique to the whole value.",
+        "A value that breaks a constraint: constraint-violation, once per column and key. Not checked for a column bound to nothing or a file that was not read."
+      ],
+      "codes": {
+        "constraint-invalid": {"severity": "WARN", "verify": "FAIL"},
+        "constraint-violation": {"severity": null, "verify": "FAIL"}
+      }
+    },
+    "formats": {
+      "prose": "formats.md",
+      "kinds": {
+        "parse-type": {"one_of": ["int", "long", "decimal", "float", "double", "date", "time", "datetime"]},
+        "mark": {"pattern": "[^0-9A-Za-z+\\-\\r\\n]", "meaning": "one character"},
+        "format": {"pattern": "('[^']*'|yyyy|yy|MM|M|dd|d|HH|H|hh|h|mm|ss|SSS|a|XXX|[^A-Za-z'])+", "meaning": "tokens and literal text"},
+        "separator": {"pattern": ".+"}
+      },
+      "tokens": {
+        "yyyy": {"part": "year", "pattern": "[0-9]{4}"},
+        "yy": {"part": "year", "pattern": "[0-9]{2}"},
+        "MM": {"part": "month", "pattern": "[0-9]{2}"},
+        "M": {"part": "month", "pattern": "[0-9]{1,2}"},
+        "dd": {"part": "day", "pattern": "[0-9]{2}"},
+        "d": {"part": "day", "pattern": "[0-9]{1,2}"},
+        "HH": {"part": "hour", "pattern": "[0-9]{2}"},
+        "H": {"part": "hour", "pattern": "[0-9]{1,2}"},
+        "hh": {"part": "hour", "pattern": "[0-9]{2}"},
+        "h": {"part": "hour", "pattern": "[0-9]{1,2}"},
+        "mm": {"part": "minute", "pattern": "[0-9]{2}"},
+        "ss": {"part": "second", "pattern": "[0-9]{2}"},
+        "SSS": {"part": "millisecond", "pattern": "[0-9]{3}"},
+        "a": {"part": "half", "pattern": "[AaPp][Mm]"},
+        "XXX": {"part": "offset", "pattern": "Z|[+-][0-9]{2}:[0-9]{2}"}
+      },
+      "column": {
+        "parse-as": {"kind": "parse-type", "invalid": "format-invalid", "meaning": "The type the text can be read as; the column's type is string or left out"},
+        "format": {
+          "kind": "format",
+          "only_with": "parse-as",
+          "types": ["date", "time", "datetime"],
+          "invalid": "format-invalid",
+          "meaning": "How a date or time is written"
+        },
+        "decimal-mark": {
+          "kind": "mark",
+          "only_with": "parse-as",
+          "types": ["decimal", "float", "double"],
+          "default": ".",
+          "invalid": "format-invalid",
+          "meaning": "Separates the fraction"
+        },
+        "group-mark": {
+          "kind": "mark",
+          "only_with": "parse-as",
+          "types": ["int", "long", "decimal", "float", "double"],
+          "invalid": "format-invalid",
+          "meaning": "Separates groups of digits; a space also matches U+00A0 and U+202F"
+        },
+        "separator": {"kind": "separator", "invalid": "format-invalid", "meaning": "Divides a field into parts; the column's type is string or left out"},
+        "example": {"kind": "text", "meaning": "One made-up value, never copied from the data"}
+      },
+      "rules": [
+        "Any key but example with a value outside its kind, without the key in only_with, or with a parse-as not in types; parse-as or separator with a type other than string; decimal-mark equal to group-mark (the default . included): format-invalid once per column, and all keys of the column except example are ignored.",
+        "format: split at the longest token, left to right. Two single quotes in a row are one quote; other quoted text is literal. Each part at most once. date has exactly year, month and day. time has hour and minute, and may have second, millisecond, half and offset. datetime has year, month, day, hour and minute, and may have the rest. half if and only if the hour is hh or h. millisecond needs second. M, d, H and h are not directly followed by a token that starts with a digit. Else format-invalid.",
+        "yy: 70 to 99 are 1970 to 1999, 00 to 69 are 2000 to 2069. 12 AM is hour 0, 12 PM is hour 12.",
+        "Numbers: drop each group-mark that stands between two digits before the decimal-mark, replace the decimal-mark by a point; the result fits the type's pattern in core.json.",
+        "Without format, decimal-mark and group-mark the text is in core notation of the type.",
+        "With separator, split at every occurrence, do not trim, and read each part by parse-as.",
+        "The parsed value is offered in addition to the text, never instead of it.",
+        "A value that is not null and cannot be read, or is not a real date or time: format-mismatch, once per column."
+      ],
+      "codes": {
+        "format-invalid": {"severity": "WARN", "verify": "FAIL"},
+        "format-mismatch": {"severity": null, "verify": "FAIL"}
+      }
+    },
+    "analytics": {
+      "prose": "analytics.md",
+      "kinds": {
+        "role": {"one_of": ["id", "dimension", "measure", "time"]},
+        "agg": {"one_of": ["sum", "avg", "min", "max", "none"]},
+        "order": {"one_of": ["asc", "desc"]}
+      },
+      "column": {
+        "role": {
+          "kind": "role",
+          "invalid": "analytics-invalid",
+          "meaning": "What the column is for: id identifies, dimension groups, measure is combined, time is the time axis"
+        },
+        "agg": {"kind": "agg", "invalid": "analytics-invalid", "meaning": "How values of a role=measure column are combined; ignored on others"},
+        "order": {"kind": "order", "invalid": "analytics-invalid", "meaning": "The records are sorted by this column"}
+      },
+      "lines": {
+        "agg-*": {
+          "where": "table block, or the file block of a file without table lines",
+          "payload": "a record",
+          "example": "# agg-sum ;;1050.50",
+          "meaning": "One value per column of the data, in their order; empty: nothing said",
+          "known": {
+            "count-nonnull": {"result": "uint", "checked": "always", "meaning": "Values that are not null"},
+            "count-null": {"result": "uint", "checked": "always", "meaning": "Nulls"},
+            "count-distinct": {"result": "uint", "checked": "always", "meaning": "Different values that are not null, compared as text"},
+            "sum": {"types": ["int", "long", "decimal", "float", "double"], "result": "number", "checked": "int, long, decimal", "meaning": "Sum"},
+            "avg": {"types": ["int", "long", "decimal", "float", "double"], "result": "number", "checked": "never", "meaning": "Arithmetic mean"},
+            "min": {
+              "types": ["int", "long", "decimal", "float", "double", "date", "time", "datetime"],
+              "result": "same type",
+              "checked": "always",
+              "meaning": "Smallest value"
+            },
+            "max": {
+              "types": ["int", "long", "decimal", "float", "double", "date", "time", "datetime"],
+              "result": "same type",
+              "checked": "always",
+              "meaning": "Largest value"
+            }
+          }
+        }
+      },
+      "rules": [
+        "An attribute value outside its kind: analytics-invalid, once per key.",
+        "agg-<name>: before the first table line of a file that has one: agg-misplaced, ignore. Name not known: agg-unknown, ignore but preserve. Name repeated in the block: agg-duplicate, the last wins.",
+        "Split the payload like a record of the table. It cannot be split, has more fields than the data has columns, or has a value that is not empty and does not fit result, or stands under a column whose type is not in types: analytics-invalid once, and the line is ignored. Results are in core notation.",
+        "An empty value, and a value missing at the end, say nothing.",
+        "Aggregates describe all records of the table. A writer that changes the records recomputes or drops them.",
+        "Compute from the values that are not null; compare numbers by value and dates in time. The result differs, or a value of the column cannot be read in its type: agg-mismatch, once per line. Not checked when the table's file was not read.",
+        "order: numbers, dates and times compare in the column's type, anything else as text by code points; nulls are skipped; equal neighbours are allowed. Broken, or a value that cannot be read: order-mismatch, once per column."
+      ],
+      "codes": {
+        "analytics-invalid": {"severity": "WARN", "verify": "FAIL"},
+        "agg-unknown": {"severity": "WARN"},
+        "agg-duplicate": {"severity": "WARN"},
+        "agg-misplaced": {"severity": "WARN"},
+        "agg-mismatch": {"severity": null, "verify": "FAIL"},
+        "order-mismatch": {"severity": null, "verify": "FAIL"}
+      }
+    },
+    "sizes": {
+      "prose": "sizes.md",
+      "kinds": {},
+      "table": {
+        "columns": {"kind": "uint", "invalid": "size-invalid", "meaning": "Number of fields in each record"},
+        "data-size": {"kind": "uint", "invalid": "size-invalid", "meaning": "Approximate size of the data in bytes; never checked"}
+      },
+      "column": {
+        "max-value-length": {
+          "kind": "uint",
+          "invalid": "size-invalid",
+          "meaning": "Length of the longest value, in characters; a null counts as 0, the header cell is not counted"
+        }
+      },
+      "rules": [
+        "A value outside its kind: size-invalid, once per key, ignored.",
+        "columns differs from the number of fields of the table's first record: columns-mismatch. Not checked without a first record.",
+        "max-value-length differs from the actual length: max-value-length-mismatch. Not checked for a column bound to nothing or a file that was not read.",
+        "A renderer never cuts a longer value."
+      ],
+      "codes": {
+        "size-invalid": {"severity": "WARN", "verify": "FAIL"},
+        "columns-mismatch": {"severity": "WARN", "verify": "FAIL"},
+        "max-value-length-mismatch": {"severity": null, "verify": "FAIL"}
+      }
+    }
+  }
+}

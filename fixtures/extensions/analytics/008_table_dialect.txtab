@@ -1,0 +1,7 @@
+# texttables=1
+# table delim=comma
+# column name=b type=int
+# agg-sum ,"3"
+a,b
+x,1
+y,2

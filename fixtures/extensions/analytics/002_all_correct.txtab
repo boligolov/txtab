@@ -1,0 +1,15 @@
+# texttables=1
+# column name=a type=string
+# column name=b type=decimal
+# column name=c type=date
+# agg-count-nonnull 2;2;2
+# agg-count-null 1;1;1
+# agg-count-distinct 1;2;2
+# agg-sum ;3.5
+# agg-avg ;1.75;
+# agg-min ;1.5;2026-01-01
+# agg-max ;2.00;2026-01-02
+a;b;c
+x;1.50;2026-01-02
+x;2;2026-01-01
+;;

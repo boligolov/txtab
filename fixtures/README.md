@@ -2,7 +2,7 @@
 
 The shared corpus that drives every implementation's tests. Defined once, here; implementation-agnostic.
 
-**Two suites.** [`core/`](core/README.md) is the conformance suite of the Text Tables 1 [core](../spec/core.md). Everything else in this directory is the 0.1 corpus described below. It stays unchanged while the implementations move to Text Tables 1.
+**Suites.** [`core/`](core/README.md) is the conformance suite of the Text Tables 1 [core](../spec/core.md). [`extensions/`](extensions/README.md) has the suites of its [extensions](../spec/core.md#extensions). Everything else in this directory is the 0.1 corpus described below. It stays unchanged while the implementations move to Text Tables 1.
 
 ## Purpose
 
@@ -15,6 +15,7 @@ The shared corpus that drives every implementation's tests. Defined once, here; 
 ```
 fixtures/
 ├── core/                 ← Text Tables 1 core suite, own manifest (core/README.md)
+├── extensions/           ← Text Tables 1 extensions, own manifest (extensions/README.md)
 ├── text/
 │   ├── valid/            ← parse ok, possibly with warnings
 │   └── invalid/          ← parse fail (FAIL codes only)

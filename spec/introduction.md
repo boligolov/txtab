@@ -10,7 +10,7 @@ Text Tables **describes data; it does not define or alter it.**
 - A parser **MUST NOT** rewrite values from metadata. `default=` is a schema/DDL attribute and is **not** substituted on read; null markers read as null.
 - Consistency signals (`rows=` against the actual row count, `default=` against nulls, `agg-*` against the data) are advisory unless a rule says otherwise: a mismatch is a warning and **MUST NOT** block reading. The exceptions are listed in [errors.md](errors.md) (for example, `tables-mismatch` is always an error).
 - A file asserts its own data. Aggregates, row counts and other derived facts describe exactly the rows the file declares — see [aggregates.md](aggregates.md).
-- Rewriting data (materializing a computed column, slicing, filtering) is an explicit tool operation, never a side effect of reading.
+- Rewriting data (slicing, filtering, converting) is an explicit tool operation, never a side effect of reading.
 
 ## Forms
 

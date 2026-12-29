@@ -1,6 +1,6 @@
 # Full example
 
-One file that uses most of the vocabulary: two tables, file and table metadata, column schema with units, money, a computed column, a relation, aggregates, SQL in both sections, notes, links and a chart.
+One file that uses most of the vocabulary: two tables, file and table metadata, column schema with units, money, a relation, aggregates, SQL in both sections, notes, links and a chart.
 
 ```
 # texttables=0.1 delim=comma quote=double tables=2
@@ -19,11 +19,10 @@ One file that uses most of the vocabulary: two tables, file and table metadata, 
 # column name=price type=decimal format=0.00 unit=@cur role=measure agg=avg
 # column name=quantity type=int role=measure agg=sum min=1
 # column name=cur type=string pattern="^[A-Z]{3}$" example=EUR
-# column name=total type=decimal unit=@cur role=measure agg=sum formula="price * quantity"
 # chart type=bar name=quantity_by_status x=status y=quantity
 # note key=1002 col=status author=alex@example.com text="Awaiting payment confirmation"
 # link key=1003 col=id href="https://crm.example.com/archive/1003"
-# sql-pre-data postgres CREATE TABLE shop.orders (id bigint PRIMARY KEY, customer_id bigint, status text, price numeric(12,2), quantity int, cur char(3), total numeric(12,2) GENERATED ALWAYS AS (price * quantity) STORED)
+# sql-pre-data postgres CREATE TABLE shop.orders (id bigint PRIMARY KEY, customer_id bigint, status text, price numeric(12,2), quantity int, cur char(3))
 # sql-post-data postgres ALTER TABLE shop.orders ADD FOREIGN KEY (customer_id) REFERENCES shop.customers(id)
 # sql-post-data postgres CREATE INDEX orders_customer ON shop.orders(customer_id)
 # sql-dql postgres SELECT status, sum(quantity) FROM shop.orders GROUP BY status
@@ -50,8 +49,7 @@ id,name,email
 Notes on the example:
 
 - `tables=2` is required because there are two tables; `quote=double` applies to both. Both start with a header row: `header` is a table key and defaults to `1`.
-- `total` is virtual: it has no header cell and no field, so `columns=6` and every `agg-*` line has six values.
-- `price` and `total` take their currency from `cur` per row (`unit=@cur`), so `agg-sum`, `agg-min` and `agg-max` leave `price` empty — orders are in EUR and USD, and money in different currencies is never combined.
+- `price` takes its currency from `cur` per row (`unit=@cur`), so `agg-sum`, `agg-min` and `agg-max` leave `price` empty — orders are in EUR and USD, and money in different currencies is never combined.
 - The foreign key from `orders` to `customers` is in the `orders` block although `customers` comes later: `sql-post-data` runs after every table is created and loaded.
 - The file-level `note` has no address; the table-level one is pinned by `key=` to order 1002 and survives sorting.
 - `link` overrides the `id` column's `link=` template for order 1003 only.

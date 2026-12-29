@@ -1,0 +1,5 @@
+# texttables=1
+# column name=v type=string escape=backslash max-value-length=3
+v
+"a;b"
+a\nb

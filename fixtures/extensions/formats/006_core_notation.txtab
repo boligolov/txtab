@@ -1,0 +1,5 @@
+# texttables=1
+# column name=v type=string parse-as=double
+v
+1.5e3
+

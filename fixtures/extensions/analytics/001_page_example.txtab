@@ -1,0 +1,11 @@
+# texttables=1
+# table name=orders rows=3
+# column name=id type=long role=id order=asc
+# column name=region type=string role=dimension
+# column name=amount type=decimal unit=USD role=measure agg=sum
+# agg-count-nonnull 3;3;2
+# agg-sum ;;1050.50
+id;region;amount
+1;north;500.00
+2;south;550.50
+3;south;

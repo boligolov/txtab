@@ -1,0 +1,1521 @@
+{
+ "error_kinds": [
+  "constraint-invalid",
+  "constraint-violation",
+  "format-invalid",
+  "format-mismatch",
+  "analytics-invalid",
+  "agg-unknown",
+  "agg-duplicate",
+  "agg-misplaced",
+  "agg-mismatch",
+  "order-mismatch",
+  "size-invalid",
+  "columns-mismatch",
+  "max-value-length-mismatch"
+ ],
+ "entries": [
+  {
+   "id": "constraints/001_page_example.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#attributes"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "constraints/002_required_null.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation"
+    ]
+   }
+  },
+  {
+   "id": "constraints/003_null_satisfies_others.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "constraints/004_unique_repeated.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation"
+    ]
+   }
+  },
+  {
+   "id": "constraints/005_unique_as_text.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "constraints/006_enum_other_value.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation"
+    ]
+   }
+  },
+  {
+   "id": "constraints/007_min_max_included.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "constraints/008_min_by_value.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "constraints/009_max_exceeded.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation"
+    ]
+   }
+  },
+  {
+   "id": "constraints/010_min_date.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation"
+    ]
+   }
+  },
+  {
+   "id": "constraints/011_min_unreadable_value.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation"
+    ]
+   }
+  },
+  {
+   "id": "constraints/012_datetime_offsets.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation"
+    ]
+   }
+  },
+  {
+   "id": "constraints/013_datetime_offset_on_one_side.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "constraints/014_length_in_characters.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "constraints/015_length_exceeded.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation"
+    ]
+   }
+  },
+  {
+   "id": "constraints/016_pattern_whole_value.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation"
+    ]
+   }
+  },
+  {
+   "id": "constraints/017_two_attributes_two_errors.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation",
+     "constraint-violation"
+    ]
+   }
+  },
+  {
+   "id": "constraints/018_default_not_applied.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation"
+    ]
+   }
+  },
+  {
+   "id": "constraints/019_invalid_flag.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "constraint-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "constraints/020_invalid_min_above_max.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "constraint-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "constraints/021_invalid_bound_on_string.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "constraint-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "constraints/022_invalid_bound_value.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "constraint-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "constraints/023_invalid_pattern.txtab",
+   "extensions": [
+    "constraints"
+   ],
+   "exercises": [
+    "constraints#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "constraint-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "constraints/024_parse_as_and_separator.txtab",
+   "extensions": [
+    "constraints",
+    "formats"
+   ],
+   "exercises": [
+    "constraints#rules"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation"
+    ],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        [
+         "2",
+         "3"
+        ],
+        [
+         "4",
+         "1"
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/001_page_example.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#parse-as"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "parsed": {
+       "day": [
+        "2026-12-31"
+       ],
+       "amount": [
+        "1234.56"
+       ],
+       "tags": [
+        [
+         "new",
+         "urgent"
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/002_group_dot_decimal_comma.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#numbers"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        "1234",
+        "-1234567.5"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/003_group_no_break_space.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#numbers"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        "1234",
+        "1234",
+        "1234"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/004_group_uneven.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#numbers"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        "1234567"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/005_group_at_the_edge.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#numbers"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "format-mismatch"
+    ],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        null
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/006_core_notation.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#parse-as"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        "1.5e3",
+        null
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/007_wrong_decimal_mark.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#numbers"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "format-mismatch"
+    ],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        null
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/008_null_marker_first.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#parse-as"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        null,
+        "5"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/009_date_one_digit.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#dates-and-times"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        "2026-02-01",
+        "2026-12-11"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/010_date_two_digit_year.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#dates-and-times"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        "2069-02-01",
+        "1970-02-01"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/011_date_not_real.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#dates-and-times"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "format-mismatch"
+    ],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        null
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/012_date_no_separators.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#dates-and-times"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        "2026-12-31"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/013_datetime.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#dates-and-times"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        "2026-12-31T14:05:00"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/014_datetime_literal_offset.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#dates-and-times"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        "2026-12-31T14:05:06.007+02:00"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/015_time_half_day.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#dates-and-times"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        "00:05:00",
+        "12:05:00",
+        "13:00:00"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/016_quoted_quote.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#dates-and-times"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        "14:05:00"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/017_separator_empty_parts.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#separator"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        [
+         "a",
+         "",
+         "b"
+        ],
+        [
+         "a "
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/018_example_only.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#example"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "formats/019_int_out_of_range.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#parse-as"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "format-mismatch"
+    ],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        "2147483647",
+        null
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "formats/020_invalid_type_not_string.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "format-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "formats/021_invalid_format_without_parse_as.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "format-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "formats/022_invalid_format_on_number.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "format-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "formats/023_invalid_decimal_mark_on_int.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "format-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "formats/024_invalid_equal_marks.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "format-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "formats/025_invalid_month_missing.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "format-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "formats/026_invalid_part_twice.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "format-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "formats/027_invalid_half_with_24_hours.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "format-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "formats/028_invalid_one_digit_before_number.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "format-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "formats/029_invalid_month_name.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "format-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "formats/030_invalid_separator_on_number.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "format-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "formats/031_invalid_parse_as_boolean.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "format-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "formats/032_invalid_milliseconds_without_seconds.txtab",
+   "extensions": [
+    "formats"
+   ],
+   "exercises": [
+    "formats#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "format-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "analytics/001_page_example.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#attributes"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "analytics/002_all_correct.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#aggregates"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "analytics/003_count_wrong.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#aggregates"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "agg-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "analytics/004_sum_wrong.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#aggregates"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "agg-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "analytics/005_min_date_wrong.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#aggregates"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "agg-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "analytics/006_avg_not_checked.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#aggregates"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "analytics/007_float_sum_not_checked.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#aggregates"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "analytics/008_table_dialect.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#aggregates"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "analytics/009_undeclared_column_counted.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#aggregates"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "analytics/010_reference.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#aggregates"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "agg-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "analytics/011_too_many_values.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "analytics-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "analytics/012_sum_of_text.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "analytics-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "analytics/013_value_not_a_number.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "analytics-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "analytics/014_broken_quote.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "analytics-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "analytics/015_unknown_name.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "agg-unknown"
+    ]
+   }
+  },
+  {
+   "id": "analytics/016_duplicate_last_wins.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "agg-duplicate"
+    ]
+   }
+  },
+  {
+   "id": "analytics/017_before_first_table.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "agg-misplaced"
+    ]
+   }
+  },
+  {
+   "id": "analytics/018_invalid_attributes.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "analytics-invalid",
+     "analytics-invalid",
+     "analytics-invalid"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "analytics/019_order_equal_and_null.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#attributes"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "analytics/020_order_broken.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#attributes"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "order-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "analytics/021_order_desc_date.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#attributes"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "analytics/022_order_text.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#attributes"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "analytics/023_order_parse_as.txtab",
+   "extensions": [
+    "analytics",
+    "formats"
+   ],
+   "exercises": [
+    "analytics#attributes"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "parsed": {
+       "v": [
+        "2026-01-31",
+        "2026-02-01"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "analytics/024_order_unreadable_value.txtab",
+   "extensions": [
+    "analytics"
+   ],
+   "exercises": [
+    "analytics#attributes"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "order-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "sizes/001_page_example.txtab",
+   "extensions": [
+    "sizes"
+   ],
+   "exercises": [
+    "sizes#extension-sizes"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "sizes/002_characters.txtab",
+   "extensions": [
+    "sizes"
+   ],
+   "exercises": [
+    "sizes#max-value-length"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "sizes/003_astral_character.txtab",
+   "extensions": [
+    "sizes"
+   ],
+   "exercises": [
+    "sizes#max-value-length"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "sizes/004_unquoted_unescaped.txtab",
+   "extensions": [
+    "sizes"
+   ],
+   "exercises": [
+    "sizes#max-value-length"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "sizes/005_only_nulls.txtab",
+   "extensions": [
+    "sizes"
+   ],
+   "exercises": [
+    "sizes#max-value-length"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "sizes/006_too_large.txtab",
+   "extensions": [
+    "sizes"
+   ],
+   "exercises": [
+    "sizes#max-value-length"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "max-value-length-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "sizes/007_too_small.txtab",
+   "extensions": [
+    "sizes"
+   ],
+   "exercises": [
+    "sizes#max-value-length"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "max-value-length-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "sizes/008_header_not_counted.txtab",
+   "extensions": [
+    "sizes"
+   ],
+   "exercises": [
+    "sizes#max-value-length"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "sizes/009_columns_mismatch.txtab",
+   "extensions": [
+    "sizes"
+   ],
+   "exercises": [
+    "sizes#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "columns-mismatch"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "sizes/010_columns_without_records.txtab",
+   "extensions": [
+    "sizes"
+   ],
+   "exercises": [
+    "sizes#codes"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "sizes/011_data_size_not_checked.txtab",
+   "extensions": [
+    "sizes"
+   ],
+   "exercises": [
+    "sizes#data-size"
+   ],
+   "expect": {
+    "warnings": []
+   }
+  },
+  {
+   "id": "sizes/012_invalid.txtab",
+   "extensions": [
+    "sizes"
+   ],
+   "exercises": [
+    "sizes#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "size-invalid",
+     "size-invalid",
+     "size-invalid"
+    ],
+    "verify": "fail"
+   }
+  }
+ ]
+}

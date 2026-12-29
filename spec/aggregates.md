@@ -9,7 +9,7 @@ P agg-avg ,,1542.81
 ## Syntax
 
 - The keyword is `agg-<name>`, where `<name>` is a standard aggregate (below).
-- The payload is one record in the table's effective dialect (`delim`, `quote`), one value per **physical** column (stored and materialized; virtual computed columns have no slot).
+- The payload is one record in the table's effective dialect (`delim`, `quote`), one value per column of the data.
 - Fewer values than columns: the trailing columns have no aggregate. More values: `agg-arity-mismatch` (WARN).
 - An empty value means "not applicable" or "not computed".
 - Order of `agg-*` lines does not matter. One line per name per table; a repeat: last wins (`agg-duplicate`, WARN).

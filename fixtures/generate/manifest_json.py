@@ -2,7 +2,7 @@
 """Writes fixtures.json, the JSON mirror of fixtures.yaml, for runners without a YAML parser (Go's standard library).
 
 Run from fixtures/:  python3 generate/manifest_json.py [suite ...]
-A suite is a directory with a fixtures.yaml: `.` (the 0.1 corpus) and `core` by default.
+A suite is a directory with a fixtures.yaml: `.` (the 0.1 corpus), `core` and `extensions` by default.
 fixtures.yaml stays the source of truth; regenerate after every change and commit both. CI checks they agree.
 """
 import json
@@ -13,7 +13,7 @@ import sys
 import yaml
 
 os.chdir(pathlib.Path(__file__).resolve().parent.parent)
-for suite in sys.argv[1:] or [".", "core"]:
+for suite in sys.argv[1:] or [".", "core", "extensions"]:
     d = pathlib.Path(suite)
     with open(d / "fixtures.yaml", encoding="utf-8") as f:
         head, entries = yaml.safe_load_all(f)

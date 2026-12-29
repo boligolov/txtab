@@ -1,0 +1,4 @@
+# texttables=1
+# column name=v type=string len-min=6 len-max=6
+v
+Привет

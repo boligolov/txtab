@@ -1,0 +1,5 @@
+# texttables=1
+# column name=v type=string parse-as=date format=dd.MM.yyyy order=asc
+v
+31.01.2026
+01.02.2026

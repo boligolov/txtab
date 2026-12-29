@@ -1,0 +1,8 @@
+# texttables=1
+# column name=id type=long required=1 unique=1
+# column name=status type=string enum="new|in progress|done"
+# column name=amount type=decimal min=0
+# column name=country type=string pattern="[A-Z]{2}" default=DE
+id;status;amount;country
+1;new;500.00;DE
+2;in progress;;FR

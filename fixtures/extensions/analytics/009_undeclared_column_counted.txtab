@@ -1,0 +1,5 @@
+# texttables=1
+# agg-count-distinct 1;2
+a;b
+x;1
+x;2

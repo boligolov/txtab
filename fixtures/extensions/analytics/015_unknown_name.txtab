@@ -1,0 +1,9 @@
+# texttables=1
+# column name=a type=string
+# column name=b type=decimal
+# column name=c type=date
+# agg-median ;1.75
+a;b;c
+x;1.50;2026-01-02
+x;2;2026-01-01
+;;

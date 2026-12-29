@@ -1,0 +1,4 @@
+# texttables=1
+# column name=long_name type=string max-value-length=1
+long_name
+a

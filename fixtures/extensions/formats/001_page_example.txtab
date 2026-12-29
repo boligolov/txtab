@@ -1,0 +1,5 @@
+# texttables=1
+# table name=sales reference=001_page_example.sales.csv delim=semicolon
+# column name=day type=string parse-as=date format=dd.MM.yyyy
+# column name=amount type=string parse-as=decimal decimal-mark="," group-mark=" " unit=EUR
+# column name=tags type=string separator="|"
