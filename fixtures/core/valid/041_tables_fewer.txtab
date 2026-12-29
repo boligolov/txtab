@@ -1,4 +1,4 @@
-# texttables=1 tables=3
+# texttables=1 delim=comma tables=3
 # table
 a
 # table

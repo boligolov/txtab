@@ -1,4 +1,4 @@
-# texttables=1
+# texttables=1 delim=comma
 # frobnicate on
 id
 1

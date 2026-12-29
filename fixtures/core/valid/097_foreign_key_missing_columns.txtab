@@ -1,0 +1,10 @@
+# texttables=1 delim=comma tables=2
+# table name=a primary-key=id
+# column name=id type=long
+id
+1
+# table name=b
+# column name=a_id type=long
+# foreign-key references=a
+a_id
+1

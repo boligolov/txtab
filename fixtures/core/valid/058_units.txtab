@@ -1,4 +1,4 @@
-# texttables=1
+# texttables=1 delim=comma
 # column name=weight type=decimal unit=kg
 # column name=total type=decimal unit=USD
 # column name=rate type=decimal unit=EUR/kg

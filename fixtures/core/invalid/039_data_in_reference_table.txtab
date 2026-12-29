@@ -1,0 +1,4 @@
+# texttables=1 delim=comma
+# table name=t reference=039_data_in_reference_table.x.csv
+id
+1

@@ -14,3 +14,6 @@ __pycache__/
 SUMMARY.md
 plan/
 decisions/
+
+# Sample data, too large for the repository
+examples/patstat/

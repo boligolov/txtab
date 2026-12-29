@@ -1,0 +1,6 @@
+# texttables=1 delim=comma
+# column name=auth type=string codelist=WIPO-ST.3
+# column name=lang type=string codelist=ISO-639-1
+# column name=nace type=string codelist=https://example.org/nace2
+auth,lang,nace
+EP,en,28.11

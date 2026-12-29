@@ -1,0 +1,2 @@
+# texttables=1 delim=comma
+# table name=t reference=./089_reference_subdir.data/x.csv

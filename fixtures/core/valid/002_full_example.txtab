@@ -1,4 +1,4 @@
-# texttables=1
+# texttables=1 delim=comma
 # meta-source crm export
 # meta-as-of 2026-11-01
 # table name=orders rows=3

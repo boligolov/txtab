@@ -1,2 +1,2 @@
-# texttables=1 tables=x
+# texttables=1 delim=comma tables=x
 id

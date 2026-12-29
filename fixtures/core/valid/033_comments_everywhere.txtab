@@ -1,4 +1,4 @@
-# texttables=1
+# texttables=1 delim=comma
 # -- file comment
 #
 # table name=t rows=2

@@ -1,0 +1,9 @@
+# texttables=1 delim=comma null=N/A
+# column name=granted type=boolean true=Y false=N
+# column name=reg_phase type=boolean true=Y false=N null=" "
+# column name=deleted type=boolean true=X false=""
+# column name=active type=boolean
+# column name=flag type=boolean true=Y true=y false=N/A
+granted,reg_phase,deleted,active,flag
+Y,Y,X,true,y
+N," ",,0,N/A

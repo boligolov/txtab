@@ -1,0 +1,5 @@
+# texttables=1 delim=comma
+# table name=t primary-key=id,nope
+# column name=id type=long
+id
+1

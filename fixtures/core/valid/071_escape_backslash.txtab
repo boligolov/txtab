@@ -1,0 +1,10 @@
+# texttables=1 delim=comma
+# column name=id type=int
+# column name=note type=string escape=backslash
+# column name=raw type=string
+id,note,raw
+1,line one\nline two,a\nb
+2,tab\there,C:\new
+3,back\\slash,x
+4,"quoted\nvalue",y
+5,keep \q and end\,z

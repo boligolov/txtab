@@ -1,4 +1,4 @@
-# texttables=1 tables=2
+# texttables=1 delim=comma tables=2
 # meta-source shop
 # table name=orders rows=2
 # column name=id type=long

@@ -1,4 +1,4 @@
-# texttables=1
+# texttables=1 delim=comma
 # column name=id type=int
 # column name=id type=long
 id

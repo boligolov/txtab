@@ -1,0 +1,4 @@
+# texttables=1 delim=comma
+# column name=a type=long references=t.x,y
+a
+1

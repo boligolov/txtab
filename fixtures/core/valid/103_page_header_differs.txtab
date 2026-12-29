@@ -1,0 +1,5 @@
+# texttables=1 delim=comma
+id,amount
+# page rows=0-0
+# header id,total
+1,10

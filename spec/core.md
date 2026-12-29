@@ -2,13 +2,13 @@
 
 Status: draft · Text Tables 1
 
-The core is what every Text Tables reader implements. It fits on this page, and a reader for it is an evening's work. Everything else is an optional [extension](#extensions) on top: constraints, aggregates, SQL, notes, charts, computed columns, external data, archives.
+The core is what every Text Tables reader implements. It fits on this page, and a reader for it is an evening's work. Everything else is an optional [extension](#extensions) on top: constraints, formats, aggregates, SQL, notes, charts, computed columns, archives.
 
 ```
-# texttables=1
+# texttables=1 delim=comma
 # meta-source crm export
 # meta-as-of 2026-11-01
-# table name=orders rows=3
+# table name=orders rows=3 primary-key=id
 # column name=id type=long
 # column name=placed type=date
 # column name=amount type=decimal unit=USD description="Order total, VAT included"
@@ -22,23 +22,33 @@ id,placed,amount,Customer name
 The smallest useful file is a CSV with two lines on top:
 
 ```
-# texttables=1
+# texttables=1 delim=comma
 # column name=amount type=decimal unit=USD
 id,amount
 1,500.00
 ```
 
+A file can also describe a CSV it does not contain, without touching it:
+
+```
+# texttables=1 delim=comma
+# table name=orders reference=orders.csv primary-key=id
+# column name=id type=long
+# column name=amount type=decimal unit=USD
+```
+
 ## Principles
 
-- **Text Tables describes data; it does not change it.** A reader **MUST NOT** convert, reformat or substitute values. A value is the field's text after CSV unquoting; the `type` says how to interpret it.
+- **Text Tables describes data; it does not change it.** A reader **MUST NOT** convert, reformat or substitute values. A value is the field's text after CSV unquoting, and after [unescaping](#escapes) where a column asks for it; the `type` says how to interpret it.
 - **A single-table file is CSV.** A CSV tool told to skip comment lines starting with `#` reads it as ordinary CSV, if the writer follows the [quoting rules](#writers). See [Compatibility](#compatibility-informative) for the exceptions.
+- **An export is described as it is.** A file describes CSV files next to it ([External data](#external-data)) with their own delimiter, encoding, null markers and boolean tokens, without rewriting them.
 - **Extensions only add.** An extension adds keywords, keys or column attributes; it never changes the meaning of a core line.
 
 ## File
 
-- The file is UTF-8. A UTF-8 BOM **MAY** be present and is stripped. Bytes that are not UTF-8 are `encoding-invalid-bytes` (FAIL).
+- The file is UTF-8. A UTF-8 BOM **MAY** be present and is stripped. Bytes that are not UTF-8 are `encoding-invalid-bytes` (FAIL). Files named by [`reference=`](#external-data) have encodings of their own.
 - Lines end with LF or CRLF; both, also mixed, **MUST** be accepted. A line break after the last line is optional.
-- Every line is the first line, a system line, or part of a record.
+- Every line is the first line, a system line, or a record: a value in the file never contains a line break ([Data](#data)).
 - System lines always start with `#`. The prefix is not configurable.
 
 ## First line
@@ -53,24 +63,26 @@ id,amount
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `texttables` | — | **MUST**, first token. The version: `1` |
-| `delim` | `comma` | `comma`, `tab`, `semicolon`, `pipe`, or one literal character |
+| `delim` | — | **MUST**. `comma`, `tab`, `semicolon`, `pipe`, or one literal character |
 | `quote` | `double` | `double` (`"`), `single` (`'`), `none`, or one literal character |
-| `null` | — | A string that also means null, e.g. `null=NULL` or `null=\N` |
+| `null` | — | A null marker; may repeat: `null=NULL null=\N`. See [Null](#null) |
 | `tables` | — | Number of tables in the file, a non-negative integer: a claim, see [Tables](#tables) |
 
 - `texttables=1` names the core. Extensions do not change it; only an incompatible core would be `2`. Any other value is `version-unknown` (WARN): read best-effort.
+- `delim` **MUST** be written: a file read with the wrong delimiter becomes one column without an error. Without it a reader uses `comma` and reports `delim-missing` (WARN, FAIL in a validator).
 - `delim` and `quote` are single characters other than a line break, and differ from each other.
-- A table key (`name`, `rows`, `header`) on line 1 is `key-misplaced` (WARN, ignored).
+- `delim`, `quote` and `null` are the defaults for every table; a `# table` line can override them ([Tables](#tables)).
+- A table-only key (`name`, `rows`, `header`, `primary-key`, `reference`, `encoding`) on line 1 is `key-misplaced` (WARN, ignored).
 
 ### Key-value tokens
 
-The first line, `table` and `column` lines use one tokenizer:
+The first line, `table`, `column`, `foreign-key` and `page` lines use one tokenizer:
 
 - Tokens are separated by spaces. A token is `key=value`, split on the first `=`.
 - A value with spaces is wrapped in `"`; a `"` inside is written `""`. A value without spaces is not quoted. No other escapes exist.
 - A token without `=`, or an unterminated quote, is `kv-malformed` (FAIL).
 - A known key with a value outside what it allows is `value-invalid` (FAIL): `header=2`, `rows=-1`, `delim=::`.
-- Keys are kebab-case. Keys starting with `x-` are custom: readers ignore them silently. Any other unknown key is ignored and preserved (`key-unknown`, WARN). A repeated key: the last wins (`key-duplicate`, WARN).
+- Keys are kebab-case. Keys starting with `x-` are custom: readers ignore them silently. Any other unknown key is ignored and preserved (`key-unknown`, WARN). A repeated key: the last wins (`key-duplicate`, WARN). `null`, `true` and `false` are lists: each occurrence adds a value.
 
 ## System lines
 
@@ -88,7 +100,10 @@ The first line, `table` and `column` lines use one tokenizer:
 | --- | --- | --- |
 | `table` | key-value | starts a table |
 | `column` | key-value | table block |
+| `foreign-key` | key-value | table block, see [Keys](#keys) |
 | `meta-<key>` | text to end of line | file block or table block |
+| `page` | key-value | data, see [Pages](#pages) |
+| `header` | the header row, to end of line | data, after `page` |
 
 Keywords starting with `x-` are custom: readers ignore them silently. Any other unknown keyword is ignored and preserved (`keyword-unknown`, WARN). Directives inside a block **MAY** appear in any order.
 
@@ -102,29 +117,43 @@ table …           more tables
 ```
 
 - `# table` starts a table. The system lines after it, up to its data, are its **table block**.
-- **A file without `# table` lines** has one table, provided it has data: the file block is also the table block, and `column` lines in it describe that table. To give that table a `name`, `rows` or `header=0`, write a `# table` line.
-- In a file with `# table` lines, a `column` before the first of them is `column-in-file-block` (FAIL), and a record before the first of them is `data-in-file-block` (FAIL).
+- **A file without `# table` lines** has one table, provided it has data: the file block is also the table block, and `column` lines in it describe that table. To give that table a `name`, `rows`, `header=0`, a `primary-key` or a dialect of its own, write a `# table` line.
+- In a file with `# table` lines, a `column` or `foreign-key` line before the first of them is `column-in-file-block` (FAIL), and a record before the first of them is `data-in-file-block` (FAIL).
 - `meta-*` in the file block describe the file; in a table block, that table. A table inherits nothing from the file block.
 
 ## Data
 
 - The first line after a block that is not a system line starts the table's **data**. The data ends at the next `# table` line or at the end of the file.
-- Records follow [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180) with the file's `delim` and `quote`:
-  - A field that starts with the quote character is quoted. It **MAY** contain the delimiter, line breaks, and the quote character doubled. It ends at a quote followed by the delimiter, a line break or the end of the file; anything else after the closing quote, or no closing quote, is `quote-malformed` (FAIL). A line break inside a quoted field is part of the value as written: LF stays LF, CRLF stays CRLF.
+- **One record per line.** Every line of the data is a system line or a record. A value never contains a raw line break; a column that needs one writes it escaped ([Escapes](#escapes)).
+- Fields follow [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180) with the table's `delim` and `quote`, within the line:
+  - A field that starts with the quote character is quoted. It **MAY** contain the delimiter and the quote character doubled. It ends at a quote followed by the delimiter or the end of the line; anything else after the closing quote, or no closing quote on the line, is `quote-malformed` (FAIL).
   - A quote character inside an unquoted field is an ordinary character.
-  - With `quote=none` nothing is quoted: a field cannot contain the delimiter or a line break.
-- System lines are recognized **only at the start of a record**. A line inside a quoted field is data, whatever it starts with.
-- At the start of a record, `# table` starts the next table and a comment is skipped. Any other system line there is `directive-after-data` (FAIL): directives belong in blocks.
+  - With `quote=none` nothing is quoted: a field cannot contain the delimiter.
+- In the data, `# table` starts the next table; comments and [`page` and `header`](#pages) lines are skipped. Any other system line is `directive-after-data` (FAIL): directives belong in blocks.
 - **Header.** With `header=1` (the default) the first record is the header row: it names the columns. With `header=0` there is none.
 - Every record has as many fields as the header row (with `header=0`, as the first record); otherwise `record-arity-mismatch` (FAIL).
-- An empty field, quoted or not, is null. So is a field equal to the `null=` marker. An empty line is a record with one empty field.
+- An empty line is a record with one empty field. Which fields are null: [Null](#null).
+
+### Null
+
+```
+# texttables=1 delim=comma null=NULL
+# column name=filed type=date null=9999-12-31
+# column name=country type=string null="  " null=XX
+```
+
+- An empty field, quoted or not, is null.
+- `null=` adds a **null marker**: a field equal to it after unquoting is null too. The comparison is exact and case-sensitive. Quoting makes any text a marker, spaces included: `null="  "`. The key may repeat, one marker each.
+- Markers on the first line apply to every table; a table with `null=` of its own uses those instead. A column's `null=` adds markers for that column only: `0` can mean "no reference" in an id column and be a real zero in a count.
+- A boolean column's tokens are never null ([Booleans](#booleans)).
 
 ### Writers
 
 - A writer **MUST** quote a first field that starts with `#`, or with spaces or tabs followed by `#`. Otherwise CSV tools drop the record as a comment, and a record that starts with `# ` reads as a system line.
 - A writer **SHOULD** quote every field that contains `#`. Several CSV tools take `#` anywhere outside quotes as the start of a comment and cut the rest of the record: `1,Order #5` becomes `1,Order `.
-- In a single-table file a writer **SHOULD** put every system line above the data, so that tools that can only skip the first N lines read the file.
-- With `quote=none` such values cannot be written; a writer refuses them.
+- A writer **MUST NOT** write a line break inside a value: it escapes it in a column with `escape=backslash`, or refuses the value.
+- In a single-table file a writer **SHOULD** put every system line above the data, so that tools that can only skip the first N lines read the file. [Pages](#pages) give that up.
+- With `quote=none` values that need quoting cannot be written; a writer refuses them.
 
 ### Compatibility (informative)
 
@@ -133,7 +162,34 @@ With `#` as the comment marker, pandas (C engine), polars, DuckDB, R `read.csv`,
 - Pass the marker explicitly: comment skipping is off by default, and DuckDB's auto-detection is not reliable.
 - pandas with `engine="python"` cuts at `#` even inside quotes. pandas switches to that engine on its own for `sep=None` and multi-character separators.
 - Miller drops a record whose first value starts with `#`, even when it is quoted.
-- Python `csv`, pyarrow, PostgreSQL `COPY`, SQLite `.import`, Excel and LibreOffice have no comment option: skip the system lines by count.
+- Python `csv`, pyarrow, PostgreSQL `COPY`, SQLite `.import`, Excel and LibreOffice have no comment option: skip the system lines by count. That does not work for a file with pages.
+
+## Pages
+
+```
+# texttables=1 delim=comma
+# table name=orders rows=250
+id,placed,amount
+# page table=orders rows=0-99
+1001,2026-10-30,500.00
+…
+# page table=orders rows=100-199
+# header id,placed,amount
+1101,2026-11-02,75.00
+…
+# page table=orders rows=200-249
+# header id,placed,amount
+…
+```
+
+- Pages tell a reader that sees a table in parts — a model reading a window, a chunk in retrieval — where it is. A **page** is the records from a `# page` line to the next `page` or `table` line, or to the end of the file.
+- `rows=<first>-<last>`: the zero-based indexes of the page's first and last record, both included; `rows=100-199` is 100 records. Both are non-negative integers and `<first>` ≤ `<last>` (`value-invalid`, FAIL).
+- `table=`: the table's `name`, or its zero-based position when it has none. It **SHOULD** be written in a file with several tables.
+- `# header` **MAY** follow a `# page` line. Its payload, to the end of the line, is the header row written again in the table's dialect, so that a page read alone has its column names. Only with `header=1`.
+- `page` and `header` lines stand in the data, never before its first line: with `header=1` the first `# page` comes after the header row. Records before the first `# page` are on no page.
+- **Pages change nothing.** A reader skips `page` and `header` lines; the table reads the same with or without them.
+- **Pages are claims**, written by tools. These are `page-mismatch` (WARN, FAIL in a validator): a range that does not match the page's records; a missing `rows=`; a `table=` that names another table; a `# header` that differs from the header row, or does not follow a `# page` line, or is in a table with `header=0`; a `page` or `header` line in a block. A tool that adds, removes or reorders records renumbers the pages or drops them.
+- A file with pages is for readers that know Text Tables or skip `#` lines anywhere ([Compatibility](#compatibility-informative)). A `reference=` file has no pages.
 
 ## Tables
 
@@ -146,6 +202,12 @@ With `#` as the comment marker, pandas (C engine), polars, DuckDB, R `read.csv`,
 | `name` | — | Table name: `[A-Za-z_][A-Za-z0-9_]*` (`table-name-invalid`, FAIL), unique in the file (`table-name-duplicate`, FAIL). A table without a name is addressed by its zero-based position. |
 | `rows` | — | Number of data records, not counting the header row: a non-negative integer |
 | `header` | `1` | `1`: the data starts with a header row; `0`: it does not. Anything else is `value-invalid` (FAIL). |
+| `primary-key` | — | Columns whose values identify a record, comma-separated: see [Keys](#keys) |
+| `reference` | — | A CSV file that holds the table's data: see [External data](#external-data) |
+| `encoding` | `utf-8` | Encoding of the `reference=` file |
+| `delim`, `quote`, `null` | the first line's | The table's own dialect |
+
+A table reads its data with its own `delim`, `quote` and `null`, or else the first line's, or else the defaults. A table with `null=` of its own does not use the first line's markers. One file can so describe a comma-separated and a semicolon-separated export.
 
 A first-line key (`texttables`, `tables`) on a `# table` line is `key-misplaced` (WARN, ignored).
 
@@ -153,7 +215,27 @@ A first-line key (`texttables`, `tables`) on a `# table` line is `key-misplaced`
 
 - a different number of records is `rows-mismatch`; a different number of tables is `tables-mismatch`;
 - both are WARN on read and FAIL in a validator ([Conformance](#conformance));
-- a tool that adds or removes records updates `rows=` or drops it.
+- a tool that adds or removes records updates `rows=` or drops it;
+- for a `reference=` table they are checked when its file is read.
+
+## External data
+
+```
+# texttables=1 delim=comma
+# table name=orders reference=orders.csv rows=48213 primary-key=id
+# column name=id type=long
+# column name=amount type=decimal unit=USD
+# table name=clients reference="exports/clients 2026.csv" delim=semicolon encoding=windows-1251 null=NULL
+# column name=id type=long
+```
+
+- `reference=` on a `# table` line names a CSV file that holds the table's data. The table has no data in this file: a record in its block is `data-in-reference-table` (FAIL).
+- The path is relative to the directory of the `.txtab` file, with `/` between segments; a path with spaces is quoted. It **MUST NOT** be absolute, be a URL or contain `\`, and **MUST NOT** leave that directory through `..` (`reference-escapes-dir`, FAIL).
+- The file is plain CSV by RFC 4180, read with the table's `delim`, `quote`, `null` and `header`. Unlike inline data, a quoted field **MAY** contain line breaks, kept as written: LF stays LF, CRLF stays CRLF. The file has no system lines: a line that starts with `#` is a record. `rows=` counts its records.
+- `encoding=` names the file's encoding by a label of the [WHATWG Encoding Standard](https://encoding.spec.whatwg.org/#names-and-labels): `utf-8` (the default), `windows-1251`, `utf-16le` … A reader **MUST** support `utf-8` and **MAY** support others. An unknown label, or one the reader does not support, is `encoding-unsupported` (WARN): the table has no data. A byte order mark is checked first: it wins over `encoding=` and is stripped. On a table without `reference=`, `encoding=` is `key-misplaced` (WARN, ignored).
+- A file that cannot be read — missing, not a regular file, or a reader without file access — is `reference-not-found` (WARN): the table keeps its description and has no data; its counts and header binding are not checked.
+- Tools **MUST NOT** change a referenced file as a side effect of working with the `.txtab` file.
+- A tool opening `sales.csv` **MAY** look for `sales.txtab` next to it and use the table whose `reference=` names `sales.csv`.
 
 ## Columns
 
@@ -171,6 +253,11 @@ A first-line key (`texttables`, `tables`) on a `# table` line is `key-misplaced`
 | `type` | One of the [types](#types). **SHOULD** be set. Any other value is `type-unknown` (WARN): the column has no type. |
 | `unit` | Unit of measurement or currency, see [Units](#units) |
 | `index` | Zero-based position, a non-negative integer. **MUST** with `header=0` (`column-missing-index`, FAIL); ignored with `header=1`. |
+| `null` | Null markers of this column, in addition to the table's: see [Null](#null) |
+| `true`, `false` | Boolean tokens: see [Booleans](#booleans) |
+| `codelist` | The code system the values come from, by its usual short name with `-` for spaces, or a URL: `ISO-3166-1-alpha-2`, `ISO-639-1`, `NACE-2`, `WIPO-ST.3`. Descriptive: values are not checked. |
+| `references` | A one-column foreign key: `references=customers` or `references=customers.id`, see [Keys](#keys) |
+| `escape` | `backslash`: values are written with escapes, see [Escapes](#escapes) |
 
 - **Binding with `header=1`:** a column binds to the header cell equal to its `title`, or to its `name` when it has no `title`. The order of `column` lines means nothing. If several cells match, the first wins. A column that matches no cell is reported (`column-title-header-mismatch` or `column-name-header-mismatch`, WARN).
 - **Binding with `header=0`:** by `index`. An `index` beyond the record width is `column-count-mismatch` (WARN).
@@ -186,14 +273,36 @@ A first-line key (`texttables`, `tables`) on a `# table` line is `key-misplaced`
 | `decimal` | Exact decimal, `.` as the separator, no grouping: `-1234.50` |
 | `float` | 32-bit IEEE 754: `1.5`, `-2.5e-3` |
 | `double` | 64-bit IEEE 754 |
-| `boolean` | `true`, `false`, `1`, `0` |
+| `boolean` | `true`, `false`, `1`, `0`, or the column's own tokens ([Booleans](#booleans)) |
 | `date` | ISO 8601: `2026-11-01` |
 | `time` | ISO 8601: `14:30:00` |
 | `datetime` | ISO 8601: `2026-11-01T14:30:00Z` |
 | `uuid` | `0f8fad5b-d9cb-469f-a165-70867728950e` |
 | `binary` | Base64 |
 
-Values in other notations — `31.12.2026`, `1 234,56`, `да`/`нет` — are described by the `formats` extension, or typed `string`.
+Dates and numbers in other notations — `31.12.2026`, `1 234,56` — are described by the `formats` extension, or typed `string`.
+
+### Booleans
+
+```
+# column name=granted type=boolean true=Y false=N
+# column name=deleted type=boolean true=X false=""
+```
+
+- A `boolean` column's values are `true`, `false`, `1` and `0`, unless it lists its own: `true=` replaces the true tokens, `false=` the false ones. Both are lists: `true=Y true=y`.
+- A token of the column, its own or a default one, is never null, even an empty one or a null marker: with `false=""` an empty field is false.
+- A token in both lists is `value-invalid` (FAIL). On a column of another type, `true=` and `false=` are ignored.
+
+### Escapes
+
+```
+# column name=note type=string escape=backslash
+```
+
+- In a column with `escape=backslash`, `\n`, `\r`, `\t` and `\\` in a value stand for a line feed, a carriage return, a tab and a backslash. A reader decodes them after unquoting. Any other backslash stays as written.
+- Null markers and boolean tokens are compared with the value before decoding: with `null=\N`, `\N` is null and `\\N` is the text `\N`.
+- Without `escape=`, a backslash is an ordinary character. Any other value of `escape` is `value-invalid` (FAIL).
+- `escape=` also describes an external file that writes line breaks as `\n`.
 
 ### Units
 
@@ -205,6 +314,27 @@ Values in other notations — `31.12.2026`, `1 234,56`, `да`/`нет` — are 
 | `unit=@cur` | Per row: the unit is the value of column `cur` in the same row. `cur` **MUST** be a declared column (`unit-unknown-column`, FAIL). |
 
 Values are never converted. Consumers **MUST NOT** add up money in different currencies; with `unit=@<column>` they group by that column first.
+
+## Keys
+
+```
+# table name=orders reference=orders.csv primary-key=id
+# column name=id type=long
+# table name=order_lines reference=order_lines.csv primary-key=order_id,line
+# column name=order_id type=long references=orders
+# column name=line type=int
+# table name=shipments reference=shipments.csv
+# column name=order_id type=long
+# column name=line type=int
+# foreign-key columns=order_id,line references=order_lines
+```
+
+- `primary-key=` on a `# table` line lists the columns, comma-separated, whose values together identify a record: no two records have the same values in them, and none of them is null.
+- `# foreign-key columns=<columns> references=<table>` in a table block: the values of these columns, together, are the primary key of a record of `<table>`. With `references=<table>.<columns>` they refer to those columns of `<table>` instead, as many and in the same order.
+- `references=` on a column is a one-column foreign key: `references=orders`, or `references=orders.id`.
+- A record with a null in a foreign key's columns refers to nothing.
+- Names are resolved after the whole file is read. The target is the table with that `name`, anywhere in the file; columns are declared columns of their table. A key whose names do not resolve, or whose lists differ in length, is `primary-key-unresolved` or `references-unresolved` (WARN, FAIL in a validator) and is ignored. So is a `foreign-key` line without `columns=` or `references=`.
+- **Checks.** A validator checks primary keys: two records with the same values in them, or a null in them, is `primary-key-violation`. Readers do not check them: it takes the whole table in memory. Foreign keys are not checked: a sample or a slice of a database legitimately refers to records outside it.
 
 ## Metadata
 
@@ -227,15 +357,13 @@ Values are never converted. Consumers **MUST NOT** add up money in different cur
 
 ## Extensions
 
-An extension adds keywords, keys or column attributes. A core reader ignores them with the warnings above and reads everything else exactly as it would without them. An extension **MUST NOT** change how inline data is read: the per-table `delim`, `quote` and `null` of the external-data extension apply only to external files. A file does not declare its extensions: its lines show what it uses.
+An extension adds keywords, keys or column attributes. A core reader ignores them with the warnings above and reads everything else exactly as it would without them. An extension **MUST NOT** change how data is read. A file does not declare its extensions: its lines show what it uses.
 
 | Extension | Adds | Now in |
 | --- | --- | --- |
 | constraints | `required`, `unique`, `enum`, `min`, `max`, `len-min`, `len-max`, `pattern`, `default` | [columns.md](columns.md#constraints) |
 | formats | `format=` for non-ISO dates and numbers, `example=`, `separator=` | [columns.md](columns.md) |
 | analytics | `role`, `agg`, `order`; `agg-*` lines | [columns.md](columns.md#analytical-role), [aggregates.md](aggregates.md) |
-| relations | `references=` | [columns.md](columns.md#relations-references) |
-| external data | `reference=`, per-table `delim`/`quote`/`null`, `encoding=` of external files | [tables.md](tables.md#reference--external-data) |
 | sizes | `columns=`, `data-size=` | [tables.md](tables.md) |
 | notes | `note`, `link`, `link=` | [notes.md](notes.md) |
 | SQL | `sql-pre-data`, `sql-post-data`, `sql-dql` | [sql.md](sql.md) |
@@ -243,13 +371,13 @@ An extension adds keywords, keys or column attributes. A core reader ignores the
 | computed columns | `formula=`, `materialized=` | [columns.md](columns.md#computed-columns-formula) |
 | archive | `.txtab.zip`, `storage=columns` | [archive.md](archive.md) |
 
-An extension that moves data out of the file (external data, archive) leaves a core reader with a table that has a description but no data.
+The archive extension can keep a table's data where a core reader cannot read it (`storage=columns`: a directory of column files). For a core reader such a table is `reference-not-found`: a description without data.
 
 ## Conformance
 
 - A **reader** implements this page. It **MUST** reject a file on a FAIL and **MUST NOT** reject it on a WARN.
 - A **writer** produces files a reader accepts without FAIL, and **SHOULD** produce them without warnings.
-- A **validator** (`txtab verify`) is a reader that also fails on the warnings marked → FAIL below.
+- A **validator** (`txtab verify`) is a reader that also fails on the warnings marked → FAIL below, and checks what readers do not (severity —).
 
 | Code | Severity | Verify |
 | --- | --- | --- |
@@ -265,7 +393,12 @@ An extension that moves data out of the file (external data, archive) leaves a c
 | `table-name-invalid`, `table-name-duplicate` | FAIL | |
 | `column-name-invalid`, `column-missing-name`, `column-missing-index` | FAIL | |
 | `unit-unknown-column` | FAIL | |
+| `reference-escapes-dir`, `data-in-reference-table` | FAIL | |
 | `rows-mismatch`, `tables-mismatch` | WARN | → FAIL |
+| `primary-key-unresolved`, `references-unresolved` | WARN | → FAIL |
+| `delim-missing`, `page-mismatch` | WARN | → FAIL |
+| `primary-key-violation` | — | FAIL |
+| `reference-not-found`, `encoding-unsupported` | WARN | |
 | `version-unknown` | WARN | |
 | `key-unknown`, `key-duplicate`, `key-misplaced` | WARN | |
 | `keyword-unknown`, `meta-duplicate` | WARN | |

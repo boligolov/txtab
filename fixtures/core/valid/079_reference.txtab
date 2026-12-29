@@ -1,0 +1,4 @@
+# texttables=1 delim=comma
+# table name=orders reference=079_reference.orders.csv rows=2 primary-key=id
+# column name=id type=long
+# column name=amount type=decimal unit=USD

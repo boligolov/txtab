@@ -1,0 +1,2 @@
+# texttables=1 delim=comma
+# table name=t reference=045_reference_external_arity.x.csv

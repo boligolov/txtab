@@ -1,4 +1,4 @@
-# texttables=1
+# texttables=1 delim=comma
 id,name
 1,Ann
 2,Bo

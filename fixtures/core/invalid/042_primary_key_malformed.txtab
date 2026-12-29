@@ -1,0 +1,4 @@
+# texttables=1 delim=comma
+# table name=t primary-key=a,,b
+a,b
+1,2

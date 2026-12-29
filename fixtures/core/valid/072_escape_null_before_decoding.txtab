@@ -1,0 +1,6 @@
+# texttables=1 delim=comma null=\N
+# column name=note type=string escape=backslash
+id,note
+1,\N
+2,\\N
+3,a\Nb

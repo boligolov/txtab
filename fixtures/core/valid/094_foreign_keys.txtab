@@ -1,0 +1,18 @@
+# texttables=1 delim=comma tables=3
+# table name=shipments
+# column name=id type=long
+# column name=order_id type=long references=orders
+# column name=line type=int
+# foreign-key columns=order_id,line references=order_lines
+id,order_id,line
+1,10,1
+2,99,7
+# table name=order_lines primary-key=order_id,line
+# column name=order_id type=long references=orders.id
+# column name=line type=int
+order_id,line
+10,1
+# table name=orders primary-key=id
+# column name=id type=long
+id
+10

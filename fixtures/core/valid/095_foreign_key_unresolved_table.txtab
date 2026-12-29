@@ -1,0 +1,5 @@
+# texttables=1 delim=comma
+# table name=t
+# column name=customer_id type=long references=customers
+customer_id
+1

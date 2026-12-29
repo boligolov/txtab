@@ -1,4 +1,4 @@
-# texttables=1
+# texttables=1 delim=comma
 # column name=b type=int
 # column name=a type=string
 a,b

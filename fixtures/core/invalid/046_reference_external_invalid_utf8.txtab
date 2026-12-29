@@ -1,0 +1,2 @@
+# texttables=1 delim=comma
+# table name=t reference=046_reference_external_invalid_utf8.x.csv

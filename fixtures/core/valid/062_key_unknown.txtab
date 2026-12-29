@@ -1,4 +1,4 @@
-# texttables=1
+# texttables=1 delim=comma
 # table name=t widget=1
 id
 1

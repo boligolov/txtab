@@ -1,0 +1,12 @@
+# texttables=1 delim=comma tables=2
+# table header=0
+# column index=0 name=n type=int
+1
+# page table=0 rows=1-2
+2
+3
+# table name=b
+x
+# page table=b rows=0-0
+# header x
+y

@@ -2,7 +2,8 @@
 """Checks the core suite (fixtures/core) against spec/core.md.
 
 Run from fixtures/:  python3 generate/check_core.py
-- every file under core/{valid,invalid,not-txtab} has exactly one manifest entry, and every entry a file;
+- every file under core/{valid,invalid,not-txtab} has exactly one manifest entry, or is a companion of one
+  (NNN_<slug>.*, see fixtures/README.md), and every entry a file; superseded_by names an entry;
 - error_kinds equals the code table of spec/core.md (Conformance), and every code has a fixture;
 - every `exercises` anchor is a heading of spec/core.md, and every normative heading has a fixture;
 - fixtures.json mirrors fixtures.yaml.
@@ -29,10 +30,15 @@ ids = [e["id"] for e in entries]
 for i in sorted({i for i in ids if ids.count(i) > 1}):
     problems.append(f"duplicate entry: {i}")
 files = {p.relative_to(SUITE).as_posix() for d in ("valid", "invalid", "not-txtab") for p in (SUITE / d).iterdir()}
+stems = {i.rsplit(".", 1)[0] + "." for i in ids}  # valid/079_reference.  ->  valid/079_reference.orders.csv
 for f in sorted(files - set(ids)):
-    problems.append(f"file without entry: {f}")
+    if not any(f.startswith(s) for s in stems):
+        problems.append(f"file without entry: {f}")
 for i in sorted(set(ids) - files):
     problems.append(f"entry without file: {i}")
+for e in entries:
+    if e.get("superseded_by") and e["superseded_by"] not in ids:
+        problems.append(f"{e['id']}: superseded_by names no entry: {e['superseded_by']}")
 
 # codes <-> spec/core.md
 spec = SPEC.read_text(encoding="utf-8")
@@ -50,7 +56,8 @@ for e in entries:
     if x.get("error_kind"):
         used.add(x["error_kind"])
     used.update(x.get("warnings", []))
-    for c in [x.get("error_kind"), *x.get("warnings", [])]:
+    used.update(x.get("verify_errors", []))
+    for c in [x.get("error_kind"), *x.get("warnings", []), *x.get("verify_errors", [])]:
         if c and c not in codes:
             problems.append(f"{e['id']}: unknown code {c}")
 for c in codes:

@@ -1,4 +1,4 @@
-# texttables=1 tables=2
+# texttables=1 delim=comma tables=2
 # table name=a
 id
 # table name=a

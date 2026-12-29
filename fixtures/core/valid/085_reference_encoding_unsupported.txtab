@@ -1,0 +1,3 @@
+# texttables=1 delim=comma
+# table name=t reference=085_reference_encoding_unsupported.data.csv encoding=x-no-such-encoding rows=1
+# column name=name type=string

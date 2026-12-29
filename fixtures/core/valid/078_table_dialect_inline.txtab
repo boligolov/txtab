@@ -1,0 +1,7 @@
+# texttables=1 delim=comma tables=2
+# table name=a
+id,name
+1,"Smith, Ann"
+# table name=b delim=semicolon quote=single
+id;name
+1;'Lee; Bo'

@@ -1,0 +1,3 @@
+# texttables=1 delim=comma
+# table name=t reference=084_reference_bom_wins.data.csv encoding=windows-1251
+# column name=name type=string

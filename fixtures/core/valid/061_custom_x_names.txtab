@@ -1,4 +1,4 @@
-# texttables=1 x-tool=demo
+# texttables=1 delim=comma x-tool=demo
 # x-ui theme=dark
 # table x-owner=sales
 # column name=id type=int x-widget=slider

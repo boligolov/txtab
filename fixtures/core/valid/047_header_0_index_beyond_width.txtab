@@ -1,4 +1,4 @@
-# texttables=1
+# texttables=1 delim=comma
 # table header=0
 # column index=0 name=id type=int
 # column index=5 name=ghost type=string

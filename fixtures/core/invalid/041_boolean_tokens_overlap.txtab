@@ -1,0 +1,4 @@
+# texttables=1 delim=comma
+# column name=f type=boolean true=Y false=Y
+f
+Y

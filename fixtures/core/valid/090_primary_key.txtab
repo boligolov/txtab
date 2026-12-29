@@ -1,0 +1,8 @@
+# texttables=1 delim=comma
+# table name=lines primary-key=order_id,line
+# column name=order_id type=long
+# column name=line type=int
+order_id,line,qty
+1,1,5
+1,2,3
+2,1,1

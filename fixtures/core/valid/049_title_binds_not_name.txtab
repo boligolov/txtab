@@ -1,4 +1,4 @@
-# texttables=1
+# texttables=1 delim=comma
 # column name=amount title=Total type=decimal
 amount
 1.00

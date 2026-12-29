@@ -1,0 +1,15 @@
+# texttables=1 delim=comma
+# table name=orders rows=5
+# column name=id type=long
+id,amount
+# page table=orders rows=0-1
+1,10.00
+2,20.00
+# page table=orders rows=2-3
+# header id,amount
+3,30.00
+# -- a comment inside a page
+4,40.00
+# page rows=4-4
+# header id,amount
+5,50.00

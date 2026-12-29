@@ -1,0 +1,9 @@
+# texttables=1 delim=comma null=NULL tables=2
+# table name=a
+x,y
+NULL,1
+# table name=b null=\N
+# column name=y type=int null=-1
+x,y
+NULL,\N
+\N,-1

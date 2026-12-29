@@ -1,4 +1,4 @@
-# texttables=1
+# texttables=1 delim=comma
 # table header=2
 id
 1

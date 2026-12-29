@@ -1,3 +1,3 @@
-# texttables=1 quote=none
+# texttables=1 delim=comma quote=none
 id,note
 1,"raw"

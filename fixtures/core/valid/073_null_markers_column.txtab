@@ -1,0 +1,9 @@
+# texttables=1 delim=comma
+# column name=appln_id type=int null=0
+# column name=filed type=date null=9999-12-31
+# column name=country type=string null="  " null=XX
+# column name=inventors type=int
+appln_id,filed,country,inventors
+0,9999-12-31,"  ",0
+7,2026-01-05,XX,3
+8,2026-02-01,DE,

@@ -1,0 +1,4 @@
+# texttables=1 delim=comma null=NULL
+# table name=clients reference=082_reference_dialect.clients.csv delim=semicolon null=- header=0
+# column index=0 name=id type=long
+# column index=1 name=name type=string

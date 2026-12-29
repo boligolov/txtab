@@ -46,9 +46,11 @@ Two YAML documents, as in the 0.1 corpus: `{error_kinds: [...]}`, which **MUST**
 | `recognized` | `false` for `not-txtab/`; absent means `true` |
 | `parse`, `error_kind` | `ok` or `fail`; with `fail`, the one FAIL code |
 | `warnings` | WARN codes as a multiset, in any order; `[]` means none |
-| `verify` | `fail` when a validator fails the file (`rows-mismatch`, `tables-mismatch`); absent means the same as `parse` |
+| `verify` | `fail` when a validator fails the file: a WARN it escalates (`rows-mismatch`, `delim-missing`, `page-mismatch` …) or a code in `verify_errors`; absent means the same as `parse` |
+| `verify_errors` | Codes only a validator reports (`primary-key-violation`); absent means none |
+| `superseded_by` | The entry that replaces an obsolete fixture; runners skip an entry that has it |
 | `version` | The `texttables=` value as written |
-| `first_line` | Spot checks of first-line values **as written**: `delim: tab`, `null: NULL` |
+| `first_line` | Spot checks of first-line values **as written**: `delim: tab`; the list key `null` as a list: `null: [NULL]` |
 | `meta` | File-block `meta-*`, by key without `meta-`; spot check, `{}` means none |
 | `table_count` | Number of tables, the implicit one included |
 | `tables[k]` | Spot checks of table `k`, zero-based, with the fields below |
@@ -56,11 +58,13 @@ Two YAML documents, as in the 0.1 corpus: `{error_kinds: [...]}`, which **MUST**
 | Table field | Meaning |
 | --- | --- |
 | `name`, `rows`, `header` | As declared; `null` when absent (`header` defaults to `1`) |
-| `rows_read` | Records actually read, header row not counted |
+| `rows_read` | Records actually read, header row not counted; `null` for a `reference=` table whose file was not read |
 | `header_cells` | The header row's cells after unquoting |
-| `records` | `{index: [values]}`: data records by zero-based index, after unquoting; `null` is a null value |
+| `records` | `{index: [values]}`: data records by zero-based index, after unquoting and unescaping; `null` is a null value |
 | `bindings` | `{column name: header position}`, or `null` for a column bound to no cell |
-| `attrs` | `{column name: {attribute: value}}`, values as written after token unquoting |
+| `attrs` | `{column name: {attribute: value}}`, values as written after token unquoting; the list keys `null`, `true`, `false` as lists |
+| `primary_key` | Column names as declared; `null` when absent or unresolved |
+| `foreign_keys` | Resolved foreign keys `{columns, table, target}`, from `references=` and `foreign-key` lines, in any order; unresolved ones are left out |
 | `meta` | The table's own `meta-*` (for the implicit table: the file block's); `{}` means none |
 
 ## Checks
@@ -72,4 +76,4 @@ python3 generate/manifest_json.py   # writes fixtures.json next to each fixtures
 python3 generate/check_core.py      # files ↔ entries, codes ↔ spec/core.md, coverage
 ```
 
-`check_core.py` fails when a file has no entry or an entry no file, when `error_kinds` differs from the code table in `spec/core.md`, when a code has no fixture, when an `exercises` anchor is not a heading of `spec/core.md`, when a normative heading has no fixture, or when `fixtures.json` is stale.
+External files of a fixture sit next to it as companions, `NNN_<slug>.<name>` (a file or a directory, see [`fixtures/README.md`](../README.md#naming)). `check_core.py` fails when a file is neither an entry nor a companion of one, when an entry has no file, when `superseded_by` names no entry, when `error_kinds` differs from the code table in `spec/core.md`, when a code has no fixture, when an `exercises` anchor is not a heading of `spec/core.md`, when a normative heading has no fixture, or when `fixtures.json` is stale.

@@ -1,4 +1,4 @@
-# texttables=1
+# texttables=1 delim=comma
 # 1st x
 id
 1

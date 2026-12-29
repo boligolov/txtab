@@ -1,4 +1,4 @@
-# texttables=1
+# texttables=1 delim=comma
 # column name=amount title="Сумма, руб." type=decimal unit=RUB
 # column name=client title=Клиент type=string
 "Сумма, руб.",Клиент
