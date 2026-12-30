@@ -1,5 +1,7 @@
 # Aggregates (`agg-*`)
 
+> **Text Tables 0.1, the previous version.** For Text Tables 1 read the [core](../core.md).
+
 ```
 P agg-count-nonnull ,98,100
 P agg-sum ,,154280.50

@@ -193,7 +193,7 @@ function render(run: Run) {
     dl.replaceChildren(
       el('ul', { class: 'diags' }, ...allDiags.map((d) => {
         const where = [d.line ? `line ${d.line}` : '', d.table !== undefined && doc.tables[d.table] ? `table ${label(doc.tables[d.table])}` : ''].filter(Boolean).join(' · ');
-        const code = el('a', { class: 'code', href: '/spec/errors/' }, d.code);
+        const code = el('a', { class: 'code', href: '/spec/0.1/errors/' }, d.code);
         const line = d.line ? el('button', { type: 'button', class: 'jump', 'data-line': String(d.line) }, where) : el('span', { class: 'where' }, where);
         return el('li', { class: d.severity === 'FAIL' ? 'fail' : 'warn' }, el('span', { class: 'sev' }, d.severity), code, line, el('span', { class: 'msg' }, d.message));
       })),

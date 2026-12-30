@@ -20,7 +20,8 @@ export const GET: APIRoute = ({ site }) => {
   for (const section of SECTIONS) {
     out.push(`## ${SECTION_TITLES[section]}`, '');
     for (const page of loadSection(section)) {
-      out.push(`- [${page.slug ? navLabel(page) : page.title}](${abs(page.url)})`);
+      const version = page.slug.startsWith('0.1/') ? 'Text Tables 0.1: ' : '';
+      out.push(`- [${version}${page.slug ? navLabel(page) : page.title}](${abs(page.url)})`);
     }
     out.push('');
   }

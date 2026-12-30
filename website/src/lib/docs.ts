@@ -23,8 +23,10 @@ export interface Heading {
 
 export interface DocPage {
   section: Section;
-  /** '' for the section's README (the index page). */
+  /** '' for the section's README (the index page); pages in folders have a path: '0.1/tables', and '0.1' for its README. */
   slug: string;
+  /** The ## heading of the section's README that lists the page: a group in the sidebar. */
+  group: string;
   /** Path of the source file relative to the repo root, e.g. 'guide/tables.md'. */
   source: string;
   url: string;
@@ -48,17 +50,17 @@ export function pageUrl(section: Section, slug: string): string {
 
 // ---------------------------------------------------------------- links
 
-/** Rewrites a markdown link as written in <section>/*.md to a site URL or a GitHub URL. */
-export function rewriteHref(href: string, section: Section): string {
+/** Rewrites a markdown link as written in a file of the folder `dir` ('guide', 'spec/0.1') to a site URL or a GitHub URL. */
+export function rewriteHref(href: string, dir: string): string {
   if (/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(href)) return href;
   const hashAt = href.indexOf('#');
   const path = hashAt >= 0 ? href.slice(0, hashAt) : href;
   const hash = hashAt >= 0 ? href.slice(hashAt) : '';
   if (!path) return hash;
-  const resolved = posix.normalize(posix.join(section, path));
-  const doc = resolved.match(/^(guide|spec)(?:\/(?:([^/]+)\.md)?)?$/);
+  const resolved = posix.normalize(posix.join(dir, path));
+  const doc = resolved.match(/^(guide|spec)(?:\/(|.*\/|.+\.md))?$/);
   if (doc) {
-    const slug = doc[2] && doc[2] !== 'README' ? doc[2] : '';
+    const slug = (doc[2] ?? '').replace(/\.md$/, '').replace(/(^|\/)README$/, '').replace(/\/$/, '');
     return pageUrl(doc[1] as Section, slug) + hash;
   }
   if (resolved.startsWith('..')) return href;
@@ -136,13 +138,13 @@ function highlightKv(tail: string): string {
 
 // ---------------------------------------------------------------- rendering
 
-function makeMarked(section: Section, headings: Heading[]) {
+function makeMarked(dir: string, headings: Heading[]) {
   const seen = new Map<string, number>();
   const marked = new Marked({ gfm: true });
   marked.use({
     walkTokens(token) {
       if (token.type === 'link' || token.type === 'image') {
-        (token as Tokens.Link).href = rewriteHref((token as Tokens.Link).href, section);
+        (token as Tokens.Link).href = rewriteHref((token as Tokens.Link).href, dir);
       }
     },
     renderer: {
@@ -170,26 +172,43 @@ function makeMarked(section: Section, headings: Heading[]) {
   return marked;
 }
 
-export function renderMarkdown(md: string, section: Section) {
+export function renderMarkdown(md: string, dir: string) {
   const headings: Heading[] = [];
-  const raw = makeMarked(section, headings).parse(md, { async: false }) as string;
+  const raw = makeMarked(dir, headings).parse(md, { async: false }) as string;
   const html = raw.replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, '</table></div>');
   return { html, headings };
 }
 
 // ---------------------------------------------------------------- pages
 
-/** Pages of a section in the order the section's README links them; README first. */
-export function sectionOrder(section: Section): string[] {
-  const dir = join(repoRoot(), section);
-  const files = readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'README.md');
-  const readme = readFileSync(join(dir, 'README.md'), 'utf8');
-  const linked: string[] = [];
-  for (const m of readme.matchAll(/\]\(([A-Za-z0-9_-]+)\.md(?:#[^)]*)?\)/g)) {
-    if (files.includes(`${m[1]}.md`) && !linked.includes(m[1])) linked.push(m[1]);
-  }
-  const rest = files.map((f) => f.slice(0, -3)).filter((s) => !linked.includes(s)).sort();
-  return ['', ...linked, ...rest];
+/** Pages of a section in the order its README links them, README first; a linked README of a folder brings the folder's
+ *  pages in its own order. `group` is the ## heading the link stands under. */
+export function sectionOrder(section: Section): { slug: string; group: string; source: string }[] {
+  const root = join(repoRoot(), section);
+  const files = new Set((readdirSync(root, { recursive: true }) as string[]).map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('.md')));
+  const seen = new Set<string>();
+  const out: { slug: string; group: string; source: string }[] = [];
+  const add = (file: string, group: string) => {
+    if (!files.has(file) || seen.has(file)) return;
+    seen.add(file);
+    out.push({ slug: file.replace(/\.md$/, '').replace(/(^|\/)README$/, ''), group, source: `${section}/${file}` });
+    if (posix.basename(file) !== 'README.md') return;
+    const dir = posix.dirname(file);
+    let heading = group;
+    for (const line of readFileSync(join(root, file), 'utf8').split('\n')) {
+      if (dir === '.' && line.startsWith('## ')) heading = line.slice(3).trim();
+      for (const m of line.matchAll(/\]\(([\w./-]+\.md)(#[^)]*)?\)/g)) {
+        const target = posix.normalize(posix.join(dir, m[1]));
+        // a folder lists its own pages; a page of a folder is not pulled out of it
+        const own = posix.dirname(target) === dir;
+        const folder = dir === '.' && posix.basename(target) === 'README.md';
+        if (own || folder) add(target, heading);
+      }
+    }
+  };
+  add('README.md', '');
+  for (const f of [...files].sort()) add(f, 'More');
+  return out;
 }
 
 const cache = new Map<Section, DocPage[]>();
@@ -197,14 +216,14 @@ const cache = new Map<Section, DocPage[]>();
 export function loadSection(section: Section): DocPage[] {
   const hit = cache.get(section);
   if (hit) return hit;
-  const pages = sectionOrder(section).map((slug) => {
-    const source = `${section}/${slug || 'README'}.md`;
+  const pages = sectionOrder(section).map(({ slug, group, source }) => {
     const md = readFileSync(join(repoRoot(), source), 'utf8');
-    const { html, headings } = renderMarkdown(md, section);
+    const { html, headings } = renderMarkdown(md, posix.dirname(source));
     const h1 = headings.find((h) => h.depth === 1);
     return {
       section,
       slug,
+      group,
       source,
       url: pageUrl(section, slug),
       title: h1?.text ?? (slug || SECTION_TITLES[section]),
@@ -265,5 +284,5 @@ export function lastModified(source: string): string | null {
 /** Short sidebar label: the title without a trailing "(`keyword`)" and without "Text Tables 0.1 — ". */
 export function navLabel(page: DocPage): string {
   if (!page.slug) return 'Overview';
-  return page.title.replace(/\s*\(.*\)\s*$/, '').replace(/^Text Tables [\d.]+ — /, '');
+  return page.title.replace(/\s*\(.*\)\s*$/, '').replace(/^Text Tables [\d.]+ — /, '').replace(/^Extension: (.)/, (_, c: string) => c.toUpperCase());
 }

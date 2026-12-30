@@ -2,7 +2,7 @@
 
 Status: draft · Text Tables 1 extension
 
-Bounds, lengths and patterns: what values a column may hold, beyond the [`required`, `unique` and `enum`](core.md#constraints) of the core. The [rules for extensions](core.md#extensions) apply: a constraint never makes a reader reject a file or change a value.
+Bounds, lengths and patterns: what values a column may hold, beyond the [`required`, `unique` and `enum`](../core.md#constraints) of the core. The [rules for extensions](../core.md#extensions) apply: a constraint never makes a reader reject a file or change a value.
 
 ```
 # texttables=1
@@ -34,4 +34,4 @@ id;amount;country
 | --- | --- | --- | --- |
 | `constraint-invalid` | WARN | FAIL | The constraint itself makes no sense and is ignored: a value outside the table above, `min` greater than `max`, `len-min` greater than `len-max`, a bound on a type without order, a pattern that does not compile. Once per attribute; for a pair, on the second of the two in the table. |
 
-A value that breaks a constraint is `constraint-violation`, a code of the [core](core.md#conformance), once per column and attribute.
+A value that breaks a constraint is `constraint-violation`, a code of the [core](../core.md#conformance), once per column and attribute.

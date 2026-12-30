@@ -1,5 +1,7 @@
 # Columns (`column`)
 
+> **Text Tables 0.1, the previous version.** For Text Tables 1 read the [core](../core.md).
+
 ```
 P column name=id type=int unique=1
 P column name=email type=string required=1 len-max=254 example=ann@example.com

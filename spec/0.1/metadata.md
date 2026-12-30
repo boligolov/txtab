@@ -1,5 +1,7 @@
 # Metadata (`meta-*`)
 
+> **Text Tables 0.1, the previous version.** For Text Tables 1 read the [core](../core.md).
+
 ```
 P meta-source sales_db.orders
 P meta-as-of 2026-11-01

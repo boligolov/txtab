@@ -2,7 +2,7 @@
 
 Status: draft · Text Tables 1 extension
 
-Dates and numbers that are not written in ISO notation, and several values in one field. For describing exports as they are; a file written from scratch uses the core notation and needs none of this. The [rules for extensions](core.md#extensions) apply.
+Dates and numbers that are not written in ISO notation, and several values in one field. For describing exports as they are; a file written from scratch uses the core notation and needs none of this. The [rules for extensions](../core.md#extensions) apply.
 
 ```
 # texttables=1

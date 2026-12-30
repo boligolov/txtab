@@ -52,7 +52,7 @@ Draft. **Text Tables 1**, described here, in the [guide](guide/README.md) and in
 | Path | What |
 | --- | --- |
 | [guide/](guide/README.md) | Guide for people who work with tables |
-| [spec/](spec/README.md) | Specification for people who build tools: the [core](spec/core.md) on one page, and its [vocabulary as data](spec/core.json) |
+| [spec/](spec/README.md) | Specification for people who build tools: the [core](spec/core.md) on one page and [as data](spec/core.json), the optional [extensions](spec/extensions/README.md), and the previous version, [0.1](spec/0.1/README.md) |
 | [fixtures/](fixtures/README.md) | Test files with expected results: [core](fixtures/core/README.md), [extensions](fixtures/extensions/README.md), and the 0.1 corpus |
 | [skills/txtab/](skills/txtab/SKILL.md) | Agent skill for reading and writing Text Tables (0.1) |
 | [website/](website/README.md) | texttables.dev, with the TypeScript parser behind the playground (0.1) |

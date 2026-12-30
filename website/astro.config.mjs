@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
@@ -9,7 +10,7 @@ const site = 'https://texttables.dev';
 function sources(url) {
   const path = url.slice(site.length).replace(/^\/|\/$/g, '');
   const doc = path.match(/^(guide|spec)(?:\/(.+))?$/);
-  if (doc) return [`../${doc[1]}/${doc[2] ?? 'README'}.md`];
+  if (doc) return [doc[2] ? `../${path}.md` : `../${path}/README.md`, `../${path}/README.md`].filter((f) => existsSync(f));
   return path ? [`src/pages/${path}.astro`, `src/pages/${path}/index.astro`] : ['src/pages/index.astro'];
 }
 
@@ -29,6 +30,7 @@ function priority(url) {
   if (/^\/(guide|spec)\/$/.test(path)) return 0.9;
   if (path === '/playground/' || path === '/guide/introduction/') return 0.8;
   if (path.startsWith('/guide/')) return 0.7;
+  if (path.startsWith('/spec/0.1/')) return 0.3;
   return 0.6;
 }
 

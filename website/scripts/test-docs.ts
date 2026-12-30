@@ -1,6 +1,8 @@
 // Smoke test of the markdown pipeline: node scripts/test-docs.ts (Node >= 22.18)
 // Renders every guide/ and spec/ page and checks that each internal link
 // points at a page that exists and, when it has a #fragment, at a real heading.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { loadSection, rewriteHref, slugify, SECTIONS, type DocPage } from '../src/lib/docs.ts';
 
 let failures = 0;
@@ -17,6 +19,10 @@ eq(rewriteHref('tables.md', 'guide'), '/guide/tables/', 'same section');
 eq(rewriteHref('tables.md#rows', 'spec'), '/spec/tables/#rows', 'with hash');
 eq(rewriteHref('../spec/README.md', 'guide'), '/spec/', 'other readme');
 eq(rewriteHref('../spec/', 'guide'), '/spec/', 'other dir');
+eq(rewriteHref('tables.md#rows', 'spec/0.1'), '/spec/0.1/tables/#rows', 'same folder');
+eq(rewriteHref('../core.md', 'spec/0.1'), '/spec/core/', 'out of a folder');
+eq(rewriteHref('0.1/README.md', 'spec'), '/spec/0.1/', 'readme of a folder');
+eq(rewriteHref('core.json', 'spec'), 'https://github.com/boligolov/txtab/blob/master/spec/core.json', 'a data file of the spec');
 eq(rewriteHref('../fixtures/fixtures.yaml', 'spec'),
   'https://github.com/boligolov/txtab/blob/master/fixtures/fixtures.yaml', 'repo file');
 eq(rewriteHref('../fixtures/', 'spec'), 'https://github.com/boligolov/txtab/tree/master/fixtures', 'repo dir');
@@ -44,8 +50,19 @@ for (const page of all.values()) {
   }
 }
 
+for (const p of all.values()) if (p.group === 'More') fail(`${p.source}: not listed in a README`);
+
+// public/_redirects: every old address leads to a page, and is not a page itself
+for (const line of readFileSync(join(import.meta.dirname, '../public/_redirects'), 'utf8').split('\n')) {
+  if (!line || line.startsWith('#')) continue;
+  const [from, to, code] = line.split(' ');
+  if (!all.has(to) || code !== '301') fail(`_redirects: ${line}`);
+  if (all.has(from.replace(/\/?$/, '/'))) fail(`_redirects: ${from} is a page`);
+}
+
 for (const s of SECTIONS) {
-  console.log(s, loadSection(s).map((p) => p.slug || '(index)').join(' '));
+  const pages = loadSection(s);
+  for (const g of new Set(pages.map((p) => p.group))) console.log(`${s} / ${g || '-'}:`, pages.filter((p) => p.group === g).map((p) => p.slug || '(index)').join(' '));
 }
 console.log(`${all.size} pages, ${links} internal links checked, ${failures} failures`);
 process.exit(failures ? 1 : 0);

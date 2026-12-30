@@ -1,5 +1,7 @@
 # First line
 
+> **Text Tables 0.1, the previous version.** For Text Tables 1 read the [core](../core.md).
+
 ```
 P texttables=0.1 delim=comma
 ```

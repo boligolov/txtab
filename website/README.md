@@ -5,13 +5,13 @@ The Text Tables website: a static [Astro](https://astro.build) site served by Cl
 | Path | Source |
 | --- | --- |
 | `/` | `src/pages/index.astro` |
-| `/guide/…`, `/spec/…` | the repo-root `guide/*.md` and `spec/*.md`, rendered by `src/lib/docs.ts` and `src/pages/[section]/[...page].astro` |
+| `/guide/…`, `/spec/…` | the markdown in the repo-root `guide/` and `spec/`, folders included, rendered by `src/lib/docs.ts` and `src/pages/[section]/[...page].astro` |
 | `/agents/` | `src/pages/agents.astro` |
 | `/skills/txtab.zip`, `/skills/txtab/…` | the repo-root `skills/txtab/`, copied by `scripts/sync-skill.mjs` (generated, git-ignored) |
 | `/llms.txt` | `src/pages/llms.txt.ts` |
 | `/playground/` | `src/pages/playground.astro`, `src/scripts/playground.ts`: drop a file, see what the parser sees |
 
-The markdown is the single source of truth: edit `guide/` or `spec/`, not the site. Page order in the sidebar follows the links in each section's `README.md`. Relative links between `.md` files become site URLs; links to `fixtures/` and other repo paths go to GitHub. Heading ids follow GitHub's rules, so `file.md#heading` anchors work in both places.
+The markdown is the single source of truth: edit `guide/` or `spec/`, not the site. Page order in the sidebar follows the links in each section's `README.md`, and its `##` headings are the groups. The pages of `spec/0.1/` are shown only from within that folder. When a page moves, add its old address to `public/_redirects`. Relative links between `.md` files become site URLs; links to `fixtures/` and other repo paths go to GitHub. Heading ids follow GitHub's rules, so `file.md#heading` anchors work in both places.
 
 ## The TypeScript parser
 
@@ -24,7 +24,7 @@ The markdown is the single source of truth: edit `guide/` or `spec/`, not the si
 | `archive.ts`, `zip.ts`, `bzip2.ts`, `lzma.ts` | `.txtab.zip`: main file, entries, ZIP64, the ZIP comment; Store, Deflate, BZIP2 and LZMA (Deflate64 and Zstandard are not decoded yet) |
 | `sql.ts` | Statements for a target dialect, in execution order |
 | `describe.ts` | Plain CSV → a `.txtab` that describes it (types inferred, aggregates computed) |
-| `errors.ts` | The error-code registry of `spec/errors.md` |
+| `errors.ts` | The error-code registry of `spec/0.1/errors.md` |
 
 `npm run fixtures` runs it against `../fixtures/fixtures.yaml`.
 

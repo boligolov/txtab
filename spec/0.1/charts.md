@@ -1,5 +1,7 @@
 # Charts (`chart`)
 
+> **Text Tables 0.1, the previous version.** Charts have not been rewritten for Text Tables 1 yet.
+
 A table **MAY** carry chart suggestions: declarative hints that some of its declared columns are meant to be viewed together in a specific way. `chart` is optional and advisory; a consumer that ignores it still has a valid file. It states a relation between columns ("`amount` by `category`, as bars"), not a task for a consumer to execute.
 
 ## Syntax

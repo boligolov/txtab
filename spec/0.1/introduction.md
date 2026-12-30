@@ -1,5 +1,7 @@
 # Introduction
 
+> **Text Tables 0.1, the previous version.** For Text Tables 1 read the [core](../core.md).
+
 Text Tables is a line-oriented text format for tables. A file holds one or more tables; each table's rows are ordinary CSV/TSV, and **system lines** — lines that start with the file's prefix — describe the file and its tables: dialect, column schema, aggregates, metadata, SQL, notes and charts.
 
 ## A descriptive format (normative)

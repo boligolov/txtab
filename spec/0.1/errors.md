@@ -1,5 +1,7 @@
 # Error codes
 
+> **Text Tables 0.1, the previous version.** For Text Tables 1 read the [core](../core.md).
+
 The single normative list of Text Tables error and warning codes. Codes are kebab-case.
 
 **Severity**

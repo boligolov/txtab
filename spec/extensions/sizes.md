@@ -2,7 +2,7 @@
 
 Status: draft · Text Tables 1 extension
 
-Sizes known in advance, so that a program can plan before it reads the data: column widths, memory, a progress bar. The [rules for extensions](core.md#extensions) apply.
+Sizes known in advance, so that a program can plan before it reads the data: column widths, memory, a progress bar. The [rules for extensions](../core.md#extensions) apply.
 
 ```
 # texttables=1
@@ -21,7 +21,7 @@ id;name
 | `data-size` | `table` | Approximate size of the data in bytes |
 | `max-value-length` | `column` | Length of the longest value in characters |
 
-All three are optional, non-negative integers. `columns` and `max-value-length` are claims, like [`rows=`](core.md#tables): true when present. A tool that changes the data updates them or drops them. For a `reference=` table they describe the external file.
+All three are optional, non-negative integers. `columns` and `max-value-length` are claims, like [`rows=`](../core.md#tables): true when present. A tool that changes the data updates them or drops them. For a `reference=` table they describe the external file.
 
 ## `data-size`
 
@@ -32,7 +32,7 @@ The bytes that the table's data takes: for native data, from its first record to
 A program that renders the table can set column widths from it without reading all the data first.
 
 - A character is a Unicode code point: `Привет` is 6. Bytes and UTF-16 units give other numbers.
-- A value is counted as a reader returns it, after unquoting and [unescaping](core.md#escapes): quotes do not count, and `\n` in a column with `escape=backslash` is one character. A null counts as 0.
+- A value is counted as a reader returns it, after unquoting and [unescaping](../core.md#escapes): quotes do not count, and `\n` in a column with `escape=backslash` is one character. A null counts as 0.
 - The header cell is not counted. A renderer that shows it takes the larger of the two lengths.
 - It describes the data and does not limit it. The limit is `len-max` of the [constraints](constraints.md).
 - A renderer **MUST NOT** cut or reject a longer value because of it.

@@ -1,6 +1,6 @@
 # Totals and roles
 
-An extra: a program that doesn't know these lines and keys skips them. The exact rules: [analytics](../spec/analytics.md).
+An extra: a program that doesn't know these lines and keys skips them. The exact rules: [analytics](../spec/extensions/analytics.md).
 
 ## Totals
 

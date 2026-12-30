@@ -1,5 +1,7 @@
 # Archive (`.txtab.zip`) and column storage
 
+> **Text Tables 0.1, the previous version.** Archives have not been rewritten for Text Tables 1 yet.
+
 ## Storage per table
 
 Where a table's data lives is declared on its `P table` line ([tables.md](tables.md)):

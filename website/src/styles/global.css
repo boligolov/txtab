@@ -133,6 +133,7 @@ a:hover { color: #b4ccff; text-decoration: underline; text-underline-offset: 3px
 .doc-side .pane { padding: 16px 0 10px; }
 .doc-side .pane + .pane { margin-top: 26px; }
 .doc-side ol, .doc-side ul { list-style: none; margin: 0; padding: 0; }
+.doc-side .grp { margin: 12px 14px 3px; font-size: 11px; color: var(--muted); }
 .doc-side a { display: block; padding: 3px 14px 3px 26px; color: var(--soft); position: relative; }
 .doc-side a:hover { color: var(--bright); text-decoration: none; background: rgba(255, 255, 255, 0.03); }
 .doc-side a[aria-current="page"] { color: var(--bright); background: var(--sel-bg); }

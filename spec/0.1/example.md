@@ -1,5 +1,7 @@
 # Full example
 
+> **Text Tables 0.1, the previous version.** For Text Tables 1 read the [core](../core.md).
+
 One file that uses most of the vocabulary: two tables, file and table metadata, column schema with units, money, a relation, aggregates, SQL in both sections, notes, links and a chart.
 
 ```

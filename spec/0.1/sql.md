@@ -1,6 +1,6 @@
 # SQL (`sql-pre-data`, `sql-post-data`, `sql-dql`)
 
-> **Text Tables 0.1.** In Text Tables 1 SQL is part of the [core](core.md#sql), in a simpler form.
+> **Text Tables 0.1, the previous version.** For Text Tables 1 read the [core](../core.md).
 
 ```
 P sql-pre-data postgres CREATE TABLE orders (id bigint, customer_id bigint, amount numeric(12,2))

@@ -354,7 +354,7 @@ Dates and numbers in other notations — `31.12.2026`, `1 234,56` — are descri
 - Values are compared as text, exactly, after unquoting and unescaping.
 - A reader never rejects a file or changes a value because of them. A validator reports `constraint-violation`, once per column and attribute.
 - The columns of a `primary-key` are not null and unique together without `required` and `unique`.
-- More constraints, such as bounds and patterns: the [constraints](constraints.md) extension.
+- More constraints, such as bounds and patterns: the [constraints](extensions/constraints.md) extension.
 
 ### Value labels
 
@@ -582,17 +582,7 @@ An extension adds keywords, keys or column attributes. A core reader ignores the
 - **An extension never rejects a file.** Its codes are WARN, or are reported only by a validator that knows the extension. Whatever is wrong with an extension's line or key, the reader ignores that line or key and goes on. So a file is readable or not whatever extensions the reader knows.
 - A reader that knows an extension does not report its keywords and keys as unknown.
 
-The first four below are rewritten for Text Tables 1, and [extensions.json](extensions.json) has them as data, like [core.json](#vocabulary). The others are still the 0.1 text.
-
-| Extension | Adds | Now in |
-| --- | --- | --- |
-| constraints | `min`, `max`, `len-min`, `len-max`, `pattern` | [constraints.md](constraints.md) |
-| formats | `parse-as=`, `format=`, `decimal-mark=`, `group-mark=` for non-ISO dates and numbers; `separator=`, `example=` | [formats.md](formats.md) |
-| analytics | `role`, `agg`, `order`; `agg-*` lines | [analytics.md](analytics.md) |
-| sizes | `max-value-length=` on columns; `columns=`, `data-size=` on tables | [sizes.md](sizes.md) |
-| links | `link`, `link=` | [notes.md](notes.md) |
-| charts | `chart` | [charts.md](charts.md) |
-| archive | `.txtab.zip`, `storage=columns` | [archive.md](archive.md) |
+The [extensions](extensions/README.md) of Text Tables 1 are constraints, formats, analytics and sizes; [extensions.json](extensions.json) has them as data, like [core.json](#vocabulary). [Links](0.1/notes.md#link-on-column), [charts](0.1/charts.md) and [archives](0.1/archive.md) will follow; until they are rewritten, only their 0.1 text exists.
 
 The archive extension can keep a table's data where a core reader cannot read it (`storage=columns`: a directory of column files). For a core reader such a table is `reference-not-found`: a description without data.
 

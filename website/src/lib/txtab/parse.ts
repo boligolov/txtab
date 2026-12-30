@@ -1,4 +1,4 @@
-// Text Tables parser: bytes in, Doc out. Follows spec/ section by section; the first FAIL stops it.
+// Text Tables parser: bytes in, Doc out. Follows spec/0.1/ section by section; the first FAIL stops it.
 import { diag, ParseFail, type Diagnostic } from './errors.ts';
 import { parseFormula } from './formula.ts';
 import type { Chart, Column, Doc, Link, Note, SqlLine, SqlSection, Table } from './model.ts';

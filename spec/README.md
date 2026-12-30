@@ -1,32 +1,39 @@
-# Text Tables 0.1 — specification (normative)
+# Text Tables 1 — specification
 
-The normative specification for people building Text Tables tools: parsers, writers, validators. It uses RFC 2119 keywords (**MUST** / **SHOULD** / **MAY**), pins parser behaviour and defines the error-code registry. The [guide](../guide/README.md) is the readable tour; this directory wins when the two differ.
+The exact rules, for people who build tools: readers, writers, validators. The [guide](../guide/README.md) is the readable tour; the specification wins where the two differ. **MUST**, **SHOULD** and **MAY** are used as in RFC 2119.
 
 Status: draft.
 
-**Text Tables 1 is being reshaped into a small core plus optional extensions.** The core is [core.md](core.md). The pages below are still the 0.1 text; where they conflict with the core (prefix, encoding, `rows=`, quoting), the core wins. They will become extension pages.
+## Core
 
-| Topic | Document |
+What every reader implements, on one page.
+
+| Document | What it is |
 | --- | --- |
-| Core (draft, Text Tables 1): tables, columns, notes, SQL | [core.md](core.md) |
-| Core as data, for programs | [core.json](core.json), its structure: [core.schema.json](core.schema.json) |
-| From a description to `CREATE TABLE` (draft, Text Tables 1) | [ddl.md](ddl.md), as data: [ddl.json](ddl.json), its structure: [ddl.schema.json](ddl.schema.json) |
-| Extension: constraints (draft, Text Tables 1) | [constraints.md](constraints.md) |
-| Extension: formats (draft, Text Tables 1) | [formats.md](formats.md) |
-| Extension: analytics (draft, Text Tables 1) | [analytics.md](analytics.md) |
-| Extension: sizes (draft, Text Tables 1) | [sizes.md](sizes.md) |
-| These extensions as data | [extensions.json](extensions.json), its structure: [extensions.schema.json](extensions.schema.json) |
-| Introduction, conformance | [introduction.md](introduction.md) |
-| File structure and reading | [file-structure.md](file-structure.md) |
-| First line | [first-line.md](first-line.md) |
-| System lines and keywords | [lines.md](lines.md) |
-| Tables (`table`) | [tables.md](tables.md) |
-| Metadata (`meta-*`) | [metadata.md](metadata.md) |
-| Columns (`column`) | [columns.md](columns.md) |
-| Aggregates (`agg-*`) | [aggregates.md](aggregates.md) |
-| SQL (`sql-*`) | [sql.md](sql.md) |
-| Notes and links (`note`, `link`, `link=`) | [notes.md](notes.md) |
-| Charts (`chart`) | [charts.md](charts.md) |
-| Archive (`.txtab.zip`) and column storage | [archive.md](archive.md) |
-| Error codes | [errors.md](errors.md) |
-| Full example | [example.md](example.md) |
+| [Core](core.md) | The file, tables, columns and types, keys, notes, SQL, metadata, error codes |
+| [core.json](core.json) | The same as data; its structure: [core.schema.json](core.schema.json) |
+
+## Extensions
+
+Optional. A reader that does not know them reads the file all the same. [How extensions work](extensions/README.md).
+
+| Document | Adds |
+| --- | --- |
+| [Constraints](extensions/constraints.md) | Bounds, lengths, patterns |
+| [Formats](extensions/formats.md) | `31.12.2026`, `1 234,56`, several values in one field |
+| [Analytics](extensions/analytics.md) | Roles of columns, totals, order |
+| [Sizes](extensions/sizes.md) | Sizes for programs that show tables |
+| [extensions.json](extensions.json) | The four as data; its structure: [extensions.schema.json](extensions.schema.json) |
+
+Links, charts and archives will become extensions. Until they are rewritten, their 0.1 text applies: [links](0.1/notes.md#link-on-column), [charts](0.1/charts.md), [archives](0.1/archive.md).
+
+## For tools
+
+| Document | What it is |
+| --- | --- |
+| [Create a table](ddl.md) | From a description to `CREATE TABLE` in eight databases |
+| [ddl.json](ddl.json) | The rules as data; their structure: [ddl.schema.json](ddl.schema.json) |
+
+## Previous version
+
+[Text Tables 0.1](0.1/README.md): the version that the parsers, the playground and the agent skill still read and write.

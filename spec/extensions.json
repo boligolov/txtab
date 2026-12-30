@@ -13,7 +13,7 @@
   ],
   "extensions": {
     "constraints": {
-      "prose": "constraints.md",
+      "prose": "extensions/constraints.md",
       "kinds": {
         "bound": {"meaning": "a value of the column's type in core notation"},
         "regex": {"meaning": "a regular expression in the syntax common to ECMAScript, RE2, PCRE and Python; matches the whole value"}
@@ -49,7 +49,7 @@
       }
     },
     "formats": {
-      "prose": "formats.md",
+      "prose": "extensions/formats.md",
       "kinds": {
         "parse-type": {"one_of": ["byte", "short", "int", "long", "decimal", "float", "double", "date", "time", "datetime", "datetimetz"]},
         "mark": {"pattern": "[^0-9A-Za-z+\\-\\r\\n]", "meaning": "one character"},
@@ -117,7 +117,7 @@
       }
     },
     "analytics": {
-      "prose": "analytics.md",
+      "prose": "extensions/analytics.md",
       "kinds": {
         "role": {"one_of": ["id", "dimension", "measure", "time"]},
         "agg": {"one_of": ["sum", "avg", "min", "max", "none"]},
@@ -178,7 +178,7 @@
       }
     },
     "sizes": {
-      "prose": "sizes.md",
+      "prose": "extensions/sizes.md",
       "kinds": {},
       "table": {
         "columns": {"kind": "uint", "invalid": "size-invalid", "meaning": "Number of fields in each record"},

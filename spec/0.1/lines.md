@@ -1,5 +1,7 @@
 # System lines and keywords
 
+> **Text Tables 0.1, the previous version.** For Text Tables 1 read the [core](../core.md).
+
 ## Grammar
 
 ```

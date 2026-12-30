@@ -13,7 +13,7 @@ Text Tables is a new take on [ExCSV](https://excsv.dev) 0.6, which in turn stood
 | | Masked and multidimensional columns, Python object serialization | 🚫 an interchange format, not an object serializer |
 | [InfluxDB Annotated CSV](https://docs.influxdata.com/influxdb/v2/reference/syntax/annotated-csv/) | Annotation rows with one value per column | ✅ `agg-*` |
 | | `#group` | ◐ `role=dimension` |
-| | `#default` applied when reading | 🚫 `default=` is a DDL fact; an empty cell is null |
+| | `#default` applied when reading | 🚫 `default=` is a DDL fact; which cells are null is said by `null=` |
 | [MetaCSV](https://github.com/MetaCSV/MetaCSV) | Metadata in a sidecar file | ✅ `reference=` — and one file can describe many data files |
 | | Locale-aware types (`boolean/vrai/faux`, decimal comma, currency symbols) | ✅ `true=`/`false=`, `parse-as=` with `format=` and `decimal-mark=`; currency in `unit=` |
 | [CSVW](https://www.w3.org/TR/tabular-data-primer/) (W3C) | Detached JSON-LD schema: types, `required`, foreign keys | ✅ in our own vocabulary; `references=` for foreign keys |

@@ -45,7 +45,7 @@ anchors, all_codes = set(), []
 for name, x in vocab["extensions"].items():
     page = (SPEC / x["prose"]).read_text(encoding="utf-8")
     page = re.sub(r"^```.*?^```", "", page, flags=re.M | re.S)
-    stem = x["prose"][:-3]
+    stem = pathlib.PurePosixPath(x["prose"]).stem
     anchors |= {f"{stem}#{slugify(m[1])}" for m in re.finditer(r"^#{1,6} (.+)$", page, re.M)}
     rows = [[c.strip() for c in line.strip("|").replace("\\|", "/").split("|")] for line in page.splitlines() if line.startswith("| `")]
     md_codes = {ticks(r[0])[0]: (None if r[1] == "—" else r[1], "FAIL" if r[2] == "FAIL" else None) for r in rows if len(r) == 4 and r[1] in ("WARN", "FAIL", "—")}

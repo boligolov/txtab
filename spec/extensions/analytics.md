@@ -2,7 +2,7 @@
 
 Status: draft · Text Tables 1 extension
 
-What a column is for in analysis, and numbers computed over the whole table. A program, or a model that sees only part of the rows, can use them instead of guessing. The [rules for extensions](core.md#extensions) apply.
+What a column is for in analysis, and numbers computed over the whole table. A program, or a model that sees only part of the rows, can use them instead of guessing. The [rules for extensions](../core.md#extensions) apply.
 
 ```
 # texttables=1

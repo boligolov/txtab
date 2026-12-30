@@ -1,5 +1,7 @@
 # Tables (`table`)
 
+> **Text Tables 0.1, the previous version.** For Text Tables 1 read the [core](../core.md).
+
 ```
 P table name=orders rows=2
 ```

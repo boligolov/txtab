@@ -1,4 +1,4 @@
-// The error-code registry of spec/errors.md: severity and behaviour under `txtab verify`.
+// The error-code registry of spec/0.1/errors.md: severity and behaviour under `txtab verify`.
 
 export type Severity = 'FAIL' | 'WARN';
 /** '-' unchanged in verify, 'fail' escalated to FAIL, 'never' stays a warning. */

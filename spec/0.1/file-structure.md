@@ -1,5 +1,7 @@
 # File structure and reading
 
+> **Text Tables 0.1, the previous version.** For Text Tables 1 read the [core](../core.md).
+
 ## Layout
 
 A Text Tables file consists of, in order:
