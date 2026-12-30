@@ -34,6 +34,16 @@ Optional. A reader that does not know them reads the file all the same. [How ext
 | [Create a table](ddl.md) | From a description to `CREATE TABLE` in eight databases |
 | [ddl.json](ddl.json) | The rules as data; their structure: [ddl.schema.json](ddl.schema.json) |
 
+## Static addresses
+
+The data files and their schemas are published with every change of the specification, and their addresses stay the same. Download them instead of keeping copies:
+
+| Data | Schema |
+| --- | --- |
+| <https://texttables.dev/spec/core.json> | <https://texttables.dev/spec/core.schema.json> |
+| <https://texttables.dev/spec/extensions.json> | <https://texttables.dev/spec/extensions.schema.json> |
+| <https://texttables.dev/spec/ddl.json> | <https://texttables.dev/spec/ddl.schema.json> |
+
 ## Previous version
 
 [Text Tables 0.1](0.1/README.md): the previous version, which the library for Go and the agent skill still read and write.

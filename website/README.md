@@ -6,12 +6,13 @@ The Text Tables website: a static [Astro](https://astro.build) site served by Cl
 | --- | --- |
 | `/` | `src/pages/index.astro` |
 | `/guide/…`, `/spec/…` | the markdown in the repo-root `guide/` and `spec/`, folders included, rendered by `src/lib/docs.ts` and `src/pages/[section]/[...page].astro` |
+| `/spec/core.json`, `/spec/extensions.json`, `/spec/ddl.json`, `/spec/….schema.json` | the same files of `spec/`, unchanged: `src/pages/spec/[file].json.ts`. The libraries download them and the schemas name themselves by these addresses, so the addresses never change. `public/_headers` lets pages of other sites read them |
 | `/agents/` | `src/pages/agents.astro` |
 | `/skills/txtab.zip`, `/skills/txtab/…` | the repo-root `skills/txtab/`, copied by `scripts/sync-skill.mjs` (generated, git-ignored) |
 | `/llms.txt` | `src/pages/llms.txt.ts` |
 | `/playground/` | `src/pages/playground.astro`, `src/scripts/playground.ts`: drop a file, see its tables, its problems and its SQL |
 
-The markdown is the single source of truth: edit `guide/` or `spec/`, not the site. Page order in the sidebar follows the links in each section's `README.md`, and its `##` headings are the groups. The pages of `spec/0.1/` are shown only from within that folder. When a page moves, add its old address to `public/_redirects`. Relative links between `.md` files become site URLs; links to `fixtures/` and other repo paths go to GitHub. Heading ids follow GitHub's rules, so `file.md#heading` anchors work in both places.
+The markdown is the single source of truth: edit `guide/` or `spec/`, not the site. Page order in the sidebar follows the links in each section's `README.md`, and its `##` headings are the groups. The pages of `spec/0.1/` are shown only from within that folder. When a page moves, add its old address to `public/_redirects`. Relative links between `.md` files become site URLs; links to the JSON files of `spec/` lead to the site's own; links to `fixtures/` and other repo paths go to GitHub. Heading ids follow GitHub's rules, so `file.md#heading` anchors work in both places.
 
 ## The playground
 

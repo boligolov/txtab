@@ -17,7 +17,7 @@ os.chdir(pathlib.Path(__file__).resolve().parent.parent)
 SPEC, SUITE = pathlib.Path("../spec"), pathlib.Path("extensions")
 load = lambda p: json.loads((SPEC / p).read_text(encoding="utf-8"))
 core, vocab, schema, core_schema = load("core.json"), load("extensions.json"), load("extensions.schema.json"), load("core.schema.json")
-registry = Registry().with_resource("core.schema.json", Resource.from_contents(core_schema))
+registry = Registry().with_resource(core_schema["$id"], Resource.from_contents(core_schema))
 problems = [f"extensions.json, {e.json_path}: {e.message[:200]}"
             for e in jsonschema.Draft202012Validator(schema, registry=registry).iter_errors(vocab)]
 if problems:

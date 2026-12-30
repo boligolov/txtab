@@ -113,6 +113,17 @@ const robots = fileSet.has('robots.txt') ? readFileSync(join(root, 'robots.txt')
 if (!robots.includes(`Sitemap: ${SITE}sitemap-index.xml`)) say(`robots.txt does not name ${SITE}sitemap-index.xml`);
 for (const f of ['og.png', 'favicon.svg', 'llms.txt', 'skills/txtab.zip']) if (!fileSet.has(f)) say(`${f} is missing`);
 
+
+// the data files of the specification, byte for byte, at the addresses that libraries download and schemas name in $id
+const spec = join(import.meta.dirname, '../../spec');
+for (const name of ['core', 'extensions', 'ddl'].flatMap((n) => [`${n}.json`, `${n}.schema.json`])) {
+  if (!fileSet.has(`spec/${name}`)) say(`spec/${name} is missing`);
+  else if (!readFileSync(join(root, 'spec', name)).equals(readFileSync(join(spec, name)))) say(`spec/${name} differs from the source`);
+  const json = JSON.parse(readFileSync(join(spec, name), 'utf8'));
+  const schema = `${SITE}spec/${name.replace(/(\.schema)?\.json$/, '.schema.json')}`;
+  if ((name.endsWith('.schema.json') ? json.$id : json.$schema) !== schema) say(`spec/${name} does not name ${schema}`);
+}
+
 if (problems.length) {
   console.error(`site: ${problems.length} problem(s)\n - ${problems.join('\n - ')}`);
   process.exit(1);

@@ -1,5 +1,5 @@
 {
-  "$schema": "core.schema.json",
+  "$schema": "https://texttables.dev/spec/core.schema.json",
   "format": "texttables",
   "version": "1",
   "status": "draft",

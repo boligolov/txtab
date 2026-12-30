@@ -63,10 +63,16 @@ export function rewriteHref(href: string, dir: string): string {
     const slug = (doc[2] ?? '').replace(/\.md$/, '').replace(/(^|\/)README$/, '').replace(/\/$/, '');
     return pageUrl(doc[1] as Section, slug) + hash;
   }
+  if (/^spec\/[^/]+\.json$/.test(resolved)) return `/${resolved}${hash}`; // served by src/pages/spec/[file].json.ts
   if (resolved.startsWith('..')) return href;
   const isDir = resolved.endsWith('/') || !/\.[^/]+$/.test(resolved);
   const clean = resolved.replace(/\/$/, '');
   return `${REPO}/${isDir ? 'tree' : 'blob'}/${BRANCH}/${clean}${hash}`;
+}
+
+/** The data files of the specification and their schemas, served at /spec/<name>.json. */
+export function dataFiles(): string[] {
+  return readdirSync(join(repoRoot(), 'spec')).filter((f) => f.endsWith('.json')).sort();
 }
 
 // ---------------------------------------------------------------- headings

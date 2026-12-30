@@ -1,0 +1,3 @@
+# The specification as data: programs in any page may read it.
+/spec/*.json
+  Access-Control-Allow-Origin: *

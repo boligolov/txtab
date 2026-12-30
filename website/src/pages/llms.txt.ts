@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { loadSection, navLabel, SECTIONS, SECTION_TITLES } from '../lib/docs';
+import { dataFiles, loadSection, navLabel, SECTIONS, SECTION_TITLES } from '../lib/docs';
 
 // https://llmstxt.org — a plain-text map of the site for agents.
 export const GET: APIRoute = ({ site }) => {
@@ -25,6 +25,7 @@ export const GET: APIRoute = ({ site }) => {
     }
     out.push('');
   }
+  out.push('## Specification as data', '', ...dataFiles().map((f) => `- [${f}](${abs(`/spec/${f}`)})`), '');
   out.push('## Optional', '', '- [Source, decisions and fixtures](https://github.com/boligolov/txtab)', '');
   return new Response(out.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

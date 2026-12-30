@@ -3,7 +3,7 @@
 // points at a page that exists and, when it has a #fragment, at a real heading.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadSection, rewriteHref, slugify, SECTIONS, type DocPage } from '../src/lib/docs.ts';
+import { dataFiles, loadSection, rewriteHref, slugify, SECTIONS, type DocPage } from '../src/lib/docs.ts';
 
 let failures = 0;
 const fail = (msg: string) => {
@@ -22,7 +22,7 @@ eq(rewriteHref('../spec/', 'guide'), '/spec/', 'other dir');
 eq(rewriteHref('tables.md#rows', 'spec/0.1'), '/spec/0.1/tables/#rows', 'same folder');
 eq(rewriteHref('../core.md', 'spec/0.1'), '/spec/core/', 'out of a folder');
 eq(rewriteHref('0.1/README.md', 'spec'), '/spec/0.1/', 'readme of a folder');
-eq(rewriteHref('core.json', 'spec'), 'https://github.com/boligolov/txtab/blob/master/spec/core.json', 'a data file of the spec');
+eq(rewriteHref('core.json', 'spec'), '/spec/core.json', 'a data file of the spec');
 eq(rewriteHref('../fixtures/fixtures.yaml', 'spec'),
   'https://github.com/boligolov/txtab/blob/master/fixtures/fixtures.yaml', 'repo file');
 eq(rewriteHref('../fixtures/', 'spec'), 'https://github.com/boligolov/txtab/tree/master/fixtures', 'repo dir');
@@ -33,6 +33,7 @@ eq(slugify('Computed columns (`formula`)'.replace(/`/g, '')), 'computed-columns-
 const all = new Map<string, DocPage>();
 for (const s of SECTIONS) for (const p of loadSection(s)) all.set(p.url, p);
 
+const data = new Set(dataFiles().map((f) => `/spec/${f}`));
 let links = 0;
 for (const page of all.values()) {
   for (const m of page.html.matchAll(/href="([^"]+)"/g)) {
@@ -44,6 +45,7 @@ for (const page of all.values()) {
     if (!href.startsWith('/')) continue;
     links++;
     const [path, hash] = href.split('#');
+    if (data.has(path)) continue;
     const target = all.get(path);
     if (!target) fail(`${page.source}: ${href} (no page)`);
     else if (hash && !target.headings.some((h) => h.id === hash)) fail(`${page.source}: ${href} (no heading)`);

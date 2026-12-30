@@ -1,5 +1,5 @@
 {
-  "$schema": "extensions.schema.json",
+  "$schema": "https://texttables.dev/spec/extensions.schema.json",
   "format": "texttables",
   "version": "1",
   "status": "draft",
