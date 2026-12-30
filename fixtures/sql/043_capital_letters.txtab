@@ -1,0 +1,8 @@
+# texttables=1
+# table name=Order_Line primary-key=Id
+# column name=Id type=long identity=1
+# column name=Parent type=long references=Order_Line.Id description="The line it belongs to"
+# index columns=Parent
+Id;Parent
+1;
+5;1

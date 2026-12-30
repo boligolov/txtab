@@ -4,4 +4,4 @@ create table "t" (
   primary key ("id")
 );
 -- data
-select setval(pg_get_serial_sequence('t', 'id'), coalesce((select max("id") from "t"), 0) + 1, false);
+select setval(pg_get_serial_sequence('"t"', 'id'), coalesce((select max("id") from "t"), 0) + 1, false);

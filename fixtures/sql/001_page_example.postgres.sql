@@ -6,5 +6,5 @@ create table "orders" (
   primary key ("id")
 );
 -- data
-select setval(pg_get_serial_sequence('orders', 'id'), coalesce((select max("id") from "orders"), 0) + 1, false);
+select setval(pg_get_serial_sequence('"orders"', 'id'), coalesce((select max("id") from "orders"), 0) + 1, false);
 comment on table "orders" is 'Orders of the shop';

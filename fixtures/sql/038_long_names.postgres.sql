@@ -11,6 +11,6 @@ create table "a_table_with_a_name_of_sixty_characters_for_the_generated_on" (
   unique ("b")
 );
 -- data
-select setval(pg_get_serial_sequence('a_table_with_a_name_of_sixty_characters_for_the_generated_on', 'a'), coalesce((select max("a") from "a_table_with_a_name_of_sixty_characters_for_the_generated_on"), 0) + 1, false);
+select setval(pg_get_serial_sequence('"a_table_with_a_name_of_sixty_characters_for_the_generated_on"', 'a'), coalesce((select max("a") from "a_table_with_a_name_of_sixty_characters_for_the_generated_on"), 0) + 1, false);
 create index "ix_a_table_with_a_name_of_sixty_characte_7f1e1fff" on "a_table_with_a_name_of_sixty_characters_for_the_generated_on" ("a", "b");
 alter table "a_table_with_a_name_of_sixty_characters_for_the_generated_on" add foreign key ("a") references "p" ("id");

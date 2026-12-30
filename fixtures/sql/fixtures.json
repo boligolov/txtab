@@ -556,6 +556,16 @@
     "clickhouse",
     "duckdb"
    ]
+  },
+  {
+   "id": "043_capital_letters.txtab",
+   "exercises": [
+    "core#keys"
+   ],
+   "reported": [
+    "clickhouse",
+    "sqlite"
+   ]
   }
  ]
 }

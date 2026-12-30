@@ -40,7 +40,7 @@ create table "u" (
   primary key ("id")
 );
 -- data
-select setval(pg_get_serial_sequence('u', 'id'), coalesce((select max("id") from "u"), 0) + 1, false);
+select setval(pg_get_serial_sequence('"u"', 'id'), coalesce((select max("id") from "u"), 0) + 1, false);
 alter table "t00" add foreign key ("a") references "p" ("id") on delete cascade;
 alter table "t01" add foreign key ("a") references "p" ("id") on delete cascade;
 alter table "t10" add foreign key ("a") references "p" ("id") on delete set null;
