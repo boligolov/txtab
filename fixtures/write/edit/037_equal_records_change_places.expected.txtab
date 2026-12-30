@@ -1,0 +1,7 @@
+# texttables=1
+# table name=t rows=3
+# column name=a type=int order=asc
+a
+2
+1
+1

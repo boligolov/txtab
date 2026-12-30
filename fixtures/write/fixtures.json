@@ -619,6 +619,37 @@
    ]
   },
   {
+   "id": "edit/036_null_into_an_empty_table.txtab",
+   "exercises": [
+    "core#null"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "at": null,
+     "add": {
+      "b": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "edit/037_equal_records_change_places.txtab",
+   "exercises": [
+    "core#system-lines"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "order": [
+      0,
+      2,
+      1
+     ]
+    }
+   ]
+  },
+  {
    "id": "new/001_minimal.txtab",
    "exercises": [
     "core#native-and-described-data"
@@ -1040,6 +1071,141 @@
        "name": "a",
        "type": "string",
        "description": "a\nb"
+      }
+     ],
+     "rows": []
+    }
+   ],
+   "error": true
+  },
+  {
+   "id": "new/014_header_with_a_comma.txtab",
+   "exercises": [
+    "core#native-and-described-data"
+   ],
+   "lines": [],
+   "tables": [
+    {
+     "name": "t",
+     "columns": [
+      {
+       "name": "a",
+       "title": "x, y",
+       "type": "int"
+      }
+     ],
+     "rows": [
+      [
+       "1"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "new/015_other_attributes.txtab",
+   "exercises": [
+    "core#columns"
+   ],
+   "lines": [],
+   "tables": [
+    {
+     "name": "t",
+     "columns": [
+      {
+       "name": "a",
+       "x-id": "7",
+       "min": "1",
+       "references": "t.a",
+       "codelist": "iso",
+       "type": "int"
+      }
+     ],
+     "rows": [
+      [
+       "1"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "new/016_escape_that_is_asked_for.txtab",
+   "exercises": [
+    "core#escapes"
+   ],
+   "lines": [],
+   "tables": [
+    {
+     "name": "t",
+     "columns": [
+      {
+       "name": "a",
+       "type": "string",
+       "escape": "backslash"
+      }
+     ],
+     "rows": [
+      [
+       "C:\\new"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "new/017_marker_that_is_a_value.txtab",
+   "exercises": [
+    "core#null"
+   ],
+   "lines": [],
+   "tables": [
+    {
+     "name": "t",
+     "columns": [
+      {
+       "name": "a",
+       "type": "string",
+       "null": "NA"
+      },
+      {
+       "name": "b",
+       "type": "string",
+       "null": "NA"
+      }
+     ],
+     "rows": [
+      [
+       "NA",
+       "NA"
+      ],
+      [
+       "x",
+       null
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "new/018_delimiter_is_up_to_the_writer.txtab",
+   "exercises": [
+    "core#native-and-described-data"
+   ],
+   "lines": [],
+   "tables": [
+    {
+     "name": "t",
+     "keys": [
+      [
+       "delim",
+       "comma"
+      ]
+     ],
+     "columns": [
+      {
+       "name": "a",
+       "type": "int"
       }
      ],
      "rows": []

@@ -1,0 +1,5 @@
+# texttables=1
+# table name=t header=0 primary-key=a
+# column index=5 name=a
+# note key=1 About nothing
+1;2

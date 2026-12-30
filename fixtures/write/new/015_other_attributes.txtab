@@ -1,0 +1,5 @@
+# texttables=1
+# table name=t rows=1
+# column name=a type=int x-id=7 min=1 references=t.a codelist=iso
+a
+1

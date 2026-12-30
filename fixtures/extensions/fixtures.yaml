@@ -1196,6 +1196,18 @@ error_kinds:
     - reference-not-found
     tables:
     - links: {}
+- id: links/020_placeholder_beyond_the_record.txtab
+  extensions:
+  - links
+  exercises:
+  - links#codes
+  expect:
+    warnings:
+    - column-count-mismatch
+    tables:
+    - links:
+        b:
+        - null
 - id: archive/001_page_example.txtab.zip
   extensions:
   - archive

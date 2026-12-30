@@ -1,0 +1,5 @@
+# texttables=1
+# table name=t header=0
+# column index=5 name=a
+# column index=0 name=b link=https://example.com/{a}
+1;2

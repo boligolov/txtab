@@ -2290,6 +2290,12 @@ error_kinds:
     warnings: [reference-not-found]
     tables:
     - {name: orders, rows: 3, rows_read: null}
+- id: valid/242_key_beyond_the_record.txtab
+  exercises: [core#columns, core#keys, core#notes]
+  expect:
+    parse: ok
+    warnings: [column-count-mismatch, note-unresolved]
+    tables: [{rows_read: 1, bindings: {a: null}}]
 - id: invalid/001_kv_no_equals.txtab
   exercises: [core#key-value-tokens]
   expect: {parse: fail, error_kind: kv-malformed}

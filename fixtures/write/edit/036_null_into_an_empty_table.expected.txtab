@@ -1,0 +1,6 @@
+# texttables=1
+# table name=t rows=1
+# column name=a type=int
+# column name=b type=string null=NA
+a;b
+;NA
