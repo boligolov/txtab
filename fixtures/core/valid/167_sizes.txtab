@@ -1,0 +1,11 @@
+# texttables=1
+# column name=a type=decimal(5,2)
+# column name=b type=decimal(3)
+# column name=c type=string(3)
+# column name=d type=binary(2)
+# column name=e type=time(0)
+# column name=f type=datetime(3)
+# column name=g type=datetimetz(9)
+a;b;c;d;e;f;g
+-999.99;999;Я🙂a;AAE=;14:30:59;2026-11-01T14:30:00.123;2026-11-01T14:30:00.123456789-03:30
+00012.3400;007.0;;;14:30:00.000;2026-11-01T14:30;2026-11-01T14:30Z

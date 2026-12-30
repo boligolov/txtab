@@ -4,21 +4,18 @@ These are extras: a program that doesn't know these keys skips them, and none of
 
 ## Allowed values
 
+`required`, `unique` and `enum` belong to the [description of columns](columns.md#what-values-may-be). These go further:
+
 ```
-# column name=status type=string enum="new|in progress|done" required=1
 # column name=amount type=decimal min=0
 # column name=country type=string pattern="[A-Z]{2}"
 ```
 
 | Key | Meaning |
 | --- | --- |
-| `required=1` | Never empty |
-| `unique=1` | No value repeats |
-| `enum` | The only values allowed, separated by `\|` |
 | `min`, `max` | Bounds for numbers and dates |
 | `len-min`, `len-max` | Bounds for the length of a text |
 | `pattern` | A regular expression for the whole value |
-| `default` | What a database puts in when there is no value; never filled in when reading |
 
 A value that breaks a rule doesn't make the file unreadable. A program that checks files reports it. The exact rules: [constraints](../spec/constraints.md).
 

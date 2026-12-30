@@ -9,6 +9,8 @@ A file with one table needs no `# table` line. Write one to name the table, to c
 | Key | What it says |
 | --- | --- |
 | `name` | A name, so that notes, keys and people can refer to it |
+| `description` | What the table holds |
+| `schema` | The database schema it comes from |
 | `rows` | How many records it has, without the header row |
 | `header` | `0` if the first row is already data |
 | `primary-key` | The column that identifies a record, or several: `primary-key=order_id,line` |
@@ -40,7 +42,8 @@ Each table runs until the next `# table` line.
 
 - `primary-key=id`: every record has its own `id`. This is also how [notes](notes.md#pointing-at-something) find a record.
 - `references=customers` on a column: its values are primary keys in `customers`. The table may come later in the file.
-- When a key has several columns, use a line of its own: `# foreign-key columns=order_id,line references=order_lines`.
+- When a key has several columns, use a line of its own: `# foreign-key columns=order_id,line references=order_lines`. `on-delete=cascade` there says what a database does when the order is deleted.
+- `# unique columns=client_id,number`: no two records have the same pair. `# index columns=placed`: the database keeps an index.
 
 Programs use this to join tables. Nobody checks that every order has its customer: a part of a database is a valid file.
 

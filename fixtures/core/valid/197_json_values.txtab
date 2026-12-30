@@ -1,0 +1,6 @@
+# texttables=1
+# column name=v type=json
+v
+"{""a"": [1, null], ""b"": ""x;y""}"
+null
+5

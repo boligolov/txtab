@@ -1,0 +1,5 @@
+# texttables=1
+# column name=a type=string null=\N
+a;b
+;1
+\N;2

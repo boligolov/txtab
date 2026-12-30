@@ -12,7 +12,7 @@ Two tables with notes, SQL and descriptions, and a few extras.
 # meta-grain one row per order
 # column name=id type=long
 # column name=customer_id type=long references=customers
-# column name=status type=string enum=pending|completed|cancelled
+# column name=status type=string required=1 enum=pending|completed|cancelled
 # column name=price type=decimal unit=@cur
 # column name=quantity type=int role=measure agg=sum
 # column name=cur type=string
@@ -43,4 +43,4 @@ What to notice:
 - **The foreign key comes before its target.** `sql-post-data` runs after both tables are created and loaded.
 - **No total for `price`.** The orders are in euros and dollars, so its place in `agg-sum` is empty.
 - **A cut-off file is noticed.** `tables=2` and `rows=` say how much there should be.
-- **Extras are extras.** `enum`, `role`, `agg` and `agg-sum` are skipped by a program that knows only the core.
+- **Extras are extras.** `role`, `agg` and `agg-sum` are skipped by a program that knows only the core.

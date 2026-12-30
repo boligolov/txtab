@@ -1,0 +1,9 @@
+# texttables=1
+# column name=a type=byte
+# column name=b type=byte unsigned=1
+# column name=c type=short unsigned=1
+# column name=d type=int unsigned=1
+# column name=e type=long unsigned=1
+# column name=f type=decimal unsigned=1
+a;b;c;d;e;f
+-128;255;65535;4294967295;18446744073709551615;-1.5

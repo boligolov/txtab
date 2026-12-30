@@ -1,4 +1,4 @@
-# texttables=1
+# texttables=1 null=""
 # column name=v type=string default=x required=1
 v
 

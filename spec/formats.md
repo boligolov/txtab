@@ -21,18 +21,18 @@ day;amount;tags
 
 ## `parse-as`
 
-`parse-as=` names the type that the text can be read as: `int`, `long`, `decimal`, `float`, `double`, `date`, `time` or `datetime`.
+`parse-as=` names the type that the text can be read as: `byte`, `short`, `int`, `long`, `decimal`, `float`, `double`, `date`, `time`, `datetime` or `datetimetz`. No sizes, no arrays.
 
 - The column's `type` stays `string` (or is left out), because that is what a reader without this extension gets. With `type=decimal` such a reader would take `1.234`, meant as one thousand two hundred thirty-four, for a fraction, without a warning.
 - A reader returns the text as written, as always. The parsed value is something it offers in addition.
-- Nulls are decided before parsing, on the text.
+- Nulls are decided before parsing, on the text. An empty value is not parsed: it is no mismatch, and bounds, patterns and `order` skip it like a null.
 - `parse-as` alone, without the attributes below, says that the text is in the core notation of that type.
 
 ## Numbers
 
 | Attribute | Value | Default | Meaning |
 | --- | --- | --- | --- |
-| `decimal-mark` | one character | `.` | Separates the fraction. Not for `int` and `long`. |
+| `decimal-mark` | one character | `.` | Separates the fraction. Not for whole numbers. |
 | `group-mark` | one character | none | Separates groups of digits. A reader drops it between two digits before the decimal mark, wherever it stands: `1,234,567` and `12,34,567`. |
 
 - The two differ, and neither is a digit, a letter, `+` or `-`.
@@ -41,7 +41,7 @@ day;amount;tags
 
 ## Dates and times
 
-`format=` is **MUST** for a `parse-as` of `date`, `time` or `datetime` that is not in ISO notation. It is a text in which these tokens stand for parts of the date:
+`format=` is **MUST** for a `parse-as` of `date`, `time`, `datetime` or `datetimetz` that is not in ISO notation. It is a text in which these tokens stand for parts of the date:
 
 | Token | Meaning | Written as |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ day;amount;tags
 | `XXX` | UTC offset | `Z`, `+02:00` |
 
 - Other letters are not allowed outside quotes: `'` starts and ends literal text, `''` is one quote. Every other character stands for itself: `format="dd.MM.yyyy HH:mm"`, `format="yyyy-MM-dd'T'HH:mm"`.
-- Each part appears once. A `date` has year, month and day; a `time` has the hour and `mm`; a `datetime` has all five. `a` goes with `hh` or `h`, never with `HH` or `H`.
+- Each part appears once. A `date` has year, month and day; a `time` has the hour and `mm`; a `datetime` has all five; a `datetimetz` has all five and `XXX`, which the others never have. `a` goes with `hh` or `h`, never with `HH` or `H`.
 - A one-letter number (`M`, `d`, `H`, `h`) is not directly followed by another number.
 - Month and weekday names are not supported; such columns stay `string`.
 

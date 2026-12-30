@@ -153,6 +153,7 @@ lists = {k for line in vocab["lines"].values() for k, d in line.get("keys", {}).
 same("list keys", sorted(ticks(re.search(r"([^.]*) are lists on the lines", section("Key-value tokens"))[1])), sorted(lists))
 for name, d in vocab["kinds"].items():
     at = vocab
+    d = {**d, **({"names": d["base_names"]} if "base_names" in d else {})}
     for part in d.get("names", "/").strip("/").split("/"):
         at = at.get(part) if part and isinstance(at, dict) else at
     if "names" in d and not isinstance(at, dict):
@@ -161,6 +162,14 @@ for line, d in vocab["lines"].items():
     for k, v in d.get("keys", {}).items():
         if v["kind"] not in vocab["kinds"]:
             problems.append(f"core.json: {line} {k}: no such kind {v['kind']}")
+        if not set(v.get("excludes", [])) <= set(d["keys"]):
+            problems.append(f"core.json: {line} {k}: excludes names no key")
+params = vocab["type_params"]
+for name, d in vocab["types"].items():
+    if not set(d.get("params", [])) <= set(params):
+        problems.append(f"core.json: type {name}: no such parameter")
+    if "example" in d and "pattern" in d and not re.fullmatch(d["pattern"], d["example"]):
+        problems.append(f"core.json: type {name}: the example does not match the pattern")
 for d in [*vocab["kinds"].values(), *vocab["types"].values()]:
     for pattern in [*filter(None, [d.get("pattern")]), *d.get("unsafe_patterns", [])]:
         re.compile(pattern)

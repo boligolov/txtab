@@ -1,0 +1,5 @@
+# texttables=1
+# column name=v type=string[] enum=a|b
+v
+["a","b"]
+["c"]

@@ -60,7 +60,7 @@ id;region;amount
 | `agg-avg` | numbers | Arithmetic mean |
 | `agg-min`, `agg-max` | numbers, dates, times, datetimes | Smallest and largest value |
 
-- Nulls count only in `agg-count-null`. Results are in the core notation of the type, whatever the notation of the column.
+- Nulls count only in `agg-count-null`. `NaN` is skipped by `sum`, `min`, `max` and `order`. Results are in the core notation of the type, whatever the notation of the column.
 - **Aggregates are claims about all records of the table**, also of a `reference=` file. A reader that saw only some of the records trusts them over what it computes itself.
 - A tool that changes the records recomputes the aggregates or drops them. Dropping some records and keeping the old aggregates is not allowed.
 - Money in several currencies (`unit=@<column>`) has no `agg-sum`, `agg-avg`, `agg-min` or `agg-max`.

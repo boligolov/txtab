@@ -25,7 +25,7 @@ With one table you can leave out the `# table` line. Then everything above the r
 | --- | --- | --- |
 | `delim` | `semicolon`, `comma`, `tab`, `pipe`, or one other character | `semicolon` |
 | `quote` | `double`, `single`, `none`, or one other character | `double` |
-| `null` | A text that means "no value", such as `null=NULL` | only an empty field |
+| `null` | A text that means "no value", such as `null=NULL` or `null=""` | an empty number or date, but not an empty text |
 | `tables` | How many tables the file has | not checked |
 
 Values with spaces go in double quotes, here and on every line made of `key=value` pairs: `title="Order date"`.
@@ -50,7 +50,7 @@ Lines about a table go above its rows, in any order. Between the rows only notes
 - **One record per line.** A value can't contain a line break; [write it as `\n`](columns.md#line-breaks-in-values).
 - The first row names the columns. If there is none, say `header=0` on the `# table` line.
 - A value with the delimiter in it goes in quotes: `"Doe; Jo"`. A quote inside is doubled.
-- An empty field means "no value".
+- An empty number or date means "no value"; an empty text needs [`null=""`](columns.md#empty-values) for that.
 - A first value that starts with `#` goes in quotes, or the row looks like a system line.
 - The file is UTF-8.
 

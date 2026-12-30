@@ -1,0 +1,5 @@
+# texttables=1
+# column name=a type=decimal(5,2) max=10
+# column name=b type=long unsigned=1 min=18446744073709551615
+a;b
+9.99;18446744073709551615

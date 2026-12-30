@@ -1,0 +1,8 @@
+# texttables=1
+# column name=v type=double order=asc
+# agg-max 2
+# agg-count-nonnull 3
+v
+1
+NaN
+2

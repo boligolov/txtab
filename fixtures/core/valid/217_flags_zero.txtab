@@ -1,0 +1,6 @@
+# texttables=1
+# column name=a type=int required=0 unique=0 unsigned=0
+a;b
+;1
+1;2
+1;3

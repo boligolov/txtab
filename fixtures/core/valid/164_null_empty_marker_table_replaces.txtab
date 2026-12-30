@@ -1,0 +1,4 @@
+# texttables=1 null=""
+# table null=NULL
+a;b
+;NULL

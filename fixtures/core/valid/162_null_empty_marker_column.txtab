@@ -1,0 +1,6 @@
+# texttables=1
+# column name=a type=string null=""
+# column name=b type=string
+a;b
+;
+x;y

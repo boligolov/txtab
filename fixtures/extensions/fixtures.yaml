@@ -2,7 +2,6 @@
 # See extensions/README.md. fixtures.json is the JSON mirror: python3 generate/manifest_json.py
 error_kinds:
 - constraint-invalid
-- constraint-violation
 - format-invalid
 - format-mismatch
 - analytics-invalid
@@ -109,6 +108,7 @@ error_kinds:
     warnings: []
     verify: fail
     verify_errors:
+    - type-mismatch
     - constraint-violation
 - id: constraints/012_datetime_offsets.txtab
   extensions:
@@ -121,6 +121,7 @@ error_kinds:
     verify_errors:
     - constraint-violation
 - id: constraints/013_datetime_offset_on_one_side.txtab
+  superseded_by: constraints/012_datetime_offsets.txtab
   extensions:
   - constraints
   exercises:
@@ -176,6 +177,7 @@ error_kinds:
     verify_errors:
     - constraint-violation
 - id: constraints/019_invalid_flag.txtab
+  superseded_by: constraints/020_invalid_min_above_max.txtab
   extensions:
   - constraints
   exercises:
@@ -238,6 +240,32 @@ error_kinds:
           - '3'
         - - '4'
           - '1'
+- id: constraints/025_nan_breaks_bound.txtab
+  extensions:
+  - constraints
+  exercises:
+  - constraints#rules
+  expect:
+    warnings: []
+    verify: fail
+    verify_errors:
+    - constraint-violation
+- id: constraints/026_sized_and_unsigned.txtab
+  extensions:
+  - constraints
+  exercises:
+  - constraints#rules
+  expect:
+    warnings: []
+- id: constraints/027_bound_on_array.txtab
+  extensions:
+  - constraints
+  exercises:
+  - constraints#rules
+  expect:
+    warnings:
+    - constraint-invalid
+    verify: fail
 - id: formats/001_page_example.txtab
   extensions:
   - formats
@@ -590,6 +618,15 @@ error_kinds:
     warnings:
     - format-invalid
     verify: fail
+- id: formats/033_invalid_datetime_with_offset.txtab
+  extensions:
+  - formats
+  exercises:
+  - formats#dates-and-times
+  expect:
+    warnings:
+    - format-invalid
+    verify: fail
 - id: analytics/001_page_example.txtab
   extensions:
   - analytics
@@ -796,7 +833,15 @@ error_kinds:
     warnings: []
     verify: fail
     verify_errors:
+    - type-mismatch
     - order-mismatch
+- id: analytics/025_nan_skipped.txtab
+  extensions:
+  - analytics
+  exercises:
+  - analytics#aggregates
+  expect:
+    warnings: []
 - id: sizes/001_page_example.txtab
   extensions:
   - sizes

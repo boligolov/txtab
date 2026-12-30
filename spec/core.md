@@ -64,11 +64,11 @@ Text Tables is two things: a format to store tables in, and a way to describe CS
 - **Native data has defaults.** The format is ours, so what is not written is known: a file written from scratch or converted to Text Tables needs no dialect keys. One file can hold native and described tables.
 - **Described data is stated.** The format is someone else's, so its delimiter **MUST** be written, on the `# table` line or on the first line: a file read with the wrong delimiter becomes one column without an error. Without it a reader uses `comma` and reports `delim-missing` (WARN, FAIL in a validator), once per table.
 - **A CSV with system lines put on top** is native data in a dialect of its own, and writes that dialect: `delim=comma`. If it does not, a reader still uses `semicolon`. When the table's first record is then a single unquoted field that contains a comma, a tab or a `|`, that is `delim-missing` as well. A real one-column table with such a header quotes it.
-- **A writer** that creates a file or converts data to Text Tables **SHOULD** use the native form throughout: no `delim`, `quote` or `null`, missing values as empty fields, values in the notation of their [type](#types), booleans as `true` and `false`, line breaks through [`escape=backslash`](#escapes). A tool that describes existing data leaves the data as it is and writes down how it differs.
+- **A writer** that creates a file or converts data to Text Tables **SHOULD** use the native form throughout: no `delim` or `quote`, nulls as [Writers](#writers) says, values in the notation of their [type](#types), booleans as `true` and `false`, line breaks through [`escape=backslash`](#escapes). A tool that describes existing data leaves the data as it is and writes down how it differs.
 
 ## File
 
-- The file is UTF-8. A UTF-8 BOM **MAY** be present and is stripped. Bytes that are not UTF-8 are `encoding-invalid-bytes` (FAIL). Files named by [`reference=`](#external-data) have encodings of their own.
+- The file is UTF-8. A UTF-8 BOM **MAY** be present and is stripped. Bytes that are not UTF-8, and U+0000, are `encoding-invalid-bytes` (FAIL). Files named by [`reference=`](#external-data) have encodings of their own.
 - Lines end with LF or CRLF; both, also mixed, **MUST** be accepted. A line break after the last line is optional.
 - Every line is the first line, a system line, or a record: a value in the file never contains a line break ([Data](#data)).
 - System lines always start with `#`. The prefix is not configurable.
@@ -94,17 +94,17 @@ Text Tables is two things: a format to store tables in, and a way to describe CS
 - `delim` may be left out for native data only: see [Native and described data](#native-and-described-data).
 - `delim` and `quote` are single characters other than a line break. The two a table is read with differ from each other (`value-invalid`, FAIL).
 - `delim`, `quote` and `null` are the defaults for every table; a `# table` line can override them ([Tables](#tables)).
-- A table-only key (`name`, `rows`, `header`, `primary-key`, `reference`, `encoding`) on line 1 is `key-misplaced` (WARN, ignored).
+- A table-only key (`name`, `schema`, `description`, `rows`, `header`, `primary-key`, `reference`, `encoding`) on line 1 is `key-misplaced` (WARN, ignored).
 
 ### Key-value tokens
 
-The first line, `table`, `column`, `foreign-key` and `page` lines use one tokenizer:
+The first line, `table`, `column`, `foreign-key`, `unique`, `index` and `page` lines use one tokenizer:
 
 - Tokens are separated by spaces. A token is `key=value`, split on the first `=`.
 - A value with spaces is wrapped in `"`; a `"` inside is written `""`. A value without spaces is not quoted. No other escapes exist.
 - A token without `=`, a token without a key (`=5`), an unterminated quote, or text right after a closing quote (`a="x"y`) is `kv-malformed` (FAIL).
 - A known key with a value outside what it allows is `value-invalid` (FAIL): `header=2`, `rows=-1`, `delim=::`.
-- Keys are kebab-case. Keys starting with `x-` are custom: readers ignore them silently. Any other unknown key is ignored and preserved (`key-unknown`, WARN). A repeated key: the last wins and only its value is checked (`key-duplicate`, WARN). `null`, `true`, `false` and `key` are lists on the lines that define them: each occurrence adds a value.
+- Keys are kebab-case. Keys starting with `x-` are custom: readers ignore them silently. Any other unknown key is ignored and preserved (`key-unknown`, WARN). A repeated key: the last wins and only its value is checked (`key-duplicate`, WARN). `null`, `true`, `false`, `sql-type` and `key` are lists on the lines that define them: each occurrence adds a value.
 - Keys are checked in the order they are written; the first FAIL counts.
 
 ## System lines
@@ -123,7 +123,7 @@ The first line, `table`, `column`, `foreign-key` and `page` lines use one tokeni
 | --- | --- | --- |
 | `table` | key-value | starts a table |
 | `column` | key-value | table block |
-| `foreign-key` | key-value | table block, see [Keys](#keys) |
+| `foreign-key`, `unique`, `index` | key-value | table block, see [Keys](#keys) |
 | `meta-<key>` | text to end of line | file block or table block |
 | `note` | address, then text | file block, table block or data, see [Notes](#notes) |
 | `sql-pre-data`, `sql-post-data`, `sql-dql` | dialect, then SQL | file block or table block, see [SQL](#sql) |
@@ -141,10 +141,10 @@ table             # table … line, table block, data
 table …           more tables
 ```
 
-- Empty lines before the first `# table` line or the first record are skipped. Anywhere else an empty line is a record.
+- Empty lines in a block, that is before the first record of the file or of a table, are skipped. Anywhere else an empty line is a record.
 - `# table` starts a table. The system lines after it, up to its data, are its **table block**.
 - **A file without `# table` lines** has one table, provided it has data: the file block is also the table block, and `column` lines in it describe that table. To give that table a `name`, `rows`, `header=0`, a `primary-key` or a dialect of its own, write a `# table` line.
-- In a file with `# table` lines, a `column` or `foreign-key` line before the first of them is `column-in-file-block` (FAIL), and a record before the first of them is `data-in-file-block` (FAIL).
+- In a file with `# table` lines, a `column`, `foreign-key`, `unique` or `index` line before the first of them is `column-in-file-block` (FAIL), and a record before the first of them is `data-in-file-block` (FAIL).
 - `meta-*` in the file block describe the file; in a table block, that table. A table inherits nothing from the file block.
 
 ## Data
@@ -168,13 +168,23 @@ table …           more tables
 # column name=country type=string null="  " null=XX
 ```
 
-- An empty field, quoted or not, is null.
-- `null=` adds a **null marker**: a field equal to it after unquoting is null too. The comparison is exact and case-sensitive. Quoting makes any text a marker, spaces included: `null="  "`. The key may repeat, one marker each.
+- `null=` names a **null marker**: a field equal to it after unquoting is null. The comparison is exact and case-sensitive. Quoting makes any text a marker, spaces and the empty text included: `null="  "`, `null=""`. The key may repeat, one marker each.
 - Markers on the first line apply to every table; a table with `null=` of its own uses those instead. A column's `null=` adds markers for that column only: `0` can mean "no reference" in an id column and be a real zero in a count.
+- **An empty field**, quoted or not, depends on the column:
+
+| Column | An empty field is |
+| --- | --- |
+| `string`, `binary`, and a column without a type or without a `column` line | an empty value; null if the empty text is a null marker (`null=""`) |
+| `boolean` with an empty token, such as `false=""` | that token |
+| any other type, arrays included | null: there is no empty number or date |
+
 - A boolean column's tokens are never null ([Booleans](#booleans)).
+- Quotes mean nothing here: many tools drop or add them when they save a CSV.
 
 ### Writers
 
+- **Nulls.** A writer leaves the field empty. In a `string`, `binary` or untyped column that needs `null=""`, on the column, the table or the first line. A column that has both nulls and empty values gets a marker that is none of its values, by convention `null=\N`.
+- A writer **MUST** quote an only field that is empty: `""`. An empty line is skipped before the first record, and by many CSV tools anywhere.
 - A writer **MUST** quote a first field that starts with `#`, or with spaces or tabs followed by `#`. Otherwise CSV tools drop the record as a comment, and a record that starts with `# ` reads as a system line.
 - A writer **SHOULD** quote every field that contains `#`. Several CSV tools take `#` anywhere outside quotes as the start of a comment and cut the rest of the record: `1;Order #5` becomes `1;Order `.
 - A writer **MUST NOT** write a line break inside a value: it escapes it in a column with `escape=backslash`, or refuses the value.
@@ -227,6 +237,8 @@ id;placed;amount
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `name` | — | Table name: `[A-Za-z_][A-Za-z0-9_]*` (`table-name-invalid`, FAIL), unique in the file (`table-name-duplicate`, FAIL). A table without a name is addressed by its zero-based position. |
+| `schema` | — | The database schema the table is in: `schema=shop`. An identifier like `name` (`table-name-invalid`, FAIL). Not part of the name: keys, notes and pages refer to the table by `name`. |
+| `description` | — | What the table holds, free text |
 | `rows` | — | Number of data records, not counting the header row: a non-negative integer |
 | `header` | `1` | `1`: the data starts with a header row; `0`: it does not. Anything else is `value-invalid` (FAIL). |
 | `primary-key` | — | Columns whose values identify a record, comma-separated: see [Keys](#keys) |
@@ -277,10 +289,14 @@ A first-line key (`texttables`, `tables`) on a `# table` line is `key-misplaced`
 | `name` | Identifier: `[A-Za-z_][A-Za-z0-9_]*` (`column-name-invalid`, FAIL). **MUST** with `header=1` (`column-missing-name`, FAIL). |
 | `title` | The header cell's text when it is not a valid `name`: `title="Сумма, руб."` |
 | `description` | Free text |
-| `type` | One of the [types](#types). **SHOULD** be set. Any other value is `type-unknown` (WARN): the column has no type. |
+| `type` | One of the [types](#types), with its size where it has one: `decimal(12,2)`. **SHOULD** be set. Any other value is `type-unknown` (WARN): the column has no type. |
+| `unsigned` | `1`: no negative values, see [Types](#types) |
+| `required`, `unique`, `enum` | What the values may be, see [Constraints](#constraints) |
+| `default`, `default-by`, `identity` | What a database puts in, see [Defaults](#defaults) |
+| `sql-type` | The type in one database, see [Database types](#database-types) |
 | `unit` | Unit of measurement or currency, see [Units](#units) |
 | `index` | Zero-based position, a non-negative integer. **MUST** with `header=0` (`column-missing-index`, FAIL); ignored with `header=1`. |
-| `null` | Null markers of this column, in addition to the table's: see [Null](#null) |
+| `null` | Null markers of this column, in addition to the table's or the first line's: see [Null](#null) |
 | `true`, `false` | Boolean tokens: see [Booleans](#booleans) |
 | `codelist` | The code system the values come from, by its usual short name with `-` for spaces, or a URL: `ISO-3166-1-alpha-2`, `ISO-639-1`, `NACE-2`, `WIPO-ST.3`. Descriptive: values are not checked. |
 | `references` | A one-column foreign key: `references=customers` or `references=customers.id`, see [Keys](#keys) |
@@ -295,20 +311,74 @@ A first-line key (`texttables`, `tables`) on a `# table` line is `key-misplaced`
 
 | `type` | Values, as written in the file |
 | --- | --- |
-| `string` | Any text |
-| `int` | Integer, 32-bit signed: `-12` |
+| `string`, `string(n)` | Any text; at most `n` characters (Unicode code points) |
+| `byte` | Integer, 8-bit signed: `-12` |
+| `short` | Integer, 16-bit signed |
+| `int` | Integer, 32-bit signed |
 | `long` | Integer, 64-bit signed |
-| `decimal` | Exact decimal, `.` as the separator, no grouping: `-1234.50` |
-| `float` | 32-bit IEEE 754: `1.5`, `-2.5e-3` |
+| `decimal`, `decimal(p,s)` | Exact decimal, `.` as the separator, no grouping: `-1234.50`; at most `p` digits in all, `s` of them after the point |
+| `float` | 32-bit IEEE 754: `1.5`, `-2.5e-3`, `NaN`, `Infinity`, `-Infinity` |
 | `double` | 64-bit IEEE 754 |
 | `boolean` | `true`, `false`, `1`, `0`, or the column's own tokens ([Booleans](#booleans)) |
 | `date` | ISO 8601: `2026-11-01` |
-| `time` | ISO 8601: `14:30:00` |
-| `datetime` | ISO 8601: `2026-11-01T14:30:00Z` |
+| `time`, `time(f)` | ISO 8601, without an offset: `14:30:00`; at most `f` digits of a second |
+| `datetime`, `datetime(f)` | ISO 8601, without an offset: `2026-11-01T14:30:00`. What a clock on the wall shows. |
+| `datetimetz`, `datetimetz(f)` | ISO 8601, always with an offset: `2026-11-01T14:30:00Z`, `2026-11-01T16:30:00+02:00`. A moment, the same everywhere. |
 | `uuid` | `0f8fad5b-d9cb-469f-a165-70867728950e` |
-| `binary` | Base64 |
+| `json` | A JSON text: `{"a": [1, null]}` |
+| `binary`, `binary(n)` | Base64 with padding; at most `n` bytes |
+
+- **Sizes** stand in parentheses, without spaces, and may be left out: `decimal` has any precision. `n` and `p` are at least 1, `s` is not above `p`, `f` is at most 9. `decimal(12)` is `decimal(12,0)`.
+- **`unsigned=1`** on `byte`, `short`, `int` and `long` doubles the range upwards: an unsigned `byte` is 0 to 255. Other types ignore it.
+- **`[]`** after a type makes it an array, written as a JSON array: `type=long[]` has `[1,2,null]`, `type=string(20)[]` has `["new","urgent"]`. Numbers, `true` and `false` stand as they are, everything else is a string, `NaN` and `Infinity` too; elements of `json[]` are any JSON values.
+- Seconds may be left out: `14:30`. Leading zeros, and zeros at the end of a fraction, do not count towards a size.
+- A reader returns values as written and does not check them. **A validator does:** a value that is not null and does not fit the type, its size included, is `type-mismatch`, once per column. So is `2026-02-30`.
 
 Dates and numbers in other notations — `31.12.2026`, `1 234,56` — are described by the `formats` extension, or typed `string`.
+
+### Constraints
+
+```
+# column name=status type=string(20) required=1 enum="new|in progress|done"
+```
+
+| Attribute | Value | Meaning |
+| --- | --- | --- |
+| `required` | `1`, `0` | `1`: no value is null |
+| `unique` | `1`, `0` | `1`: no two values are equal. Nulls are not compared. For several columns together: [`# unique`](#keys) |
+| `enum` | values separated by `\|` | The only values allowed. A value that contains `\|` cannot be listed. In an array it limits the elements. |
+
+- A null breaks only `required=1`. An empty value is not null.
+- Values are compared as text, exactly, after unquoting and unescaping.
+- A reader never rejects a file or changes a value because of them. A validator reports `constraint-violation`, once per column and attribute.
+- The columns of a `primary-key` are not null and unique together without `required` and `unique`.
+- More constraints, such as bounds and patterns: the [constraints](constraints.md) extension.
+
+### Defaults
+
+```
+# column name=id type=long identity=1
+# column name=status type=string default=new
+# column name=placed type=datetimetz default-by=now
+```
+
+What a database puts into a **new** record when no value is given. They describe the table, not the data: a reader **MUST NOT** put a default in place of a null.
+
+| Attribute | Meaning |
+| --- | --- |
+| `default` | A value, written like the values of the column. It is never null: `default=""` is the empty text. A validator checks it like a value (`type-mismatch`). |
+| `default-by` | A value computed at insertion: `now`, the moment; `today`, its date; `uuid`, a random UUID. Any other is `default-by-unknown` (WARN), and the column has no default. |
+| `identity` | `1`: the database numbers new records. A database restored from the file goes on after the largest value. |
+
+A column has at most one of the three (`value-invalid`, FAIL). Other expressions belong in [SQL](#sql).
+
+### Database types
+
+```
+# column name=address type=string sql-type="postgres inet" sql-type="mysql varchar(45)"
+```
+
+`sql-type=` is a [dialect](#sql), a space, and the column's type in that database, for types that have no exact counterpart here. A tool that creates a table for that dialect uses it instead of `type`; everyone else uses `type`, which describes the values as written in the file and is still needed. A value without a dialect or a type is `sql-malformed` (WARN, FAIL in a validator) and is ignored; an unknown dialect is `sql-dialect-unknown` (WARN). It is SQL from the file: what [SQL](#sql) says about running it applies.
 
 ### Booleans
 
@@ -346,6 +416,18 @@ Values are never converted. Consumers **MUST NOT** add up money in different cur
 ## Keys
 
 ```
+# table name=orders primary-key=id
+# column name=id type=long
+# column name=client_id type=long
+# column name=number type=string(20)
+# foreign-key columns=client_id references=clients on-delete=cascade
+# unique columns=client_id,number
+# index columns=number
+```
+
+Several columns together, and tables in files of their own:
+
+```
 # table name=orders reference=orders.csv delim=comma primary-key=id
 # column name=id type=long
 # table name=order_lines reference=order_lines.csv delim=comma primary-key=order_id,line
@@ -360,8 +442,11 @@ Values are never converted. Consumers **MUST NOT** add up money in different cur
 - `primary-key=` on a `# table` line lists the columns, comma-separated, whose values together identify a record: no two records have the same values in them, and none of them is null.
 - `# foreign-key columns=<columns> references=<table>` in a table block: the values of these columns, together, are the primary key of a record of `<table>`. With `references=<table>.<columns>` they refer to those columns of `<table>` instead, as many and in the same order.
 - `references=` on a column is a one-column foreign key: `references=orders`, or `references=orders.id`.
+- `on-delete=` on a `foreign-key` line says what happens to a record when the one it refers to is deleted: `no-action` (the default), `restrict`, `cascade`, `set-null` or `set-default`.
+- `# unique columns=<columns>`: no two records have the same values in these columns, together. A record with a null in one of them is not compared. A validator reports `constraint-violation`, once per line.
+- `# index columns=<columns>`: a database keeps an index on these columns, in this order. It says nothing about the data.
 - A record with a null in a foreign key's columns refers to nothing.
-- Names are resolved after the whole file is read. The target is the table with that `name`, anywhere in the file; columns are declared columns of their table. A key whose names do not resolve, or whose lists differ in length, is `primary-key-unresolved` or `references-unresolved` (WARN, FAIL in a validator) and is ignored. So is a `foreign-key` line without `columns=` or `references=`.
+- Names are resolved after the whole file is read. The target is the table with that `name`, anywhere in the file; columns are declared columns of their table. A key whose names do not resolve, or whose lists differ in length, is `primary-key-unresolved` or `references-unresolved` (WARN, FAIL in a validator) and is ignored. So is a `foreign-key` line without `columns=` or `references=`. A `unique` or `index` line whose columns do not resolve, or without `columns=`, is `columns-unresolved` (WARN, FAIL in a validator) and is ignored.
 - **Checks.** A validator checks primary keys: two records with the same values in them, or a null in them, is `primary-key-violation`. Values are compared as text. A key with a column that is bound to nothing is not checked. Readers do not check them: it takes the whole table in memory. Foreign keys are not checked: a sample or a slice of a database legitimately refers to records outside it.
 
 ## Notes
@@ -418,7 +503,7 @@ id;amount
 1;500.00
 ```
 
-SQL next to the data it belongs to: how to create the table, and the query the data came from.
+SQL next to the data it belongs to: how to create the table, and the query the data came from. The `column` lines are enough to create a table in most databases; SQL lines are for what they do not say.
 
 | Keyword | What it holds |
 | --- | --- |
@@ -517,14 +602,14 @@ The archive extension can keep a table's data where a core reader cannot read it
 | `unit-unknown-column` | FAIL | |
 | `reference-escapes-dir`, `data-in-reference-table` | FAIL | |
 | `rows-mismatch`, `tables-mismatch` | WARN | → FAIL |
-| `primary-key-unresolved`, `references-unresolved` | WARN | → FAIL |
+| `primary-key-unresolved`, `references-unresolved`, `columns-unresolved` | WARN | → FAIL |
 | `delim-missing`, `page-mismatch` | WARN | → FAIL |
 | `sql-malformed` | WARN | → FAIL |
-| `primary-key-violation` | — | FAIL |
+| `primary-key-violation`, `constraint-violation`, `type-mismatch` | — | FAIL |
 | `reference-not-found`, `encoding-unsupported` | WARN | |
 | `version-unknown` | WARN | |
 | `key-unknown`, `key-duplicate`, `key-misplaced` | WARN | |
 | `keyword-unknown`, `meta-duplicate` | WARN | |
 | `note-unresolved`, `sql-dialect-unknown` | WARN | |
-| `column-unknown-attribute`, `column-duplicate`, `type-unknown` | WARN | |
+| `column-unknown-attribute`, `column-duplicate`, `type-unknown`, `default-by-unknown` | WARN | |
 | `column-name-header-mismatch`, `column-title-header-mismatch`, `column-count-mismatch` | WARN | |

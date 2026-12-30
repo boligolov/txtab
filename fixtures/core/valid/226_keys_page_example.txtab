@@ -1,0 +1,17 @@
+# texttables=1
+# table name=orders primary-key=id schema=shop description="Orders of the shop"
+# column name=id type=long
+# column name=client_id type=long
+# column name=number type=string(20)
+# foreign-key columns=client_id references=clients on-delete=cascade
+# unique columns=client_id,number
+# index columns=number
+id;client_id;number
+1;7;A
+2;7;B
+3;;B
+4;;B
+# table name=clients primary-key=id
+# column name=id type=long
+id
+7

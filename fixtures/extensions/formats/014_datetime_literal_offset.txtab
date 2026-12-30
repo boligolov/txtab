@@ -1,4 +1,4 @@
 # texttables=1
-# column name=v type=string parse-as=datetime format="yyyy-MM-dd'T'HH:mm:ss.SSSXXX"
+# column name=v type=string parse-as=datetimetz format="yyyy-MM-dd'T'HH:mm:ss.SSSXXX"
 v
 2026-12-31T14:05:06.007+02:00

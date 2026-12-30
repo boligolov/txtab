@@ -1,0 +1,11 @@
+# texttables=1
+# column name=a type=long[]
+# column name=b type=string(3)[]
+# column name=c type=double[]
+# column name=d type=boolean[]
+# column name=e type=json[]
+# column name=f type=date[]
+# column name=g type=decimal(4,1)[]
+a;b;c;d;e;f;g
+[1,2,null];["new",""];[1.5,"NaN"];[true,false];[{"x":1},null,2];["2026-11-01"];[100.5,-1]
+[];;[];[];[];[];[]

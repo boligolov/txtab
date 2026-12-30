@@ -1,0 +1,4 @@
+# texttables=1
+# column name=a type=int
+# foreign-key columns=a references=b on-delete=drop
+a

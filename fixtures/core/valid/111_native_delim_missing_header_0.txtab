@@ -1,5 +1,5 @@
 # texttables=1
 # table name=a header=0
-# column index=0 name=id type=long
+# column index=0 name=id type=string
 1,Ann
 2,Bo

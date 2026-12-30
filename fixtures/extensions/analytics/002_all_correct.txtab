@@ -1,4 +1,4 @@
-# texttables=1
+# texttables=1 null=""
 # column name=a type=string
 # column name=b type=decimal
 # column name=c type=date

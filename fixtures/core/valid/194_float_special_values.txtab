@@ -1,0 +1,6 @@
+# texttables=1
+# column name=a type=float
+# column name=b type=double
+a;b
+NaN;-Infinity
+Infinity;1E+10

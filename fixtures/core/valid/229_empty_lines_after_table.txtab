@@ -1,0 +1,7 @@
+# texttables=1
+# table name=a
+
+# column name=x type=int
+
+x;y
+1;2

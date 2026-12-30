@@ -1,5 +1,9 @@
 {
  "error_kinds": [
+  "constraint-violation",
+  "type-mismatch",
+  "columns-unresolved",
+  "default-by-unknown",
   "sql-malformed",
   "note-unresolved",
   "sql-dialect-unknown",
@@ -732,8 +736,8 @@
      {
       "records": {
        "0": [
-        null,
-        null,
+        "",
+        "",
         "x"
        ]
       }
@@ -811,7 +815,7 @@
         "1"
        ],
        "1": [
-        null
+        ""
        ],
        "2": [
         "3"
@@ -1331,7 +1335,7 @@
         "true",
         "2026-11-01",
         "14:30:00",
-        "2026-11-01T14:30:00Z",
+        "2026-11-01T14:30:00",
         "0f8fad5b-d9cb-469f-a165-70867728950e",
         "aGVsbG8="
        ]
@@ -1841,7 +1845,7 @@
         "Y"
        ],
        "1": [
-        null
+        ""
        ]
       }
      }
@@ -3790,6 +3794,1178 @@
    }
   },
   {
+   "id": "valid/161_null_empty_by_type.txtab",
+   "exercises": [
+    "core#null"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "records": {
+       "0": [
+        "",
+        "",
+        null,
+        null,
+        null,
+        null,
+        "",
+        ""
+       ],
+       "1": [
+        "",
+        "",
+        null,
+        null,
+        null,
+        null,
+        "",
+        ""
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/162_null_empty_marker_column.txtab",
+   "exercises": [
+    "core#null"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "records": {
+       "0": [
+        null,
+        ""
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/163_null_empty_marker_first_line.txtab",
+   "exercises": [
+    "core#null",
+    "core#first-line"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "records": {
+       "0": [
+        null,
+        null
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/164_null_empty_marker_table_replaces.txtab",
+   "exercises": [
+    "core#null"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "records": {
+       "0": [
+        "",
+        null
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/165_null_and_empty_with_marker.txtab",
+   "exercises": [
+    "core#null",
+    "core#writers"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "records": {
+       "0": [
+        "",
+        "1"
+       ],
+       "1": [
+        null,
+        "2"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/166_null_empty_type_unknown.txtab",
+   "exercises": [
+    "core#null",
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "type-unknown"
+    ],
+    "tables": [
+     {
+      "records": {
+       "0": [
+        "",
+        "1"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/167_sizes.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "attrs": {
+       "a": {
+        "type": "decimal(5,2)"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/168_mismatch_decimal_too_many_whole_digits.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/169_mismatch_decimal_too_many_fraction_digits.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/170_mismatch_decimal_no_scale.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/171_mismatch_decimal_exponent.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/172_mismatch_string_too_long.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/173_mismatch_binary_too_long.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/174_mismatch_binary_no_padding.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/175_mismatch_time_fraction_too_long.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/176_mismatch_time_with_offset.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/177_mismatch_datetime_with_offset.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/178_mismatch_datetime_with_space.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/179_mismatch_datetimetz_without_offset.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/180_mismatch_date_not_real.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/181_mismatch_int_text.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/182_mismatch_int_out_of_range.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/183_mismatch_byte_out_of_range.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/184_mismatch_unsigned_negative.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/185_mismatch_json_broken.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/186_mismatch_json_nan.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/187_mismatch_uuid_short.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/188_mismatch_boolean_other_token.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/189_mismatch_array_not_json.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/190_mismatch_array_element_wrong_type.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/191_mismatch_array_element_too_long.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/192_mismatch_array_string_not_a_string.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/193_unsigned_and_small_integers.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": []
+   }
+  },
+  {
+   "id": "valid/194_float_special_values.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "records": {
+       "0": [
+        "NaN",
+        "-Infinity"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/195_mismatch_float_nan_case.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/196_mismatch_once_per_column.txtab",
+   "exercises": [
+    "core#types",
+    "core#conformance"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/197_json_values.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "records": {
+       "0": [
+        "{\"a\": [1, null], \"b\": \"x;y\"}"
+       ],
+       "1": [
+        "null"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/198_arrays.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "records": {
+       "1": [
+        "[]",
+        null,
+        "[]",
+        "[]",
+        "[]",
+        "[]",
+        "[]"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/199_type_unknown_size_1.txtab",
+   "exercises": [
+    "core#types",
+    "core#columns"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "type-unknown"
+    ]
+   }
+  },
+  {
+   "id": "valid/200_type_unknown_size_2.txtab",
+   "exercises": [
+    "core#types",
+    "core#columns"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "type-unknown"
+    ]
+   }
+  },
+  {
+   "id": "valid/201_type_unknown_size_3.txtab",
+   "exercises": [
+    "core#types",
+    "core#columns"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "type-unknown"
+    ]
+   }
+  },
+  {
+   "id": "valid/202_type_unknown_size_4.txtab",
+   "exercises": [
+    "core#types",
+    "core#columns"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "type-unknown"
+    ]
+   }
+  },
+  {
+   "id": "valid/203_type_unknown_size_5.txtab",
+   "exercises": [
+    "core#types",
+    "core#columns"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "type-unknown"
+    ]
+   }
+  },
+  {
+   "id": "valid/204_type_unknown_size_6.txtab",
+   "exercises": [
+    "core#types",
+    "core#columns"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "type-unknown"
+    ]
+   }
+  },
+  {
+   "id": "valid/205_type_unknown_size_7.txtab",
+   "exercises": [
+    "core#types",
+    "core#columns"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "type-unknown"
+    ]
+   }
+  },
+  {
+   "id": "valid/206_type_unknown_size_8.txtab",
+   "exercises": [
+    "core#types",
+    "core#columns"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "type-unknown"
+    ]
+   }
+  },
+  {
+   "id": "valid/207_type_unknown_size_space.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "type-unknown"
+    ]
+   }
+  },
+  {
+   "id": "valid/208_constraints_page_example.txtab",
+   "exercises": [
+    "core#constraints"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": []
+   }
+  },
+  {
+   "id": "valid/209_required_null.txtab",
+   "exercises": [
+    "core#constraints"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation"
+    ]
+   }
+  },
+  {
+   "id": "valid/210_required_empty_string.txtab",
+   "exercises": [
+    "core#constraints",
+    "core#null"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": []
+   }
+  },
+  {
+   "id": "valid/211_unique_repeated.txtab",
+   "exercises": [
+    "core#constraints"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation"
+    ]
+   }
+  },
+  {
+   "id": "valid/212_unique_nulls_and_text.txtab",
+   "exercises": [
+    "core#constraints"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": []
+   }
+  },
+  {
+   "id": "valid/213_enum_other_value.txtab",
+   "exercises": [
+    "core#constraints"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation"
+    ]
+   }
+  },
+  {
+   "id": "valid/214_enum_null_and_empty.txtab",
+   "exercises": [
+    "core#constraints"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": []
+   }
+  },
+  {
+   "id": "valid/215_enum_array.txtab",
+   "exercises": [
+    "core#constraints"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation"
+    ]
+   }
+  },
+  {
+   "id": "valid/216_two_constraints_two_errors.txtab",
+   "exercises": [
+    "core#constraints",
+    "core#conformance"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation",
+     "constraint-violation"
+    ]
+   }
+  },
+  {
+   "id": "valid/217_flags_zero.txtab",
+   "exercises": [
+    "core#constraints"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": []
+   }
+  },
+  {
+   "id": "valid/218_defaults_not_applied.txtab",
+   "exercises": [
+    "core#defaults"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "records": {
+       "0": [
+        "1",
+        null,
+        null,
+        "x"
+       ]
+      },
+      "attrs": {
+       "a": {
+        "default": "5"
+       },
+       "b": {
+        "default-by": "now"
+       },
+       "id": {
+        "identity": "1"
+       },
+       "c": {
+        "default": ""
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/219_default_mismatch.txtab",
+   "exercises": [
+    "core#defaults"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/220_default_empty_mismatch.txtab",
+   "exercises": [
+    "core#defaults"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/221_default_by_unknown.txtab",
+   "exercises": [
+    "core#defaults"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "default-by-unknown"
+    ]
+   }
+  },
+  {
+   "id": "valid/222_default_with_identity_zero.txtab",
+   "exercises": [
+    "core#defaults"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": []
+   }
+  },
+  {
+   "id": "valid/223_sql_type.txtab",
+   "exercises": [
+    "core#database-types",
+    "core#key-value-tokens"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "attrs": {
+       "v": {
+        "sql-type": [
+         "postgres inet",
+         "mysql-8.4 varchar(45)"
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/224_sql_type_malformed.txtab",
+   "exercises": [
+    "core#database-types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "sql-malformed"
+    ],
+    "verify": "fail"
+   }
+  },
+  {
+   "id": "valid/225_sql_type_dialect_unknown.txtab",
+   "exercises": [
+    "core#database-types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "sql-dialect-unknown"
+    ]
+   }
+  },
+  {
+   "id": "valid/226_keys_page_example.txtab",
+   "exercises": [
+    "core#keys"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "name": "orders",
+      "unique": [
+       [
+        "client_id",
+        "number"
+       ]
+      ],
+      "index": [
+       [
+        "number"
+       ]
+      ],
+      "foreign_keys": [
+       {
+        "columns": [
+         "client_id"
+        ],
+        "table": "clients",
+        "target": [
+         "id"
+        ],
+        "on_delete": "cascade"
+       }
+      ]
+     },
+     {
+      "name": "clients",
+      "unique": [],
+      "index": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/227_unique_line_repeated.txtab",
+   "exercises": [
+    "core#keys"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "constraint-violation"
+    ]
+   }
+  },
+  {
+   "id": "valid/228_unique_index_unresolved.txtab",
+   "exercises": [
+    "core#keys"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "columns-unresolved",
+     "columns-unresolved"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "unique": [],
+      "index": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/229_empty_lines_after_table.txtab",
+   "exercises": [
+    "core#structure"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "records": {
+       "0": [
+        "1",
+        "2"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/230_empty_line_then_header_0.txtab",
+   "exercises": [
+    "core#structure",
+    "core#data"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "records": {
+       "0": [
+        ""
+       ],
+       "1": [
+        ""
+       ],
+       "2": [
+        "5"
+       ]
+      },
+      "rows_read": 3
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/231_empty_line_reference_table.txtab",
+   "exercises": [
+    "core#structure",
+    "core#external-data"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "name": "a"
+     },
+     {
+      "name": "b",
+      "rows_read": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/232_mismatch_boolean_array_string.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "type-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "valid/233_default_with_escape.txtab",
+   "exercises": [
+    "core#defaults",
+    "core#escapes"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": []
+   }
+  },
+  {
+   "id": "valid/234_enum_array_null_element.txtab",
+   "exercises": [
+    "core#constraints"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": []
+   }
+  },
+  {
    "id": "invalid/001_kv_no_equals.txtab",
    "exercises": [
     "core#key-value-tokens"
@@ -4370,6 +5546,98 @@
    "expect": {
     "parse": "fail",
     "error_kind": "directive-after-data"
+   }
+  },
+  {
+   "id": "invalid/059_required_not_a_flag.txtab",
+   "exercises": [
+    "core#constraints",
+    "core#key-value-tokens"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "value-invalid"
+   }
+  },
+  {
+   "id": "invalid/060_default_and_default_by.txtab",
+   "exercises": [
+    "core#defaults"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "value-invalid"
+   }
+  },
+  {
+   "id": "invalid/061_default_and_identity.txtab",
+   "exercises": [
+    "core#defaults"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "value-invalid"
+   }
+  },
+  {
+   "id": "invalid/062_on_delete_other.txtab",
+   "exercises": [
+    "core#keys"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "value-invalid"
+   }
+  },
+  {
+   "id": "invalid/063_unique_in_file_block.txtab",
+   "exercises": [
+    "core#structure"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "column-in-file-block"
+   }
+  },
+  {
+   "id": "invalid/064_index_after_data.txtab",
+   "exercises": [
+    "core#data"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "directive-after-data"
+   }
+  },
+  {
+   "id": "invalid/065_schema_invalid.txtab",
+   "exercises": [
+    "core#tables"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "table-name-invalid"
+   }
+  },
+  {
+   "id": "invalid/066_u0000.txtab",
+   "exercises": [
+    "core#file"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "encoding-invalid-bytes"
+   }
+  },
+  {
+   "id": "invalid/067_u0000_reference.txtab",
+   "exercises": [
+    "core#file",
+    "core#external-data"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "encoding-invalid-bytes"
    }
   },
   {

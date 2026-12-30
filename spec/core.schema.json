@@ -329,6 +329,38 @@
         "$ref": "#/$defs/type"
       }
     },
+    "type_params": {
+      "description": "Parameters of types: non-negative integers",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "min": {
+            "type": "integer"
+          },
+          "max": {
+            "type": "integer"
+          },
+          "not_above": {
+            "description": "Another parameter that this one does not exceed",
+            "type": "string"
+          },
+          "default": {
+            "type": "integer"
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "min",
+          "meaning"
+        ],
+        "additionalProperties": false
+      }
+    },
     "types_note": {
       "type": "string",
       "minLength": 1
@@ -401,6 +433,7 @@
     "tokenizer",
     "lines",
     "types",
+    "type_params",
     "reading",
     "writing",
     "codes",
@@ -475,6 +508,11 @@
         "meaning": {
           "type": "string",
           "minLength": 1
+        },
+        "base_names": {
+          "description": "JSON Pointer to the object whose keys are the allowed names; what follows the letters and digits of the name is described by pattern",
+          "type": "string",
+          "pattern": "^/"
         }
       },
       "required": [],
@@ -626,6 +664,14 @@
         "unsafe": {
           "$ref": "#/$defs/code",
           "description": "Code for a path that leaves the directory"
+        },
+        "excludes": {
+          "description": "Keys of the same line that may not be written together with this one",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
         }
       },
       "required": [
@@ -672,6 +718,23 @@
         "meaning": {
           "type": "string",
           "minLength": 1
+        },
+        "unsigned_max": {
+          "type": "string",
+          "pattern": "^[0-9]+$",
+          "description": "Largest value with unsigned=1; the smallest is 0"
+        },
+        "params": {
+          "description": "What may stand in parentheses, in order: keys of type_params",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "empty": {
+          "description": "An empty field is an empty value, not null",
+          "const": true
         }
       },
       "required": [],

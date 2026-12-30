@@ -1,0 +1,7 @@
+# texttables=1
+# column name=a type=int
+# unique columns=a,c
+# index
+a;b
+1;1
+1;2

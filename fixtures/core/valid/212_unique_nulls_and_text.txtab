@@ -1,0 +1,7 @@
+# texttables=1
+# column name=a type=decimal unique=1
+a;b
+;1
+;2
+1;3
+1.0;4

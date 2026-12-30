@@ -1,0 +1,5 @@
+# texttables=1
+# column name=status type=string(20) required=1 enum="new|in progress|done"
+status
+new
+in progress

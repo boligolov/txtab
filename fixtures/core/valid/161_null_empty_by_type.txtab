@@ -1,0 +1,11 @@
+# texttables=1
+# column name=s type=string
+# column name=b type=binary
+# column name=j type=json
+# column name=a type=string[]
+# column name=i type=int
+# column name=o type=boolean
+# column name=x title=x
+s;b;j;a;i;o;x;u
+;;;;;;;
+"";"";"";"";"";"";"";""

@@ -1,0 +1,6 @@
+# texttables=1
+# column name=a type=string null=- enum=|a
+a;b
+;1
+-;2
+a;3

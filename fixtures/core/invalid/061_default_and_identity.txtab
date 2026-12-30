@@ -1,0 +1,3 @@
+# texttables=1
+# column name=v type=long identity=1 default=5
+v

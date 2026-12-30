@@ -1,0 +1,4 @@
+# texttables=1
+# column name=v type=string sql-type="postgres inet" sql-type="mysql-8.4 varchar(45)"
+v
+10.0.0.1

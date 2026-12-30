@@ -1,0 +1,7 @@
+# texttables=1
+# column name=id type=long identity=1
+# column name=a type=int default=5
+# column name=b type=datetimetz default-by=now
+# column name=c type=string default=""
+id;a;b;c
+1;;;x
