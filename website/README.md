@@ -8,6 +8,7 @@ The Text Tables website: a static [Astro](https://astro.build) site served by Cl
 | `/guide/…`, `/spec/…` | the markdown in the repo-root `guide/` and `spec/`, folders included, rendered by `src/lib/docs.ts` and `src/pages/[section]/[...page].astro` |
 | `/spec/core.json`, `/spec/extensions.json`, `/spec/ddl.json`, `/spec/….schema.json` | the same files of `spec/`, unchanged: `src/pages/spec/[file].json.ts`. The libraries download them and the schemas name themselves by these addresses, so the addresses never change. `public/_headers` lets pages of other sites read them |
 | `/agents/` | `src/pages/agents.astro` |
+| `/libraries/` | `src/pages/libraries.astro`, with what it says of each library in `src/lib/libraries.ts` |
 | `/skills/txtab.zip`, `/skills/txtab/…` | the repo-root `skills/txtab/`, copied by `scripts/sync-skill.mjs` (generated, git-ignored) |
 | `/llms.txt` | `src/pages/llms.txt.ts` |
 | `/playground/` | `src/pages/playground.astro`, `src/scripts/playground.ts`: drop a file, see its tables, its problems and its SQL |

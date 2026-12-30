@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import { command, libraries } from '../lib/libraries';
+
+const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** Comments stand at the start of a line or after a space. */
+const code = (s: string) => escape(s).replace(/(^|\s)((?:#|\/\/) .*)$/gm, '$1<span class="t-comment">$2</span>');
+const inline = (s: string) => escape(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+---
+
+<Base title="Libraries and the txtab command" crumb="Libraries" description="Libraries that read, check, write and edit Text Tables (.txtab) and make SQL from them, for Python, TypeScript, Rust, Go and R, and the txtab command line.">
+  <div class="wrap page">
+    <article class="prose">
+      <h1>Libraries</h1>
+      <p>Five libraries and a command line. All of them read the whole of <a href="/spec/core/">Text Tables 1</a> with its <a href="/spec/#extensions">extensions</a> and pass the same <a href="https://github.com/boligolov/txtab/tree/master/fixtures">test files</a>, so a file means the same in each.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Library</th><th>Needs</th><th>Values are</th></tr></thead>
+          <tbody>
+            {libraries.map((l) => (
+              <tr><td><a href={`#${l.id}`}>{l.name}</a></td><td>{l.needs}</td><td set:html={inline(l.values)} /></tr>
+            ))}
+            <tr><td><a href="#command-line">Command line</a></td><td>Rust 1.89 to build it</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>They are drafts, like the format, and not in PyPI, npm, crates.io or CRAN yet: install them from GitHub, as shown below.</p>
+
+      <h2 id="what-they-do">What each of them does</h2>
+      <ul>
+        <li><strong>Reads and checks.</strong> Tables, attributes, notes, totals, and a list of what is wrong, with line numbers.</li>
+        <li><strong>Writes.</strong> Null markers, quotes and escapes are chosen by the data.</li>
+        <li><strong>Edits.</strong> Comments, notes and unknown lines stay; row counts and totals are corrected or dropped.</li>
+        <li><strong>Makes SQL.</strong> <a href="/spec/ddl/"><code>CREATE TABLE</code></a> and the data for eight databases. A library never connects to one and never runs SQL.</li>
+        <li><strong>Describes a CSV.</strong> Writes a <code>.txtab</code> about a CSV file and leaves the CSV as it is.</li>
+      </ul>
+
+      {libraries.map((l) => (
+        <section>
+          <h2 id={l.id}>{l.name}</h2>
+          <div class="pane code-pane c-rose"><p class="pt">install</p><pre><code set:html={code(l.install)} /></pre></div>
+          <div class="pane code-pane c-cyan"><p class="pt">read</p><pre><code set:html={code(l.read)} /></pre></div>
+          {l.note && <p set:html={l.note} />}
+          <p><a href={l.repo}>Writing, editing and SQL in {l.repo.replace('https://github.com/boligolov/', '')} →</a></p>
+        </section>
+      ))}
+
+      <h2 id="command-line">Command line</h2>
+      <p>The <code>txtab</code> command checks and describes files, and moves tables between a file and PostgreSQL, MySQL, MariaDB or SQLite.</p>
+      <div class="pane code-pane c-rose"><p class="pt">install</p><pre><code set:html={code(command.install)} /></pre></div>
+      <div class="pane code-pane c-cyan"><p class="pt">use</p><pre><code set:html={code(command.use)} /></pre></div>
+      <p><a href={command.repo}>All commands →</a></p>
+
+      <h2 id="without-a-library">Without a library</h2>
+      <p>A file with one table is ordinary CSV for pandas, DuckDB, R and others once they skip the comment lines: see <a href="/guide/tools/">Open it in your tools</a>. AI agents have a <a href="/agents/">skill</a>. For a library in another language, start from the <a href="/spec/#for-tools">specification as data</a>.</p>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: 24px; max-width: calc(820px + 64px); }
+</style>

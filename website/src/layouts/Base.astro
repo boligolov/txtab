@@ -37,12 +37,13 @@ const nav = [
   { href: '/guide/', key: 'g', before: '', after: 'uide' },
   { href: '/spec/', key: 's', before: '', after: 'pec' },
   { href: '/playground/', key: 'p', before: '', after: 'layground' },
+  { href: '/libraries/', key: 'l', before: '', after: 'ibraries' },
   { href: '/agents/', key: 'a', before: '', after: 'gents' },
   { href: 'https://github.com/boligolov/txtab', key: 'h', before: 'git', after: 'ub' },
 ];
 
 // Structured data for search engines: what the site is (home), where a page sits (breadcrumbs), what a doc page is.
-const SECTION_NAMES: Record<string, string> = { guide: 'Guide', spec: 'Specification', extensions: 'Extensions', agents: 'For agents', playground: 'Playground' };
+const SECTION_NAMES: Record<string, string> = { guide: 'Guide', spec: 'Specification', extensions: 'Extensions', agents: 'For agents', libraries: 'Libraries', playground: 'Playground' };
 const parts = path.split('/').filter(Boolean);
 const crumbs = [{ name: 'Text Tables', url: home }];
 parts.forEach((p, i) => {
@@ -134,8 +135,7 @@ const jsonLd = graph.length
       <div class="wrap">
         <div class="sb-left">
           <a class="logo" href="/" aria-label="Text Tables home"><span class="p" aria-hidden="true">#</span> txtab</a>
-          <span class="sb-info">[<b>1</b> draft]</span>
-          <span class="sb-info">[guide <i>{guidePages}</i> · spec <i>{specPages}</i> pages]</span>
+          <span class="sb-info">draft</span>
         </div>
         <nav class="site-nav" aria-label="Main">
           {nav.map((n) => (
@@ -144,7 +144,7 @@ const jsonLd = graph.length
               data-key={n.key}
               aria-keyshortcuts={n.key}
               aria-current={n.href.startsWith('/') && path.startsWith(n.href) ? 'page' : undefined}
-            >{n.before}(<span class="hk">{n.key}</span>){n.after}</a>
+            >{n.before}<span class="hk">{n.key}</span>{n.after}</a>
           ))}
         </nav>
       </div>
@@ -159,7 +159,7 @@ const jsonLd = graph.length
       </div>
     </footer>
     <script>
-      // g / s / p / a / h open the matching nav link. Only plain key presses, never while typing.
+      // g / s / p / l / a / h open the matching nav link. Only plain key presses, never while typing.
       document.addEventListener('keydown', (e) => {
         if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat) return;
         const t = e.target as HTMLElement | null;
