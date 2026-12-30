@@ -555,7 +555,7 @@
         "string": "'{}'",
         "date": "'{}'",
         "datetime": "'{}'",
-        "separator": "T",
+        "separator": " ",
         "datetimetz": "'{}'",
         "offset": "+00:00",
         "binary": "x'{}'",
