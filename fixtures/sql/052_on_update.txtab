@@ -1,0 +1,21 @@
+# texttables=1
+# table name=a primary-key=id
+# column name=id type=long
+# table name=b
+# column name=x type=long
+# foreign-key columns=x references=a on-update=restrict
+# table name=c
+# column name=x type=long
+# foreign-key columns=x references=a on-delete=cascade on-update=cascade
+# table name=d
+# column name=x type=long
+# foreign-key columns=x references=a on-update=set-null
+# table name=e
+# column name=x type=long required=1
+# foreign-key columns=x references=a on-update=set-null
+# table name=f
+# column name=x type=long default=1
+# foreign-key columns=x references=a on-update=set-default
+# table name=g
+# column name=x type=long
+# foreign-key columns=x references=a on-update=no-action

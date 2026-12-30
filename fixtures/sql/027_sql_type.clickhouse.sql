@@ -4,4 +4,4 @@ create table `t` (
   `c` Nullable(Int32)
 ) engine=MergeTree order by tuple();
 -- data
-alter table `t` add constraint `ck_t_b` check `b` in ('x', 'y');
+alter table `t` add constraint `ck_t_b` check (`b` is null or (`b` in ('x', 'y')));

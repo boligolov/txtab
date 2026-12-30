@@ -46,7 +46,7 @@ for suite in ("sql", "write"):
             continue
         refused, reported = [], []
         for d in RULES:
-            out, notes = suites.sql(path, d)
+            out, notes = suites.sql(path, d, e.get("schemas", False))
             put(path.with_suffix(f".{d}.sql"), out)
             (refused if out is None else reported if notes else []).append(d)
         e.pop("refused", None), e.pop("reported", None)

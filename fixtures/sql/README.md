@@ -11,7 +11,8 @@ The page about [`CREATE TABLE`](../../spec/ddl.md) is informative, so another wa
 
 | Field | Meaning |
 | --- | --- |
-| `exercises` | Headings of `core.md` or `ddl.md`, as `core#keys` |
+| `exercises` | Headings of `core.md` or `ddl.md`, as `core#keys`, or an extension |
+| `schemas` | `true`: made with the schemas of the file, as if the user asked for them |
 | `refused` | Dialects for which the tables cannot be made: an error, and no `.sql` file |
 | `reported` | Dialects for which something is lost and has to be reported, `warnings` of `ddl.json` not counted. The words are up to the library. |
 | `extract` | By dialect and keyword, the statements of the `sql-` lines meant for it, in the order to run them, with the scripts of `reference=` read. `{}`: none |

@@ -1,0 +1,5 @@
+# texttables=1
+# table name=t
+# column name=a type=string(20) len-min=2 len-max=3
+# column name=b type=string len-max=5000
+# column name=c type=string(10) enum=new|done len-min=1

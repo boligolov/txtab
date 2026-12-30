@@ -5143,6 +5143,92 @@
    }
   },
   {
+   "id": "valid/243_sql_name.txtab",
+   "exercises": [
+    "core#database-names"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "name": "order_items",
+      "header_cells": [
+       "id",
+       "Price, USD"
+      ],
+      "bindings": {
+       "id": 0,
+       "unit_price": 1
+      },
+      "attrs": {
+       "unit_price": {
+        "title": "Price, USD",
+        "sql-name": "Unit Price"
+       }
+      },
+      "primary_key": [
+       "id"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/244_on_update.txtab",
+   "exercises": [
+    "core#keys"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "name": "a"
+     },
+     {
+      "name": "b",
+      "foreign_keys": [
+       {
+        "columns": [
+         "x"
+        ],
+        "table": "a",
+        "target": [
+         "id"
+        ],
+        "on_delete": "set-null",
+        "on_update": "cascade"
+       },
+       {
+        "columns": [
+         "y"
+        ],
+        "table": "a",
+        "target": [
+         "id"
+        ],
+        "on_update": "restrict"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/245_sql_name_on_first_line.txtab",
+   "exercises": [
+    "core#first-line",
+    "core#database-names"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "key-misplaced"
+    ]
+   }
+  },
+  {
    "id": "invalid/001_kv_no_equals.txtab",
    "exercises": [
     "core#key-value-tokens"
@@ -5837,6 +5923,36 @@
    "expect": {
     "parse": "fail",
     "error_kind": "directive-after-data"
+   }
+  },
+  {
+   "id": "invalid/070_on_update_other.txtab",
+   "exercises": [
+    "core#keys"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "value-invalid"
+   }
+  },
+  {
+   "id": "invalid/071_sql_name_empty.txtab",
+   "exercises": [
+    "core#database-names"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "value-invalid"
+   }
+  },
+  {
+   "id": "invalid/072_sql_name_of_a_column_empty.txtab",
+   "exercises": [
+    "core#database-names"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "value-invalid"
    }
   },
   {

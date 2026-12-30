@@ -158,6 +158,7 @@
     "core#constraints"
    ],
    "reported": [
+    "postgres",
     "mysql",
     "mariadb",
     "mssql",
@@ -313,6 +314,7 @@
     "core#database-types"
    ],
    "reported": [
+    "postgres",
     "clickhouse",
     "duckdb",
     "sqlite"
@@ -564,6 +566,179 @@
    ],
    "reported": [
     "clickhouse",
+    "sqlite"
+   ]
+  },
+  {
+   "id": "044_sql_name.txtab",
+   "exercises": [
+    "core#database-names"
+   ],
+   "reported": [
+    "clickhouse",
+    "duckdb",
+    "sqlite"
+   ]
+  },
+  {
+   "id": "045_sql_name_twice.txtab",
+   "exercises": [
+    "core#database-names",
+    "ddl#rules"
+   ],
+   "refused": [
+    "postgres",
+    "mysql",
+    "mariadb",
+    "mssql",
+    "oracle",
+    "clickhouse",
+    "duckdb",
+    "sqlite"
+   ]
+  },
+  {
+   "id": "046_sql_name_of_columns_twice.txtab",
+   "exercises": [
+    "core#database-names",
+    "ddl#rules"
+   ],
+   "refused": [
+    "postgres",
+    "mysql",
+    "mariadb",
+    "mssql",
+    "oracle",
+    "clickhouse",
+    "duckdb",
+    "sqlite"
+   ]
+  },
+  {
+   "id": "047_bounds.txtab",
+   "exercises": [
+    "constraints",
+    "ddl#rules"
+   ],
+   "reported": [
+    "mysql",
+    "mariadb",
+    "sqlite"
+   ]
+  },
+  {
+   "id": "048_lengths.txtab",
+   "exercises": [
+    "constraints",
+    "ddl#rules"
+   ],
+   "reported": [
+    "oracle",
+    "clickhouse",
+    "duckdb",
+    "sqlite"
+   ]
+  },
+  {
+   "id": "049_not_checked.txtab",
+   "exercises": [
+    "constraints",
+    "ddl#rules"
+   ],
+   "reported": [
+    "postgres",
+    "mysql",
+    "mariadb",
+    "mssql",
+    "oracle",
+    "clickhouse",
+    "duckdb",
+    "sqlite"
+   ]
+  },
+  {
+   "id": "050_constraint_invalid.txtab",
+   "exercises": [
+    "constraints"
+   ],
+   "reported": [
+    "clickhouse",
+    "duckdb",
+    "sqlite"
+   ]
+  },
+  {
+   "id": "051_check_of_such_columns.txtab",
+   "exercises": [
+    "constraints",
+    "ddl#rules"
+   ],
+   "reported": [
+    "mysql",
+    "mariadb",
+    "mssql",
+    "oracle",
+    "clickhouse",
+    "duckdb"
+   ]
+  },
+  {
+   "id": "052_on_update.txtab",
+   "exercises": [
+    "core#keys"
+   ],
+   "reported": [
+    "mysql",
+    "mariadb",
+    "mssql",
+    "oracle",
+    "clickhouse",
+    "duckdb"
+   ]
+  },
+  {
+   "id": "053_paths_of_on_update.txtab",
+   "exercises": [
+    "core#keys"
+   ],
+   "reported": [
+    "mssql",
+    "oracle",
+    "clickhouse",
+    "duckdb"
+   ]
+  },
+  {
+   "id": "054_schemas.txtab",
+   "exercises": [
+    "core#tables",
+    "core#database-names",
+    "ddl#rules"
+   ],
+   "schemas": true,
+   "refused": [
+    "sqlite"
+   ],
+   "reported": [
+    "oracle",
+    "clickhouse",
+    "duckdb"
+   ]
+  },
+  {
+   "id": "055_schemas_not_asked_for.txtab",
+   "exercises": [
+    "core#tables",
+    "ddl#rules"
+   ],
+   "refused": [
+    "postgres",
+    "mysql",
+    "mariadb",
+    "mssql",
+    "oracle",
+    "clickhouse",
+    "duckdb",
     "sqlite"
    ]
   }

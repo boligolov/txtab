@@ -1,0 +1,6 @@
+# texttables=1
+# table name=order_items schema=shop sql-name="order items" primary-key=id
+# column name=id type=long
+# column name=unit_price title="Price, USD" sql-name="Unit Price" type=decimal
+id;Price, USD
+1;5.00

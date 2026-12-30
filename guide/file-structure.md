@@ -41,15 +41,17 @@ Values with spaces go in double quotes, here and on every line made of `key=valu
 | `meta-…` | Source, dates and other facts | [Metadata](metadata.md) |
 | `table` | Starts a table | [Tables](tables.md) |
 | `column` | Describes a column | [Columns](columns.md) |
-| `foreign-key` | Connects two tables | [Tables](tables.md#keys) |
+| `foreign-key`, `unique`, `index` | Keys and indexes, also of several columns | [Tables](tables.md#keys) |
 | `page`, `header` | Marks a part of a long table | [below](#long-tables-in-parts) |
+| `agg-…` | An extra: totals | [Totals and roles](aggregates.md) |
+| `link` | An extra: a link on one cell | [Links](links.md#a-link-on-one-cell) |
 
 Lines about a table go above its rows, in any order. Between the rows only notes, comments and pages are allowed. A line of your own starts with `x-`: `# x-reviewed yes`.
 
 ## The rows
 
 - **One record per line.** A value can't contain a line break; [write it as `\n`](columns.md#line-breaks-in-values).
-- The first row names the columns. If there is none, say `header=0` on the `# table` line.
+- The first row names the columns. If there is none, say `header=0` on the `# table` line and [give each described column its position](columns.md#no-header-row).
 - A value with the delimiter in it goes in quotes: `"Doe; Jo"`. A quote inside is doubled.
 - An empty number or date means "no value"; an empty text needs [`null=""`](columns.md#empty-values) for that.
 - A first value that starts with `#` goes in quotes, or the row looks like a system line.

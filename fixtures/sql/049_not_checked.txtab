@@ -1,0 +1,11 @@
+# texttables=1
+# table name=t
+# column name=a type=string(20) pattern="[a-z]+"
+# column name=b type=string parse-as=int min=1
+# column name=c type=string(20) separator="|" len-max=5
+# column name=d type=int min=1 sql-type="postgres bigint" sql-type="sqlite int"
+# column name=e type=string[] enum=x|y
+# column name=f type=double max=Infinity
+# column name=g type=decimal(2000,2) min=0
+# column name=h type=time min=08:00
+# column name=i type=int len-max=3

@@ -1,0 +1,10 @@
+# texttables=1
+# table name=orders schema=shop primary-key=id description=Orders
+# column name=id type=long identity=1 description=Number
+# column name=client type=long
+# index columns=client
+# table name=old_orders schema=archive sql-name=orders primary-key=id
+# column name=id type=long references=orders
+# table name=notes description=Notes
+# column name=x type=int
+# column name=order type=long references=old_orders

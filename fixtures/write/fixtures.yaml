@@ -633,3 +633,21 @@ error_kinds: []
       type: int
     rows: []
   error: true
+- id: new/019_sql_name.txtab
+  exercises:
+  - core#database-names
+  lines: []
+  tables:
+  - name: order_items
+    keys:
+    - - schema
+      - shop
+    - - sql-name
+      - order items
+    columns:
+    - name: unit_price
+      sql-name: Unit Price
+      type: decimal
+      title: Price, USD
+    rows:
+    - - '5.00'

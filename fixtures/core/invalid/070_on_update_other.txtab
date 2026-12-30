@@ -1,0 +1,7 @@
+# texttables=1
+# table name=a primary-key=id
+# column name=id type=long
+# column name=x type=long
+# foreign-key columns=x references=a on-update=ignore
+id;x
+1;1

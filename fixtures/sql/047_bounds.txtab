@@ -1,0 +1,11 @@
+# texttables=1
+# table name=t
+# column name=i type=int min=-3 max=7
+# column name=l type=long required=1 min=1
+# column name=d type=decimal(12,2) max=9.50
+# column name=f type=float min=0.1 max=0.7
+# column name=g type=double min=0.1
+# column name=day type=date min=2026-01-01 max=2026-12-31
+# column name=at type=datetime(3) min=2026-01-01T00:00:00
+# column name=moment type=datetimetz(3) max=2026-12-31T23:59:59.5+02:00
+# column name=n type=int enum=1|2|3 min=2

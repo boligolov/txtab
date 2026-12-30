@@ -66,7 +66,7 @@ Two YAML documents: `{error_kinds: [...]}`, which **MUST** equal the code table 
 | `bindings` | `{column name: header position}`, or `null` for a column bound to no cell |
 | `attrs` | `{column name: {attribute: value}}`, values as written after token unquoting; the list keys `null`, `true`, `false` as lists |
 | `primary_key` | Column names as declared; `null` when absent or unresolved |
-| `foreign_keys` | Resolved foreign keys `{columns, table, target}`, with `on_delete` when written, from `references=` and `foreign-key` lines, in any order; unresolved ones are left out |
+| `foreign_keys` | Resolved foreign keys `{columns, table, target}`, with `on_delete` and `on_update` when written, from `references=` and `foreign-key` lines, in any order; unresolved ones are left out |
 | `unique`, `index` | The resolved `unique` and `index` lines: lists of column names, in file order |
 | `labels` | `{column name: {value: label}}` from `value` lines |
 | `meta` | The table's own `meta-*` (for the implicit table: the file block's); `{}` means none |

@@ -1,0 +1,10 @@
+# texttables=1
+# table name=a primary-key=id
+# column name=id type=long identity=1 min=1
+# table name=b
+# column name=x type=long enum=1|2
+# column name=y type=long min=1
+# column name=z type=long min=1
+# foreign-key columns=x references=a on-delete=set-null
+# foreign-key columns=y references=a on-update=cascade
+# foreign-key columns=z references=a on-delete=cascade

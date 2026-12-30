@@ -41,6 +41,7 @@ Line 1, `table`, `column`, `foreign-key`, `unique`, `index`, `page`: tokens sepa
 | `quote` | both | `double` (default) `single` `none` or one character |
 | `null` | both | Null marker, may repeat. Those of a table replace those of line 1 |
 | `name`, `schema`, `description` | `table` | `name` and `schema` are identifiers: `[A-Za-z_][A-Za-z0-9_]*` |
+| `sql-name` | `table` | The name in a database when it is not `name`. In the file everything uses `name` |
 | `rows` | `table` | Number of records without the header row, a claim |
 | `header` | `table` | `1` (default) or `0`: no header row |
 | `primary-key` | `table` | Columns, comma-separated |
@@ -55,7 +56,7 @@ Line 1, `table`, `column`, `foreign-key`, `unique`, `index`, `page`: tokens sepa
 | `table` | key=value | Starts a table |
 | `column` | key=value | Describes a column |
 | `value` | `col=<name> <value> <label>` | What a code means |
-| `foreign-key` | `columns=a,b references=<table>[.<c>,<d>] on-delete=…` | A foreign key |
+| `foreign-key` | `columns=a,b references=<table>[.<c>,<d>] on-delete=… on-update=…` | A foreign key |
 | `unique`, `index` | `columns=a,b` | Unique together; an index in a database |
 | `meta-<key>` | text | `source` `comment` `grain` `as-of` `exported` `created` `author` `license` `tool` `tags`, any other |
 | `note` | `[col=] [row=] [key=] [author=] [created=]`, then text | A remark on the data |
@@ -78,7 +79,7 @@ Line 1, `table`, `column`, `foreign-key`, `unique`, `index`, `page`: tokens sepa
 | `required`, `unique`, `enum` | `1`; `1`; allowed values separated by `\|` |
 | `null`, `true`, `false`, `escape` | Null markers in addition to the table's, boolean tokens, `escape=backslash` |
 | `references` | `customers` or `customers.id` |
-| `default`, `default-by`, `identity`, `sql-type` | For creating a table: a value; `now` `today` `uuid`; `1`; `"postgres inet"` |
+| `default`, `default-by`, `identity`, `sql-type`, `sql-name` | For creating a table: a value; `now` `today` `uuid`; `1`; `"postgres inet"`; the column's name in the database |
 | `min` `max` `len-min` `len-max` `pattern` | Bounds, lengths, a regular expression for the whole value |
 | `parse-as` `format` `decimal-mark` `group-mark` `separator` `example` | How to read values in another notation; the `type` stays `string` |
 | `role`, `agg`, `order` | `id` `dimension` `measure` `time`; `sum` `avg` `min` `max` `none`; `asc` `desc` |

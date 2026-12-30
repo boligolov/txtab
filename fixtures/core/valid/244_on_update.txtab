@@ -1,0 +1,12 @@
+# texttables=1
+# table name=a primary-key=id
+# column name=id type=long
+id
+1
+# table name=b
+# column name=x type=long
+# column name=y type=long
+# foreign-key columns=x references=a on-delete=set-null on-update=cascade
+# foreign-key columns=y references=a on-update=restrict
+x;y
+1;1

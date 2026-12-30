@@ -1,0 +1,5 @@
+# texttables=1
+# table name=a sql-name=t
+# column name=x type=int
+# table name=b sql-name=t
+# column name=x type=int

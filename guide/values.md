@@ -17,7 +17,7 @@ These are extras: a program that doesn't know these keys skips them, and none of
 | `len-min`, `len-max` | Bounds for the length of a text |
 | `pattern` | A regular expression for the whole value |
 
-A value that breaks a rule doesn't make the file unreadable. A program that checks files reports it. The exact rules: [constraints](../spec/extensions/constraints.md).
+A value that breaks a rule doesn't make the file unreadable. A program that checks files reports it. A database made from the file checks the bounds and lengths too, but not the patterns. The exact rules: [constraints](../spec/extensions/constraints.md).
 
 ## Other notations
 

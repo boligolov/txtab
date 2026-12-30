@@ -10,6 +10,7 @@ Describe the columns that need it and skip the rest. A `# column` line finds its
 | --- | --- |
 | `name` | The column's name in the header row |
 | `title` | The header text, when it isn't a simple name |
+| `index` | The column's position, counting from zero, when there is [no header row](#no-header-row) |
 | `description` | What the column means, in your words |
 | `type` | What kind of values it has |
 | `unit` | Unit or currency |
@@ -24,6 +25,19 @@ A `name` has Latin letters, digits and underscores, so that every database and l
 # column name=amount title="Сумма, руб." type=decimal unit=RUB
 id;Сумма, руб.
 1;1500.00
+```
+
+## No header row
+
+If the first row is already data, say `header=0` on the `# table` line. There are no names to find a column by, so every `# column` line needs its position, counting from zero:
+
+```
+# texttables=1
+# table name=orders header=0
+# column index=0 name=id type=long
+# column index=1 name=amount type=decimal unit=USD
+1;500.00
+2;550.50
 ```
 
 ## Types
@@ -71,7 +85,7 @@ Dates like `31.12.2026` and numbers like `1 234,56` are covered in [other notati
 | `default-by` | The same, but computed: `now`, `today` or `uuid` |
 | `identity=1` | The database numbers new records |
 
-With types, sizes and these keys the description is enough to create the table in a database. If a database has a type of its own, name it as well: `type=string sql-type="postgres inet"`.
+With types, sizes and these keys the description is enough to create the table in a database. If a database has a type of its own, name it as well: `type=string sql-type="postgres inet"`. If the column has another name there, one that is no simple name, add it: `name=unit_price sql-name="Unit Price"`.
 
 A wrong value doesn't make the file unreadable. A program that checks files reports it. Bounds and patterns: [allowed values](values.md).
 

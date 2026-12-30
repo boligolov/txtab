@@ -27,6 +27,7 @@ id;amount;country
 - `min` and `max` compare in the column's type, or its [`parse-as`](formats.md#parse-as) type. A value that cannot be read in that type breaks the bound. So does `NaN`, and a bound is never `NaN`.
 - With [`separator`](formats.md#separator), they apply to each part; the constraints of the core apply to the whole value.
 - Constraints limit the data; [`max-value-length`](sizes.md#max-value-length) and the [aggregates](analytics.md#aggregates) describe it. `codelist` in the core names a list that is kept elsewhere; `enum` is the list.
+- A tool that [creates a table](../ddl.md) in a database turns the bounds and lengths into a `CHECK` where the database can do it, and says where it cannot.
 
 ## Codes
 

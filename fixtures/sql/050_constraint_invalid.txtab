@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t
+# column name=a type=int min=9 max=1
+# column name=b type=string(9) min=1

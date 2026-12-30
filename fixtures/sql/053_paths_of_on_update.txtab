@@ -1,0 +1,12 @@
+# texttables=1
+# table name=a primary-key=id
+# column name=id type=long
+# column name=up type=long
+# foreign-key columns=up references=a on-update=cascade
+# table name=b
+# column name=x type=long
+# column name=y type=long
+# column name=z type=long
+# foreign-key columns=x references=a on-delete=cascade
+# foreign-key columns=y references=a on-update=cascade
+# foreign-key columns=z references=a on-update=cascade

@@ -94,7 +94,7 @@ Text Tables is two things: a format to store tables in, and a way to describe CS
 - `delim` may be left out for native data only: see [Native and described data](#native-and-described-data).
 - `delim` and `quote` are single characters other than a line break. The two a table is read with differ from each other (`value-invalid`, FAIL).
 - `delim`, `quote` and `null` are the defaults for every table; a `# table` line can override them ([Tables](#tables)).
-- A table-only key (`name`, `schema`, `description`, `rows`, `header`, `primary-key`, `reference`, `encoding`) on line 1 is `key-misplaced` (WARN, ignored).
+- A table-only key (`name`, `schema`, `sql-name`, `description`, `rows`, `header`, `primary-key`, `reference`, `encoding`) on line 1 is `key-misplaced` (WARN, ignored).
 
 ### Key-value tokens
 
@@ -240,6 +240,7 @@ id;placed;amount
 | --- | --- | --- |
 | `name` | — | Table name: `[A-Za-z_][A-Za-z0-9_]*` (`table-name-invalid`, FAIL), unique in the file (`table-name-duplicate`, FAIL). A table without a name is addressed by its zero-based position. |
 | `schema` | — | The database schema the table is in: `schema=shop`. An identifier like `name` (`table-name-invalid`, FAIL). Not part of the name: keys, notes and pages refer to the table by `name`. |
+| `sql-name` | — | The table's name in a database, when it is not its `name`: see [Database names](#database-names) |
 | `description` | — | What the table holds, free text; the table's comment in a database |
 | `rows` | — | Number of data records, not counting the header row: a non-negative integer |
 | `header` | `1` | `1`: the data starts with a header row; `0`: it does not. Anything else is `value-invalid` (FAIL). |
@@ -296,6 +297,7 @@ A first-line key (`texttables`, `tables`) on a `# table` line is `key-misplaced`
 | `required`, `unique`, `enum` | What the values may be, see [Constraints](#constraints) |
 | `default`, `default-by`, `identity` | What a database puts in, see [Defaults](#defaults) |
 | `sql-type` | The type in one database, see [Database types](#database-types) |
+| `sql-name` | The column's name in a database, when it is not its `name`: see [Database names](#database-names) |
 | `unit` | Unit of measurement or currency, see [Units](#units) |
 | `index` | Zero-based position, a non-negative integer. **MUST** with `header=0` (`column-missing-index`, FAIL); ignored with `header=1`. |
 | `null` | Null markers of this column, in addition to the table's or the first line's: see [Null](#null) |
@@ -396,6 +398,15 @@ A column has at most one of the three (`value-invalid`, FAIL). Other expressions
 
 `sql-type=` is a [dialect](#sql), a space, and the column's type in that database, for types that have no exact counterpart here. A tool that creates a table for that dialect uses it instead of `type`; everyone else uses `type`, which describes the values as written in the file and is still needed. A value without a dialect or a type is `sql-malformed` (WARN, FAIL in a validator) and is ignored; an unknown dialect is `sql-dialect-unknown` (WARN). It is SQL from the file: what [SQL](#sql) says about running it applies.
 
+### Database names
+
+```
+# table name=order_items schema=shop sql-name="order items"
+# column name=unit_price title="Price, USD" sql-name="Unit Price" type=decimal(12,2)
+```
+
+`sql-name=`, on a `table` or a `column` line, is the name in a database, for names that are no identifiers and for tables of different schemas that are called the same: `name=archive_orders schema=archive sql-name=orders`. Any text but an empty one (`value-invalid`, FAIL), the same for every dialect. A tool that creates a table uses it instead of `name`; a tool that describes a table of a database writes it when the two differ. Everything in the file refers to the table or the column by `name`. A `title` is for people and the header row, never a name in a database.
+
 ### Booleans
 
 ```
@@ -436,7 +447,7 @@ Values are never converted. Consumers **MUST NOT** add up money in different cur
 # column name=id type=long
 # column name=client_id type=long
 # column name=number type=string(20)
-# foreign-key columns=client_id references=clients on-delete=cascade
+# foreign-key columns=client_id references=clients on-delete=cascade on-update=cascade
 # unique columns=client_id,number
 # index columns=number
 ```
@@ -458,7 +469,7 @@ Several columns together, and tables in files of their own:
 - `primary-key=` on a `# table` line lists the columns, comma-separated, whose values together identify a record: no two records have the same values in them, and none of them is null.
 - `# foreign-key columns=<columns> references=<table>` in a table block: the values of these columns, together, are the primary key of a record of `<table>`. With `references=<table>.<columns>` they refer to those columns of `<table>` instead, as many and in the same order.
 - `references=` on a column is a one-column foreign key: `references=orders`, or `references=orders.id`.
-- `on-delete=` on a `foreign-key` line says what happens to a record when the one it refers to is deleted: `no-action` (the default), `restrict`, `cascade`, `set-null` or `set-default`.
+- `on-delete=` on a `foreign-key` line says what happens to a record when the one it refers to is deleted: `no-action` (the default), `restrict`, `cascade`, `set-null` or `set-default`. `on-update=`, with the same values, says what happens when the key it refers to changes.
 - `# unique columns=<columns>`: no two records have the same values in these columns, together. A record with a null in one of them is not compared. A validator reports `constraint-violation`, once per line.
 - `# index columns=<columns>`: a database keeps an index on these columns, in this order. It says nothing about the data.
 - A record with a null in a foreign key's columns refers to nothing.

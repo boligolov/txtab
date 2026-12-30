@@ -31,7 +31,7 @@ What the files show:
 
 `lines` are system lines of the file block without `# `. Each of `tables` has a `name`, `columns` with their attributes, `rows` as texts or null, and maybe `keys` for the table line and `lines` after the columns.
 
-- The order on a table line is `name`, `rows`, then `keys` as given. On a column line it is `name`, `title`, `type`, `unsigned`, `required`, `unique`, `null`, `escape`, `enum`, `default`, `default-by`, `identity`, `sql-type`, `unit`, `description`.
+- The order on a table line is `name`, `rows`, then `keys` as given. On a column line it is `name`, `title`, `sql-name`, `type`, `unsigned`, `required`, `unique`, `null`, `escape`, `enum`, `default`, `default-by`, `identity`, `sql-type`, `unit`, `description`.
 - `null=` and `escape=` are chosen by the data. The marker is empty; if the column also has empty texts it is `\N`, with more `N` until no value is the same.
 - `default` is given as it is meant, and written with escapes when the column has them.
 - A value that does not fit its type is refused.

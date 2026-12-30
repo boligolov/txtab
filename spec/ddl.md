@@ -28,9 +28,11 @@ comment on table "orders" is 'Orders of the shop';
 ## Rules
 
 - **Order.** Tables, then the data, then what must come after it: the counters of `identity=1`, indexes, and foreign keys last. Where a database takes foreign keys only inside `CREATE TABLE`, tables that others refer to come first.
-- **What a person wrote wins.** A `sql-pre-data` line for the dialect that creates the table replaces everything generated for it. [`sql-type`](core.md#database-types) replaces the type of one column.
+- **What a person wrote wins.** A `sql-pre-data` line for the dialect that creates the table replaces everything generated for it. [`sql-type`](core.md#database-types) replaces the type of one column; it then gets no check.
 - **Nothing is dropped silently.** A generator reports what the database cannot do: a type kept as text, a key that is not checked or not possible, digits that will be lost.
-- **Names** are always quoted. A name that is too long for the database is an error: PostgreSQL would cut it without a word.
+- **Names** are those of [`sql-name`](core.md#database-names), or else `name`, and always quoted. A name that is too long for the database is an error: PostgreSQL would cut it without a word.
+- **Schemas.** A table goes where the connection points, and its `schema` is reported as not used. When the user asks for them, every table goes to its own schema, which is created if it is not there.
+- **Checks.** `enum`, and `min`, `max`, `len-min` and `len-max` of the [constraints](extensions/constraints.md), become a `CHECK`. A `pattern` does not: every database has its own regular expressions. Neither does a bound on a value the database keeps as text.
 - **A foreign key** refers to the primary key or a unique key of its target, with the columns in the order of that key. One that refers to no key is left out and reported.
 - **Running it** follows the rule for all [SQL](core.md#sql): only when the user asks.
 
@@ -39,11 +41,11 @@ comment on table "orders" is 'Orders of the shop';
 | Database | Tested with | What to know |
 | --- | --- | --- |
 | PostgreSQL | 18.7 | |
-| MySQL, MariaDB | 8.4.13, 11.8.10 | A moment is stored in UTC without its offset. Arrays become JSON. A key on a `string` needs a length: 255 is assumed. At most 30 digits after the point, 3072 bytes in a key. |
-| Microsoft SQL Server | 2022 | Arrays become JSON. By default `'a'`, `'A'` and `'a '` are the same key. `on-delete` works where it reaches a record in one way only; a foreign key cannot refer to a unique column that may be null. |
-| Oracle | Free 23.26 | An empty text is null. No type for a time. A moment in a key is stored without its offset. Arrays become JSON. |
-| ClickHouse | 26.12 | Keys are not checked. No numbering of records. An array is never null. |
-| DuckDB | 2.0.1 | The counter of `identity=1` is set when the table is created, so the data has to be known by then. Foreign keys that close a circle are left out. Lengths are not limited. |
-| SQLite | 3.46.1 | Any type name is accepted. Numbers with more than 15 digits are rounded unless they are 64-bit integers. |
+| MySQL, MariaDB | 8.4.13, 11.8.10 | A schema is a database. No check on a numbered column, or on one that a foreign key changes. A moment is stored in UTC without its offset. Arrays become JSON. A key on a `string` needs a length: 255 is assumed. At most 30 digits after the point, 3072 bytes in a key. |
+| Microsoft SQL Server | 2022 | Arrays become JSON. By default `'a'`, `'A'` and `'a '` are the same key. `on-delete` works where it reaches a record in one way only, and so does `on-update`; a foreign key cannot refer to a unique column that may be null. |
+| Oracle | Free 23.26 | A schema is a user, who has to be there. No foreign keys between schemas. No `on-update`. The length of a long text is not checked. An empty text is null. No type for a time. A moment in a key is stored without its offset. Arrays become JSON. |
+| ClickHouse | 26.12 | A schema is a database. Keys are not checked. No numbering of records. An array is never null. |
+| DuckDB | 2.0.1 | No `on-delete` and `on-update`, no foreign keys between schemas. The counter of `identity=1` is set when the table is created, so the data has to be known by then. Foreign keys that close a circle are left out. Lengths are not limited. |
+| SQLite | 3.46.1 | No schemas. Any type name is accepted. Times are texts, so their bounds are not checked. Numbers with more than 15 digits are rounded unless they are 64-bit integers. |
 
 Most databases have no keys and indexes on JSON, arrays and long texts. The other dialects of the core have no rules yet.

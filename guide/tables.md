@@ -11,10 +11,12 @@ A file with one table needs no `# table` line. Write one to name the table, to c
 | `name` | A name, so that notes, keys and people can refer to it |
 | `description` | What the table holds |
 | `schema` | The database schema it comes from |
+| `sql-name` | Its name in the database, if that is not a simple name, or if another table of the file has it: `name=old_orders schema=archive sql-name=orders` |
 | `rows` | How many records it has, without the header row |
-| `header` | `0` if the first row is already data |
+| `header` | `0` if the first row is already data; columns then need [`index=`](columns.md#no-header-row) |
 | `primary-key` | The column that identifies a record, or several: `primary-key=order_id,line` |
-| `reference` | The CSV file that holds the data |
+| `reference` | The CSV file that holds the data, see [below](#data-in-a-file-next-to-it) |
+| `encoding` | The encoding of that file, if it isn't UTF-8 |
 | `delim`, `quote`, `null` | How this table is written, if not like the rest |
 
 `rows=` is optional and useful: a file cut off on the way is noticed. Update it when you add records.
@@ -42,7 +44,7 @@ Each table runs until the next `# table` line.
 
 - `primary-key=id`: every record has its own `id`. This is also how [notes](notes.md#pointing-at-something) find a record.
 - `references=customers` on a column: its values are primary keys in `customers`. The table may come later in the file.
-- When a key has several columns, use a line of its own: `# foreign-key columns=order_id,line references=order_lines`. `on-delete=cascade` there says what a database does when the order is deleted.
+- When a key has several columns, use a line of its own: `# foreign-key columns=order_id,line references=order_lines`. `on-delete=cascade` there says what a database does when the order is deleted, `on-update=cascade` when its key changes.
 - `# unique columns=client_id,number`: no two records have the same pair. `# index columns=placed`: the database keeps an index.
 
 Programs use this to join tables. Nobody checks that every order has its customer: a part of a database is a valid file.

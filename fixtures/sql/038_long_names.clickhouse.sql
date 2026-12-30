@@ -8,4 +8,4 @@ create table `a_table_with_a_name_of_sixty_characters_for_the_generated_on` (
   `b` Nullable(String)
 ) engine=MergeTree order by tuple();
 -- data
-alter table `a_table_with_a_name_of_sixty_characters_for_the_generated_on` add constraint `ck_a_table_with_a_name_of_sixty_characte_3a2fa306` check `b` in ('x', 'y');
+alter table `a_table_with_a_name_of_sixty_characters_for_the_generated_on` add constraint `ck_a_table_with_a_name_of_sixty_characte_3a2fa306` check (`b` is null or (`b` in ('x', 'y')));

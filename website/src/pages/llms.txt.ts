@@ -25,6 +25,6 @@ export const GET: APIRoute = ({ site }) => {
     out.push('');
   }
   out.push('## Specification as data', '', ...dataFiles().map((f) => `- [${f}](${abs(`/spec/${f}`)})`), '');
-  out.push('## Optional', '', '- [Source, decisions and fixtures](https://github.com/boligolov/txtab)', '');
+  out.push('## Optional', '', '- [Source and fixtures](https://github.com/boligolov/txtab)', '');
   return new Response(out.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

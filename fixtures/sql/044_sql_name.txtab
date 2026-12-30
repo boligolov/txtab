@@ -1,0 +1,13 @@
+# texttables=1
+# table name=order_items sql-name="order items" primary-key=id description="Lines of orders"
+# column name=id sql-name="Item No" type=long identity=1
+# column name=price title="Price, USD" sql-name="Unit Price" type=decimal(12,2) min=0 description="Without VAT"
+# column name=status sql-name=Status type=string(10) enum=new|done
+# column name=part_of sql-name="Part Of" type=long
+# column name=product type=long
+# unique columns=price,status
+# index columns=part_of
+# foreign-key columns=part_of references=order_items
+# foreign-key columns=product references=products
+# table name=products sql-name=Products primary-key=id
+# column name=id sql-name="Product No" type=long

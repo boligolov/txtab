@@ -6,4 +6,4 @@ create table [orders] (
   primary key ([id])
 );
 -- data
-exec sp_addextendedproperty 'MS_Description', N'Orders of the shop', 'schema', 'dbo', 'table', N'orders';
+exec sp_addextendedproperty 'MS_Description', N'Orders of the shop', 'schema', N'dbo', 'table', N'orders';

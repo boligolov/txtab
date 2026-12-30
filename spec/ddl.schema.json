@@ -27,6 +27,7 @@
         "sql": {"$ref": "#/$defs/sql"},
         "with": {"description": "Parameters the type must have", "type": "array", "items": {"enum": ["length", "precision", "scale", "fraction"]}, "minItems": 1},
         "max": {"description": "Largest value of a parameter for this rule", "type": "object", "minProperties": 1, "additionalProperties": {"type": "integer"}},
+        "text": {"description": "The value is kept as text: the database cannot compare it with a bound", "const": true},
         "key": {"description": "Only for a column that is part of a key or an index", "const": true},
         "note": {"description": "What to report when the rule is used", "type": "string", "minLength": 1}
       }
@@ -34,7 +35,7 @@
     "type": {"oneOf": [{"$ref": "#/$defs/sql"}, {"$ref": "#/$defs/rule"}, {"type": "array", "items": {"$ref": "#/$defs/rule"}, "minItems": 1}]},
     "dialect": {
       "type": "object",
-      "required": ["name", "tested", "quote", "types", "literals", "default_by", "identity", "comments", "keys"],
+      "required": ["name", "tested", "quote", "types", "literals", "default_by", "identity", "comments", "length", "keys"],
       "additionalProperties": false,
       "properties": {
         "name": {"type": "string", "minLength": 1},
@@ -88,9 +89,11 @@
         },
         "after_table": {"description": "What follows the closing parenthesis", "$ref": "#/$defs/sql"},
         "not_null": {"description": "Columns are not null unless their type says so", "type": "object", "required": ["nullable", "except"], "additionalProperties": false, "properties": {"nullable": {"$ref": "#/$defs/sql"}, "except": {"description": "Start of the types that cannot be null", "type": "string"}}},
+        "length": {"description": "The number of characters of a text; not_on: SQL types it is wrong for, a regular expression for the whole type", "type": "object", "required": ["sql"], "additionalProperties": false, "properties": {"sql": {"$ref": "#/$defs/sql"}, "not_on": {"$ref": "#/$defs/sql"}}},
+        "schemas": {"description": "How a table is put in a schema; absent: there are none", "type": "object", "minProperties": 1, "additionalProperties": false, "properties": {"create": {"$ref": "#/$defs/sql"}, "default": {"$ref": "#/$defs/sql"}, "foreign_key": {"description": "Only between tables of one schema", "const": "in one schema"}, "note": {"type": "string", "minLength": 1}}},
         "keys": {
           "type": "object",
-          "required": ["primary_key", "unique", "foreign_key", "index", "check", "on_delete"],
+          "required": ["primary_key", "unique", "foreign_key", "index", "check", "on_delete", "on_update"],
           "additionalProperties": false,
           "properties": {
             "primary_key": {"enum": ["ok", "none"]},
@@ -101,11 +104,14 @@
             "max_bytes": {"description": "Largest key; a character counts as so many bytes", "type": "object", "required": ["total", "character"], "additionalProperties": false, "properties": {"total": {"type": "integer"}, "character": {"type": "integer"}}},
             "index": {"enum": ["after_data", "none"]},
             "check": {"enum": ["in_table", "after_data"]},
+            "check_null": {"description": "A check that is null fails: let a null through", "const": true},
+            "check_not_on": {"description": "Columns that cannot be in a check: numbered ones, and those in a foreign key with such an action", "type": "array", "items": {"enum": ["identity", "on-delete set-null", "on-update cascade", "on-update set-null"]}, "minItems": 1},
             "foreign_key_named": {"description": "The database makes a name that can be too long: give one", "const": true},
             "check_named": {"description": "The same for a check, written inside the column", "const": true},
-            "on_delete_not_on": {"description": "Columns of a foreign key for which the database refuses on delete, or this kind of it", "type": "array", "items": {"enum": ["identity", "set-null: required", "set-default: required without default"]}, "minItems": 1},
-            "one_cascade_path": {"description": "On delete may reach a record in one way only", "const": true},
-            "on_delete": {"type": "array", "items": {"enum": ["restrict", "cascade", "set-null", "set-default"]}}
+            "on_delete_not_on": {"description": "Columns of a foreign key for which the database refuses on delete and on update, or this kind of them", "type": "array", "items": {"enum": ["identity", "set-null: required", "set-default: required without default"]}, "minItems": 1},
+            "one_cascade_path": {"description": "On delete may reach a record in one way only, and so may on update", "const": true},
+            "on_delete": {"type": "array", "items": {"enum": ["restrict", "cascade", "set-null", "set-default"]}},
+            "on_update": {"type": "array", "items": {"enum": ["restrict", "cascade", "set-null", "set-default"]}}
           }
         },
         "warnings": {"description": "To report for every table", "type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1}
