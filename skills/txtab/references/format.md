@@ -40,7 +40,7 @@ Line 1, `table`, `column`, `foreign-key`, `unique`, `index`, `page`: tokens sepa
 | `delim` | both | `comma` `tab` `semicolon` `pipe` or one character. Default: `semicolon` for data in the file, `comma` for a `reference=` file, where it has to be written |
 | `quote` | both | `double` (default) `single` `none` or one character |
 | `null` | both | Null marker, may repeat. Those of a table replace those of line 1 |
-| `name`, `schema`, `description` | `table` | `name` and `schema` are identifiers: `[A-Za-z_][A-Za-z0-9_]*` |
+| `name`, `schema`, `description` | `table` | `name` is an identifier: `[A-Za-z_][A-Za-z0-9_]*`; `schema` is any text |
 | `sql-name` | `table` | The name in a database when it is not `name`. In the file everything uses `name` |
 | `rows` | `table` | Number of records without the header row, a claim |
 | `header` | `table` | `1` (default) or `0`: no header row |

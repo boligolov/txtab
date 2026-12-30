@@ -1,0 +1,8 @@
+# texttables=1
+# table name=t
+# column name=a type=long min=1 max=5 sql-type="postgres int" sql-type="mysql INT unsigned" sql-type="mariadb mediumint(9)" sql-type="mssql smallint" sql-type="oracle number(9)" sql-type="clickhouse UInt8" sql-type="duckdb hugeint" sql-type="sqlite INT"
+# column name=b type=decimal(9,2) min=0.5 sql-type="postgres numeric(20, 4)" sql-type="mysql decimal(20,4)" sql-type="mariadb double" sql-type="mssql numeric(20,4)" sql-type="oracle number(20,4)" sql-type="clickhouse Decimal(20, 4)" sql-type="duckdb decimal(20,4)" sql-type="sqlite decimal(20, 4)"
+# column name=c type=string enum=x|yy len-max=3 sql-type="postgres char(3)" sql-type="mysql char(3)" sql-type="mariadb tinytext" sql-type="mssql varchar(3)" sql-type="oracle varchar2(3)" sql-type="clickhouse String" sql-type="duckdb text" sql-type="sqlite nchar(3)"
+# column name=d type=date min=2020-01-01 sql-type="postgres date" sql-type="mysql date" sql-type="mariadb date" sql-type="mssql date" sql-type="oracle date" sql-type="clickhouse Date" sql-type="duckdb date" sql-type="sqlite date"
+# column name=e type=datetime max=2030-01-01T00:00:00 sql-type="postgres timestamp(0) without time zone" sql-type="mysql datetime" sql-type="mariadb datetime(3)" sql-type="mssql datetime2(0)" sql-type="oracle timestamp(3)" sql-type="clickhouse DateTime64(3)" sql-type="duckdb timestamp"
+# column name=f type=double max=9 sql-type="postgres float8" sql-type="mysql double" sql-type="mariadb double" sql-type="mssql float" sql-type="clickhouse Float64" sql-type="duckdb double" sql-type="sqlite float"

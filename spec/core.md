@@ -239,7 +239,7 @@ id;placed;amount
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `name` | — | Table name: `[A-Za-z_][A-Za-z0-9_]*` (`table-name-invalid`, FAIL), unique in the file (`table-name-duplicate`, FAIL). A table without a name is addressed by its zero-based position. |
-| `schema` | — | The database schema the table is in: `schema=shop`. An identifier like `name` (`table-name-invalid`, FAIL). Not part of the name: keys, notes and pages refer to the table by `name`. |
+| `schema` | — | The database schema the table is in, under its name there: `schema=shop`, `schema="H R"`. Any text but an empty one (`value-invalid`, FAIL). Not part of the name: keys, notes and pages refer to the table by `name`. |
 | `sql-name` | — | The table's name in a database, when it is not its `name`: see [Database names](#database-names) |
 | `description` | — | What the table holds, free text; the table's comment in a database |
 | `rows` | — | Number of data records, not counting the header row: a non-negative integer |

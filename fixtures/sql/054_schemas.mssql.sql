@@ -1,10 +1,10 @@
-if schema_id(N'shop') is null exec('create schema [shop]');
+if schema_id(N'shop') is null exec(N'create schema ' + N'[shop]');
 create table [shop].[orders] (
   [id] bigint identity(1,1) not null,
   [client] bigint,
   primary key ([id])
 );
-if schema_id(N'archive') is null exec('create schema [archive]');
+if schema_id(N'archive') is null exec(N'create schema ' + N'[archive]');
 create table [archive].[orders] (
   [id] bigint not null,
   primary key ([id])

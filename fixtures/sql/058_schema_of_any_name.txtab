@@ -1,0 +1,5 @@
+# texttables=1
+# table name=a schema="H R" primary-key=id description="O'Brien's"
+# column name=id type=int identity=1
+# table name=b schema="O'Brien ы"
+# column name=x type=int description="It's x"

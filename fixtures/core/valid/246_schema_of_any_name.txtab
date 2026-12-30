@@ -1,0 +1,8 @@
+# texttables=1
+# table name=a schema=my-shop
+a
+1
+
+# table name=b schema="H R"
+b
+1

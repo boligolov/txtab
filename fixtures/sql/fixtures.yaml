@@ -209,7 +209,6 @@ error_kinds: []
   exercises:
   - core#database-types
   reported:
-  - postgres
   - clickhouse
   - duckdb
   - sqlite
@@ -507,4 +506,26 @@ error_kinds: []
   - oracle
   - clickhouse
   - duckdb
+  - sqlite
+- id: 056_check_with_sql_type.txtab
+  exercises:
+  - core#database-types
+  - ddl#rules
+  reported:
+  - sqlite
+- id: 057_sql_type_not_to_compare.txtab
+  exercises:
+  - core#database-types
+  - ddl#rules
+  reported:
+  - postgres
+  - oracle
+- id: 058_schema_of_any_name.txtab
+  exercises:
+  - core#tables
+  - ddl#rules
+  schemas: true
+  reported:
+  - oracle
+  - clickhouse
   - sqlite

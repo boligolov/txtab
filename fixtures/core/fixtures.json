@@ -5229,6 +5229,24 @@
    }
   },
   {
+   "id": "valid/246_schema_of_any_name.txtab",
+   "exercises": [
+    "core#tables"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "name": "a"
+     },
+     {
+      "name": "b"
+     }
+    ]
+   }
+  },
+  {
    "id": "invalid/001_kv_no_equals.txtab",
    "exercises": [
     "core#key-value-tokens"
@@ -5879,7 +5897,7 @@
    ],
    "expect": {
     "parse": "fail",
-    "error_kind": "table-name-invalid"
+    "error_kind": "value-invalid"
    }
   },
   {
