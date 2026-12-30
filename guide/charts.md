@@ -1,5 +1,7 @@
 # Charts (`chart`)
 
+> **Still the 0.1 syntax.** This page has not been rewritten for Text Tables 1 yet, and its details may change.
+
 Once columns have types and roles, suggesting how to look at them is one line:
 
 ```

@@ -1,22 +1,33 @@
 # Text Tables — the guide
 
-Plain text tables that describe themselves. These pages are for anyone who works with tables — analysts, data engineers, anyone who opens a `.csv` and wishes it came with a note explaining what's inside. They cover **what you can put in a file, what it means, and why it's worth it**.
+For anyone who works with tables: what you can put in a file, what it means, and how to open it. The guide describes Text Tables 1, a draft.
 
-| Topic | What it gives you |
+**The base.** Four pages cover what most files need.
+
+| Page | What it is about |
 | --- | --- |
-| [Introduction](introduction.md) | The idea in two minutes: context that travels with the data |
-| [File structure](file-structure.md) | How a file is laid out: first line, blocks, tables; choosing a prefix |
-| [First line](first-line.md) | The one line that names the format and the dialect |
-| [System lines](lines.md) | A map of every keyword so you know what you're looking at |
-| [Tables](tables.md) | One table or several; data inline, in a CSV next door, or column by column |
-| [Metadata (`meta-*`)](metadata.md) | Source, author, grain, as-of date, license |
-| [Columns (`column`)](columns.md) | Types, units and money, allowed values, roles, relations, computed columns |
-| [Aggregates (`agg-*`)](aggregates.md) | Totals and counts that ride along — trustworthy without scanning |
-| [SQL (`sql-*`)](sql.md) | Ship the `CREATE TABLE`, the keys and the query with the data |
-| [Notes and links](notes.md) | Leave a remark on a cell, row, column or file; turn values into links |
-| [Charts (`chart`)](charts.md) | Suggest a bar, line or pie over columns you've described |
-| [Archives (`.txtab.zip`)](archive.md) | Zip it, preview the schema without unzipping, store wide tables by column |
-| [Full example](example.md) | One file showing most features at once |
-| [Prior art](prior-art.md) | Where the ideas come from, and how Text Tables compares |
+| [Introduction](introduction.md) | The idea, and a file built up step by step |
+| [Comments and notes](notes.md) | Remarks on a record, a cell, a column, a table |
+| [SQL](sql.md) | The query, the `CREATE TABLE` and the indexes next to the data |
+| [Open it in your tools](tools.md) | pandas, R, DuckDB, Polars, the command line, Excel |
 
-**Building a tool, parser or validator?** The precise rules — required fields, edge cases, the error-code registry — are in [../spec/](../spec/README.md). This guide leaves them out so it stays readable; the spec wins when the two differ.
+**More about the file.**
+
+| Page | What it is about |
+| --- | --- |
+| [File structure](file-structure.md) | The first line, blocks, records, pages |
+| [Columns](columns.md) | Types, units and money, nulls |
+| [Tables](tables.md) | Several tables, keys, CSV files you can't change |
+| [Metadata](metadata.md) | Source, dates, what one row is |
+
+**Extras.** Optional additions; a program that doesn't know them reads the file all the same.
+
+| Page | What it is about |
+| --- | --- |
+| [Totals and roles](aggregates.md) | Sums and counts written in the file; what each column is for |
+| [Allowed values and other notations](values.md) | Constraints, `31.12.2026` and `1 234,56`, sizes |
+| [Links](links.md), [charts](charts.md), [archives](archive.md) | Still in the 0.1 syntax, to be rewritten |
+
+There is also a [full example](example.md), and a page on [prior art](prior-art.md).
+
+**Building a tool?** The exact rules are in the [specification](../spec/README.md); it wins where the two differ.

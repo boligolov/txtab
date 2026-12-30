@@ -1,0 +1,49 @@
+# Open it in your tools
+
+A Text Tables file with one table is a CSV with `#` lines in it. Tell your tool two things: skip lines that start with `#`, and use `;` as the delimiter. The first is off by default almost everywhere, and most tools expect a comma.
+
+| Tool | How |
+| --- | --- |
+| pandas | `pd.read_csv("orders.txtab", sep=";", comment="#")` |
+| Polars | `pl.read_csv("orders.txtab", separator=";", comment_prefix="#")` |
+| DuckDB | `SELECT * FROM read_csv('orders.txtab', delim=';', comment='#', header=true)` |
+| R | `read.csv("orders.txtab", sep=";", comment.char="#")` |
+| Command line | `grep -vE '^#( \|$)' orders.txtab` |
+
+If the first line names another delimiter, such as `delim=comma`, use that one.
+
+These tools see the rows and nothing else. Types, notes and SQL stay in the file for you and for programs that know Text Tables.
+
+## Tools without comments
+
+Excel, LibreOffice, PostgreSQL `COPY` and Python's `csv` module can't skip `#` lines. Either remove them first:
+
+```bash
+grep -vE '^#( |$)' orders.txtab > orders.csv
+```
+
+or, if the tool can skip a number of lines at the top, skip the lines above the header row. That works only when no notes stand between the records.
+
+## Several tables
+
+These tools would read a file with several tables as one long table. Use one file per table if people will open it without a Text Tables reader, or keep the tables in CSV files and [describe them from outside](tables.md#data-in-a-file-next-to-it).
+
+## Writing a file
+
+Write the first line and your remarks, then let your tool append the rows:
+
+```python
+with open("orders.txtab", "w", encoding="utf-8", newline="") as f:
+    f.write("# texttables=1\n")
+    f.write("# note November snapshot; refunds are processed separately\n")
+    df.to_csv(f, sep=";", index=False)
+```
+
+Two things to watch:
+
+- **Line breaks inside values.** One record is one line, so replace them first, or write them as `\n` and add [`escape=backslash`](columns.md#line-breaks-in-values) to the column.
+- **Values with `#`.** Put them in quotes, or a tool that skips comments may cut the row at the `#`. In pandas, `quoting=csv.QUOTE_NONNUMERIC` quotes every text.
+
+## Programs that know Text Tables
+
+There are parsers in Go, Python and TypeScript. They still read the previous version, 0.1, and will move to Text Tables 1.

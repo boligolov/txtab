@@ -1,5 +1,7 @@
 # Archives (`.txtab.zip`)
 
+> **Still the 0.1 syntax.** This page has not been rewritten for Text Tables 1 yet, and its details may change.
+
 Zip a Text Tables file and it stays the same file — just smaller, and able to carry the data files it describes.
 
 ```

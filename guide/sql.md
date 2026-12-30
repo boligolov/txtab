@@ -1,46 +1,61 @@
-# SQL (`sql-*`)
+# SQL
 
-A file can carry the SQL that goes with it — the `CREATE TABLE`, the keys and indexes, the query that produced the data. Ship the data and the recipe together.
+Data often comes from a database and often goes into one. Keep the SQL for both next to the rows.
 
 ```
+# texttables=1
+# table name=orders primary-key=id
+# column name=id type=long
+# column name=amount type=decimal unit=USD
+# sql-dql postgres SELECT id, customer_id, amount FROM shop.orders WHERE placed >= '2026-11-01'
 # sql-pre-data postgres CREATE TABLE orders (id bigint PRIMARY KEY, customer_id bigint, amount numeric(12,2))
-# sql-post-data postgres ALTER TABLE orders ADD FOREIGN KEY (customer_id) REFERENCES customers(id)
-# sql-post-data postgres CREATE INDEX orders_customer ON orders(customer_id)
-# sql-dql postgres SELECT * FROM orders WHERE created_at >= '2026-10-01'
+# sql-post-data postgres CREATE INDEX orders_customer ON orders (customer_id)
+id;customer_id;amount
+1;7;500.00
+2;8;550.50
 ```
 
-## Before and after the data
+| Line | What goes there |
+| --- | --- |
+| `sql-dql` | Queries to keep: where the data came from, examples of use |
+| `sql-pre-data` | What must exist before the rows are loaded: tables, schemas, types |
+| `sql-post-data` | What is better added after: indexes, foreign keys, constraints |
 
-The split is the one `pg_dump` uses:
+After the keyword comes the database, then the statement as you would type it. Nothing is quoted or escaped. One line holds one statement.
 
-- **`sql-pre-data`** — what must exist before rows go in: tables, schemas, types, extensions.
-- **`sql-post-data`** — what is better added after: indexes, primary and foreign keys, constraints, triggers.
-- **`sql-dql`** — queries kept for the record. Never run.
+## Where the data came from
 
-Loading goes: every `sql-pre-data` in file order → the data → every `sql-post-data` in file order. That's faster (indexes are built once) and order-proof: a foreign key from `orders` to `customers` can sit in the `orders` block even though `customers` comes later in the file.
+A `sql-dql` line is the shortest answer to "how did you get this?". Whoever receives the file can run the query again, check the filter, or change the dates. It never takes part in loading the data.
 
-## Dialects
+## Before and after
 
-The first word after the keyword is always the database: `postgres`, `mysql`, `clickhouse`, `sqlite`, `duckdb`, `mssql`, `oracle`, `snowflake`, `bigquery`, … — or `ansi` for standard SQL. Add a version when it matters: `postgres-17`, `mysql-8.4`. Ship the same table for several databases side by side; each consumer takes theirs.
+The split is the one `pg_dump` uses, for two reasons:
 
-```bash
-txtab sql postgres data.txtab | psql
-txtab sql postgres --section post-data data.txtab
+- Loading rows into a table without indexes is faster.
+- A foreign key can be written with its table, even if the table it points at comes later in the file. All `sql-post-data` lines run after all the data is loaded.
+
+The order is: every `sql-pre-data` line from top to bottom, the data, every `sql-post-data` line from top to bottom. SQL above the first `# table` line belongs to the whole file, such as `CREATE SCHEMA`.
+
+## Several databases
+
+Write a line for each. A program takes the ones for its database:
+
+```
+# sql-pre-data postgres CREATE TABLE orders (id bigint PRIMARY KEY, amount numeric(12,2))
+# sql-pre-data mysql CREATE TABLE orders (id BIGINT PRIMARY KEY, amount DECIMAL(12,2))
+# sql-pre-data clickhouse CREATE TABLE orders (id Int64, amount Decimal(12,2)) ENGINE = MergeTree ORDER BY id
 ```
 
-Tools only print SQL; they never connect to your database. One line holds one statement.
+Known names: `ansi` (standard SQL), `postgres`, `mysql`, `mariadb`, `sqlite`, `duckdb`, `mssql`, `oracle`, `db2`, `clickhouse`, `snowflake`, `bigquery`, `databricks`. Add a version when it matters: `postgres-17`. Another name works too, with a warning.
 
-## Long scripts: `reference=`
+## Long scripts
 
-A stored procedure or a fifty-statement migration doesn't belong on one line. Put it in a `.sql` file next to the data and point at it:
+Put them in a file next to the data:
 
 ```
 # sql-pre-data postgres reference=schema.sql
-# sql-post-data postgres reference=indexes.sql
 ```
 
-The script runs where its line stands, in the same order as inline statements, and it can be as long and multi-line as you like. It's plain UTF-8 SQL in the line's dialect. If the file is missing, tools warn and skip that line — the data and everything else still read fine. In a `.txtab.zip`, ship the `.sql` file inside the archive.
+## Nobody runs it for you
 
-## SQL in the file block
-
-Statements before the first table belong to the whole file — `CREATE SCHEMA`, `CREATE EXTENSION`. Statements in a table block belong to that table.
+A program that reads the file never runs the SQL in it, and other tools run it only when you ask. Read the SQL in a file from someone else before you run it, like any script.

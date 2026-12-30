@@ -1,31 +1,50 @@
-# Aggregates (`agg-*`)
+# Totals and roles
 
-Here's the quiet superpower. An `agg-*` line carries a pre-computed statistic for the whole table — one value per column, written like a CSV row so it lines up under the columns it describes:
+An extra: a program that doesn't know these lines and keys skips them. The exact rules: [analytics](../spec/analytics.md).
+
+## Totals
 
 ```
-# agg-count-nonnull ,98,100
-# agg-sum ,,154280.50
-# agg-avg ,,1542.81
+# texttables=1
+# table name=orders rows=3
+# column name=amount type=decimal unit=USD
+# agg-count-nonnull 3;3;2
+# agg-sum ;;1050.50
+id;region;amount
+1;north;500.00
+2;south;550.50
+3;south;
 ```
 
-Column 2 has 98 non-null values, column 3 has 100; column 3 sums to 154,280.50 and averages 1,542.81. Empty slots mean "no aggregate here".
+An `# agg-` line holds one value for each column, in the order of the columns. Here `amount` has 2 values, and they add up to 1050.50. An empty place says nothing.
 
-**Why it matters:** the total is a *fact written in the file*. Paste the first 50 rows of a million-row table into a chat with a model, or open them in a preview — `agg-sum` still tells the truth about all the rows. The slice you see can't mislead you about the whole.
+The totals are for all the records. Someone who sees only the first fifty rows, in a preview or in a chat with a model, still has the right sum.
 
-## The aggregates
+| Line | For |
+| --- | --- |
+| `agg-count-nonnull`, `agg-count-null`, `agg-count-distinct` | any column |
+| `agg-sum`, `agg-avg` | numbers |
+| `agg-min`, `agg-max` | numbers and dates |
 
-| Keyword | Meaning | For |
-| --- | --- | --- |
-| `agg-count-nonnull` | how many values aren't null | any column |
-| `agg-count-null` | how many are null | any column |
-| `agg-count-distinct` | how many distinct values | any column |
-| `agg-sum` | total | numbers |
-| `agg-avg` | mean | numbers |
-| `agg-min` / `agg-max` | smallest / largest | numbers |
-| `agg-len-min` / `agg-len-max` | shortest / longest length | strings |
+A program that changes the records recomputes the totals or drops them. Money in different currencies has no total: leave the place empty.
 
-Nulls sit out, as in SQL. Money in mixed currencies gets no total — the slot stays empty.
+## What a column is for
 
-## The file speaks for its own rows
+```
+# column name=order_id type=long role=id
+# column name=region type=string role=dimension
+# column name=amount type=decimal role=measure agg=sum
+# column name=balance type=decimal role=measure agg=avg
+# column name=placed type=date role=time
+```
 
-Aggregates always describe exactly the rows the table declares. If a tool cuts a table down — the first 1,000 rows, a filter — and writes a new file, it recomputes the aggregates for those rows (or drops them) and sets `rows=` to match. A file never carries totals of some *other*, bigger dataset.
+| `role` | What you do with it |
+| --- | --- |
+| `id` | count it, join on it, never add it up |
+| `dimension` | group and filter by it |
+| `measure` | combine it as `agg` says |
+| `time` | follow it over time |
+
+`agg` says how a measure combines: `sum` for revenue, `avg` for a balance, `min` or `max` for extremes, `none` for ratios and percentages. Without `agg`, don't assume a sum.
+
+`order=asc` or `order=desc` says that the records are sorted by this column.

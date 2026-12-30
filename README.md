@@ -1,46 +1,65 @@
 # Text Tables
 
-**Plain text tables that describe themselves.**
+**Plain text tables that carry their own notes and SQL.**
 
-Text Tables (`.txtab`) is a text format for tables: ordinary CSV/TSV rows plus system lines that carry what the rows alone can't — column types and units, what a row means, summary statistics, SQL to recreate the table, and notes. One file can hold one table or several. A single-table file stays readable by any CSV/TSV tool that skips comment lines.
+A Text Tables file (`.txtab`) is a CSV with a few extra lines that start with `#`. They say what the rows alone can't: what a column means, what someone noticed about a record, which query the data came from.
 
 ```
-# texttables=0.1 delim=comma
-# meta-source crm export
-# table name=orders rows=2
-# column name=id type=long role=id
-# column name=amount type=decimal unit=USD role=measure agg=sum
-# agg-sum ,1050.50
-id,amount
-1,500.00
-2,550.50
+# texttables=1
+# meta-source shop database
+# meta-grain one row per order
+# table name=orders primary-key=id
+# column name=id type=long
+# column name=placed type=date
+# column name=amount type=decimal unit=USD
+# column name=customer type=string
+# note col=amount Empty until the invoice is issued
+# sql-dql postgres SELECT id, placed, amount, customer FROM orders WHERE placed >= '2026-10-30'
+id;placed;amount;customer
+1;2026-10-30;500.00;Smith, Ann
+2;2026-10-31;550.50;Lee, Bo
+# note Paid twice, refund pending
+3;2026-11-01;;Doe, Jo
 ```
 
-- The first line names the format and holds the global settings (delimiter, quote, null marker, encoding); everything before its first space (`#` here) is the file's system prefix.
-- A table can override any global setting on its own `table` line; what it doesn't set comes from the first line.
-- Every system line is `<prefix> <keyword> <payload>`; comments are `<prefix> -- text`.
-- Each table starts with `table` and declares its own row count; data can live inline, in an external CSV/TSV file, or column by column inside a `.txtab.zip` archive.
+- **Plain text.** Open it in any editor, write it by hand, compare versions in git. There is nothing to install.
+- **Comments that stay with the data.** `# note` is a remark in ordinary words. Put it under a record and it is about that record; give it an address and a program knows the exact cell.
+- **SQL next to the rows.** The query behind the data, the `CREATE TABLE` that recreates it, the indexes to add afterwards, for each database you use.
+
+Everything else is optional: column types and units, several tables in one file, descriptions of CSV files you can't change, totals, constraints.
+
+## It opens in the tools you have
+
+Tools that can skip `#` lines read a file with one table as an ordinary CSV:
+
+```python
+pd.read_csv("orders.txtab", sep=";", comment="#")
+```
+
+The same goes for R, Polars, DuckDB and `grep`: see [Open it in your tools](guide/tools.md).
+
+## Status
+
+Draft. **Text Tables 1**, described here, in the [guide](guide/README.md) and in the [core specification](spec/core.md), is a smaller and simpler format than 0.1. The tools have not moved yet: the parsers in Go, Python and TypeScript, the [playground](https://texttables.dev/playground/), the `txtab` command and the agent skill still read and write 0.1.
 
 | | |
 | --- | --- |
-| Status | Draft 0.1 |
-| Extensions | `.txtab`, `.txtab.zip` |
-| MIME types | `text/txtab`, `application/txtab+zip` |
-| CLI | `txtab` |
+| File extension | `.txtab` |
+| MIME type | `text/txtab` |
 
 ## Where things are
 
 | Path | What |
 | --- | --- |
-| [guide/](guide/README.md) | Guide for people who work with tables (draft) |
-| [spec/](spec/README.md) | Normative specification for tool builders (draft) |
-| [fixtures/](fixtures/README.md) | Shared test corpus: every implementation must pass it |
-| [skills/txtab/](skills/txtab/SKILL.md) | Agent skill for reading and writing Text Tables |
-| [website/](website/README.md) | texttables.dev, with the TypeScript parser behind the playground |
+| [guide/](guide/README.md) | Guide for people who work with tables |
+| [spec/](spec/README.md) | Specification for people who build tools: the [core](spec/core.md) on one page, and its [vocabulary as data](spec/core.json) |
+| [fixtures/](fixtures/README.md) | Test files with expected results: [core](fixtures/core/README.md), [extensions](fixtures/extensions/README.md), and the 0.1 corpus |
+| [skills/txtab/](skills/txtab/SKILL.md) | Agent skill for reading and writing Text Tables (0.1) |
+| [website/](website/README.md) | texttables.dev, with the TypeScript parser behind the playground (0.1) |
 
 ## Prior work
 
-Text Tables is a new take on [ExCSV](https://github.com/boligolov/excsv) 0.6 (Extended Comma-Separated Values), which is now closed and read-only. It is a new product, not a version of ExCSV: parsers do not read ExCSV files. ExCSV in turn built on Astropy ECSV, InfluxDB Annotated CSV, MetaCSV, CSVW, CSVY and Frictionless Table Schema.
+Text Tables is a new take on [ExCSV](https://github.com/boligolov/excsv) 0.6 (Extended Comma-Separated Values), which is now closed and read-only. It is a new product, not a version of ExCSV: parsers do not read ExCSV files. The guide lists [where the other ideas come from](guide/prior-art.md).
 
 ## License
 

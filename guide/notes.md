@@ -1,50 +1,79 @@
-# Notes and links
+# Comments and notes
 
-Data rarely comes without remarks: "this refund is still pending", "these emails were never validated", "Q1 numbers are preliminary". Text Tables lets you pin them to exactly what they're about — without touching the data.
-
-## `note`
+There are two kinds of remarks.
 
 ```
-# note key=1042 col=amount author=alex@example.com text="Refund pending, see ticket 1234"
-# note col=email text="Addresses imported from the old CRM were never validated"
-# note key=1042 text="Test order, exclude from the report"
-# note text="Numbers are preliminary until the audit closes"
+# -- made by the nightly export, don't edit by hand
+# note November snapshot; refunds are processed separately
 ```
 
-| You give | The note is about |
+- `# --` is a **comment**: a remark about the text of the file. A program may drop it when it rewrites the file.
+- `# note` is a **note**: a remark about the data. It stays with the data when a program sorts, filters or rewrites the table.
+
+If you would miss the remark after someone else saved the file, write a note.
+
+## Writing a note
+
+Write `# note` and then the text: no quotes, no escaping, to the end of the line. Where the note stands says what it is about:
+
+```
+# texttables=1
+# note November snapshot
+# table name=orders primary-key=id
+# note Test orders are excluded
+# column name=id type=long
+id;status;amount
+1001;completed;500.00
+# note Paid twice, refund pending
+1002;pending;99.00
+```
+
+| Where | It is about |
 | --- | --- |
-| a row (`key=` or `row=`) and `col=` | one cell |
-| `col=` only | a column |
-| a row only | a row |
-| nothing, in a table block | the table |
-| nothing, in the file block | the whole file |
+| Above the first `# table` line | the file |
+| Below a `# table` line, before the records | that table |
+| Under a record | that record |
 
-`key=` finds the row by its id (the column with `role=id`), so the note stays on the right row after sorting or filtering — even by tools that know nothing about Text Tables. `row=` counts rows from zero and only works while the order doesn't change. Prefer `key=`.
+## Pointing at something
 
-Notes are flat: no threads, no replies, no "resolved". They're for the handful of remarks a person actually leaves — a per-row status belongs in a column.
-
-## `link=` on a column
+To be more exact, put an address before the text:
 
 ```
-# column name=order_id type=long role=id link="https://crm.example.com/orders/{$}"
-# column name=customer type=string link="https://crm.example.com/c/{customer_id}"
-# column name=homepage type=string link="{$}"
+# note col=amount Without VAT
+# note key=1002 Customer asked to delay the shipment
+# note key=1002 col=status author=ann Awaiting payment confirmation
 ```
 
-Every value becomes a link. `{$}` is the cell's own value, `{name}` another column's value in the same row. The cell still shows its value; the link only says where it points.
+| Key | Points at |
+| --- | --- |
+| `col=` | a column, by its name |
+| `key=` | a record, by its primary key |
+| `row=` | a record, by its number, counting from zero |
 
-## `link` on one cell
+`col=` alone is about the column. With a record it is about one cell. Under a record, `col=` is enough: `# note col=amount Converted by hand` is about the amount right above it.
+
+Prefer `key=` to `row=`. It finds the record after the table is sorted or filtered, while a number is right only until the order changes. It needs a [`primary-key`](tables.md#keys) on the `# table` line.
+
+You can also say who and when: `author=ann created=2026-11-03`.
+
+## Good to know
+
+- **A note can't break a file.** If its address leads nowhere, a program warns and keeps the note.
+- If your text itself starts like an address, put `--` before it: `# note -- key=value pairs are not supported`.
+- Several notes can be about the same thing. They keep their order.
+- One note is one line.
+- A few tools can only skip a fixed number of lines at the top of a file. For them, keep notes above the data and use `key=`. See [Open it in your tools](tools.md).
+- A status that every record has is a column. Notes are for the exceptions.
+
+## Notes on a file you can't change
+
+Notes also work for a CSV that lies next to the `.txtab` file. The CSV stays untouched, and your remarks go into the file that describes it:
 
 ```
-# link key=1003 col=invoice href="https://billing.example.com/inv/A-77"
+# texttables=1
+# table name=orders reference=orders.csv delim=comma primary-key=id
+# column name=id type=long
+# note key=1042 col=amount Differs from the invoice, ask the vendor
 ```
 
-For the one-off link that doesn't follow the column's pattern.
-
-## Safety
-
-Links from someone else's file are untrusted. Tools never open them on their own, and only `http`, `https` and `mailto` links are shown as links — after the template is filled in, so a value like `javascript:…` can't sneak through `link="{$}"`.
-
-## Reviewing data you can't change
-
-Notes and links work in a `.txtab` that describes an external CSV with `reference=`. That's the cleanest way to review a file you aren't allowed to edit: the CSV stays untouched, the remarks travel next to it.
+More about this: [Tables](tables.md#data-in-a-file-next-to-it).
