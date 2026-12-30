@@ -44,6 +44,19 @@ Two things to watch:
 - **Line breaks inside values.** One record is one line, so replace them first, or write them as `\n` and add [`escape=backslash`](columns.md#line-breaks-in-values) to the column.
 - **Values with `#`.** Put them in quotes, or a tool that skips comments may cut the row at the `#`. In pandas, `quoting=csv.QUOTE_NONNUMERIC` quotes every text.
 
+## Checking that nothing changed
+
+For a backup, or a file you send to someone, keep a checksum next to it. Text Tables has nothing of its own for this: the usual checksum files work.
+
+```bash
+sha256sum orders.txtab orders.csv > orders.txtab.sha256
+sha256sum -c orders.txtab.sha256
+```
+
+The first command writes the file, the second one checks it. Include the CSV files that the `.txtab` file describes: its own checksum says nothing about them. On a Mac the command is `shasum -a 256`.
+
+Any edit changes the checksum, a new note too. Write it again after you change something on purpose.
+
 ## Programs that know Text Tables
 
 There are parsers in Go, Python and TypeScript. They still read the previous version, 0.1, and will move to Text Tables 1.
