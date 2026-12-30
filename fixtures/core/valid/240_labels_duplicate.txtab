@@ -1,0 +1,6 @@
+# texttables=1
+# column name=s type=int
+# value col=s 1 Old
+# value col=s 1 New
+s
+1

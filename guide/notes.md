@@ -7,10 +7,10 @@ There are two kinds of remarks.
 # note November snapshot; refunds are processed separately
 ```
 
-- `# --` is a **comment**: a remark about the text of the file. A program may drop it when it rewrites the file.
-- `# note` is a **note**: a remark about the data. It stays with the data when a program sorts, filters or rewrites the table.
+- `# --` is a **comment**: a remark about the text of the file. It is for whoever opens the file, and stays next to the line it was written for.
+- `# note` is a **note**: a remark about the data. A program knows what it is about, can show it next to that cell, and moves it with the record when it sorts the table.
 
-If you would miss the remark after someone else saved the file, write a note.
+Both survive when a program saves the file. Ask yourself what the remark is about: the file as a text, or the data in it.
 
 ## Writing a note
 
@@ -61,7 +61,7 @@ You can also say who and when: `author=ann created=2026-11-03`.
 - **A note can't break a file.** If its address leads nowhere, a program warns and keeps the note.
 - If your text itself starts like an address, put `--` before it: `# note -- key=value pairs are not supported`.
 - Several notes can be about the same thing. They keep their order.
-- One note is one line.
+- One note is one line. For a longer text write several in a row: they are read as paragraphs.
 - A few tools can only skip a fixed number of lines at the top of a file. For them, keep notes above the data and use `key=`. See [Open it in your tools](tools.md).
 - A status that every record has is a column. Notes are for the exceptions.
 

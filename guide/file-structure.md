@@ -35,6 +35,7 @@ Values with spaces go in double quotes, here and on every line made of `key=valu
 | Keyword | What it is | More |
 | --- | --- | --- |
 | `--` | A comment | [Comments and notes](notes.md) |
+| `value` | What a code in a column means | [Columns](columns.md#what-codes-mean) |
 | `note` | A remark about the data | [Comments and notes](notes.md) |
 | `sql-dql`, `sql-pre-data`, `sql-post-data` | SQL | [SQL](sql.md) |
 | `meta-…` | Source, dates and other facts | [Metadata](metadata.md) |

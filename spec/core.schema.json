@@ -533,9 +533,10 @@
             "text",
             "a record",
             "keys, then text",
-            "dialect, then text"
+            "dialect, then text",
+            "column and value, then text"
           ],
-          "description": "tokens: key=value by tokenizer; text: raw to the end of the line; a record: fields in the table's dialect; keys, then text: tokens of keys, then raw text; dialect, then text: a SQL dialect, then raw text"
+          "description": "tokens: key=value by tokenizer; text: raw to the end of the line; a record: fields in the table's dialect; keys, then text: tokens of keys, then raw text; dialect, then text: a SQL dialect, then raw text; column and value, then text: col=, a value, then raw text"
         },
         "example": {
           "type": "string",

@@ -1,0 +1,7 @@
+# texttables=1
+# column name=s type=string
+# value col=s "in progress" Being packed
+# value col=s "" Not asked
+# value col=s "a""b"   "quoted" label 
+s;x
+;1

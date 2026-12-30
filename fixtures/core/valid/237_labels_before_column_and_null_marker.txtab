@@ -1,0 +1,7 @@
+# texttables=1
+# table name=t
+# value col=s 99 Refused to answer
+# column name=s type=int null=99
+s
+99
+1

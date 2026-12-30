@@ -1,0 +1,7 @@
+# texttables=1
+# column name=status type=byte enum=1|2|9
+# value col=status 1 New
+# value col=status 2 In progress
+# value col=status 9 Closed, see the note on refunds
+id;status
+1;9

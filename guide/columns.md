@@ -75,6 +75,17 @@ With types, sizes and these keys the description is enough to create the table i
 
 A wrong value doesn't make the file unreadable. A program that checks files reports it. Bounds and patterns: [allowed values](values.md).
 
+## What codes mean
+
+```
+# column name=status type=byte enum=1|2|9
+# value col=status 1 New
+# value col=status 2 In progress
+# value col=status 9 Closed
+```
+
+One line for each code: the column, the value, and its meaning in your words. The data keeps the codes; a program can show the words. If the value has spaces, quote it: `# value col=status "in progress" Being packed`.
+
 ## Units and money
 
 | You write | It means |

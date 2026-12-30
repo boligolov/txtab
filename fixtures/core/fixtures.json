@@ -1,5 +1,6 @@
 {
  "error_kinds": [
+  "label-malformed",
   "constraint-violation",
   "type-mismatch",
   "columns-unresolved",
@@ -4966,6 +4967,139 @@
    }
   },
   {
+   "id": "valid/235_labels_page_example.txtab",
+   "exercises": [
+    "core#value-labels"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "labels": {
+       "status": {
+        "1": "New",
+        "2": "In progress",
+        "9": "Closed, see the note on refunds"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/236_labels_quoted_value.txtab",
+   "exercises": [
+    "core#value-labels"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "labels": {
+       "s": {
+        "in progress": "Being packed",
+        "": "Not asked",
+        "a\"b": "\"quoted\" label"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/237_labels_before_column_and_null_marker.txtab",
+   "exercises": [
+    "core#value-labels",
+    "core#null"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [],
+    "tables": [
+     {
+      "labels": {
+       "s": {
+        "99": "Refused to answer"
+       }
+      },
+      "records": {
+       "0": [
+        null
+       ],
+       "1": [
+        "1"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/238_labels_malformed.txtab",
+   "exercises": [
+    "core#value-labels"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "label-malformed",
+     "label-malformed",
+     "label-malformed",
+     "label-malformed",
+     "label-malformed",
+     "label-malformed",
+     "label-malformed"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "labels": {}
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/239_labels_unresolved.txtab",
+   "exercises": [
+    "core#value-labels"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "columns-unresolved"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "labels": {}
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/240_labels_duplicate.txtab",
+   "exercises": [
+    "core#value-labels"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "key-duplicate"
+    ],
+    "tables": [
+     {
+      "labels": {
+       "s": {
+        "1": "New"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
    "id": "invalid/001_kv_no_equals.txtab",
    "exercises": [
     "core#key-value-tokens"
@@ -5638,6 +5772,28 @@
    "expect": {
     "parse": "fail",
     "error_kind": "encoding-invalid-bytes"
+   }
+  },
+  {
+   "id": "invalid/068_label_in_file_block.txtab",
+   "exercises": [
+    "core#value-labels",
+    "core#structure"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "column-in-file-block"
+   }
+  },
+  {
+   "id": "invalid/069_label_after_data.txtab",
+   "exercises": [
+    "core#value-labels",
+    "core#data"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "directive-after-data"
    }
   },
   {

@@ -47,7 +47,7 @@ Two YAML documents, as in the 0.1 corpus: `{error_kinds: [...]}`, which **MUST**
 | `parse`, `error_kind` | `ok` or `fail`; with `fail`, the one FAIL code |
 | `warnings` | WARN codes as a multiset, in any order; `[]` means none |
 | `verify` | `fail` when a validator fails the file: a WARN it escalates (`rows-mismatch`, `delim-missing`, `page-mismatch` …) or a code in `verify_errors`; absent means the same as `parse` |
-| `verify_errors` | Codes only a validator reports (`primary-key-violation`); absent means none |
+| `verify_errors` | Codes only a validator reports (`primary-key-violation`, `constraint-violation`, `type-mismatch`), one per report; absent means none |
 | `superseded_by` | The entry that replaces an obsolete fixture; runners skip an entry that has it |
 | `version` | The `texttables=` value as written |
 | `first_line` | Spot checks of first-line values **as written**: `delim: tab`; the list key `null` as a list: `null: [NULL]` |
@@ -66,7 +66,9 @@ Two YAML documents, as in the 0.1 corpus: `{error_kinds: [...]}`, which **MUST**
 | `bindings` | `{column name: header position}`, or `null` for a column bound to no cell |
 | `attrs` | `{column name: {attribute: value}}`, values as written after token unquoting; the list keys `null`, `true`, `false` as lists |
 | `primary_key` | Column names as declared; `null` when absent or unresolved |
-| `foreign_keys` | Resolved foreign keys `{columns, table, target}`, from `references=` and `foreign-key` lines, in any order; unresolved ones are left out |
+| `foreign_keys` | Resolved foreign keys `{columns, table, target}`, with `on_delete` when written, from `references=` and `foreign-key` lines, in any order; unresolved ones are left out |
+| `unique`, `index` | The resolved `unique` and `index` lines: lists of column names, in file order |
+| `labels` | `{column name: {value: label}}` from `value` lines |
 | `meta` | The table's own `meta-*` (for the implicit table: the file block's); `{}` means none |
 
 ## Checks

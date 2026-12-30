@@ -1,0 +1,11 @@
+# texttables=1
+# column name=s type=int
+# value
+# value s 1 New
+# value col=s
+# value col=s 1
+# value col=s "1 New
+# value col=s "1"New
+# value col=s-x 1 New
+s
+1

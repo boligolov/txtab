@@ -117,7 +117,8 @@ The first line, `table`, `column`, `foreign-key`, `unique`, `index` and `page` l
 
 - A **system line** starts with `#` followed by a space, or is exactly `#`. A line that starts with `#` followed by any other character is not a system line: `#id,name` is a record.
 - The keyword is the first token after `# `: `[a-z][a-z0-9-]*`. Anything else, other than `--`, is `keyword-malformed` (FAIL).
-- `# --` starts a comment, a remark for whoever reads the file as text; one that should stay with the data is a [note](#notes); `#` alone, or followed only by spaces, is an empty comment. Comments **MAY** appear anywhere after line 1. Readers ignore them; tools **MAY** drop them when rewriting a file.
+- `# --` starts a comment, a remark about the text of the file for whoever opens it; a remark about the data is a [note](#notes). `#` alone, or followed only by spaces, is an empty comment. Comments **MAY** appear anywhere after line 1. Readers ignore them.
+- **Comments are kept.** A tool that rewrites a file **MUST** keep its comments and unknown lines. In a block a comment belongs to the line below it, in the data to the record above it: it moves with that line, and is dropped only with it.
 
 | Keyword | Payload | Where |
 | --- | --- | --- |
@@ -125,6 +126,7 @@ The first line, `table`, `column`, `foreign-key`, `unique`, `index` and `page` l
 | `column` | key-value | table block |
 | `foreign-key`, `unique`, `index` | key-value | table block, see [Keys](#keys) |
 | `meta-<key>` | text to end of line | file block or table block |
+| `value` | a column, a value, then its label | table block, see [Value labels](#value-labels) |
 | `note` | address, then text | file block, table block or data, see [Notes](#notes) |
 | `sql-pre-data`, `sql-post-data`, `sql-dql` | dialect, then SQL | file block or table block, see [SQL](#sql) |
 | `page` | key-value | data, see [Pages](#pages) |
@@ -144,7 +146,7 @@ table …           more tables
 - Empty lines in a block, that is before the first record of the file or of a table, are skipped. Anywhere else an empty line is a record.
 - `# table` starts a table. The system lines after it, up to its data, are its **table block**.
 - **A file without `# table` lines** has one table, provided it has data: the file block is also the table block, and `column` lines in it describe that table. To give that table a `name`, `rows`, `header=0`, a `primary-key` or a dialect of its own, write a `# table` line.
-- In a file with `# table` lines, a `column`, `foreign-key`, `unique` or `index` line before the first of them is `column-in-file-block` (FAIL), and a record before the first of them is `data-in-file-block` (FAIL).
+- In a file with `# table` lines, a `column`, `value`, `foreign-key`, `unique` or `index` line before the first of them is `column-in-file-block` (FAIL), and a record before the first of them is `data-in-file-block` (FAIL).
 - `meta-*` in the file block describe the file; in a table block, that table. A table inherits nothing from the file block.
 
 ## Data
@@ -238,7 +240,7 @@ id;placed;amount
 | --- | --- | --- |
 | `name` | — | Table name: `[A-Za-z_][A-Za-z0-9_]*` (`table-name-invalid`, FAIL), unique in the file (`table-name-duplicate`, FAIL). A table without a name is addressed by its zero-based position. |
 | `schema` | — | The database schema the table is in: `schema=shop`. An identifier like `name` (`table-name-invalid`, FAIL). Not part of the name: keys, notes and pages refer to the table by `name`. |
-| `description` | — | What the table holds, free text |
+| `description` | — | What the table holds, free text; the table's comment in a database |
 | `rows` | — | Number of data records, not counting the header row: a non-negative integer |
 | `header` | `1` | `1`: the data starts with a header row; `0`: it does not. Anything else is `value-invalid` (FAIL). |
 | `primary-key` | — | Columns whose values identify a record, comma-separated: see [Keys](#keys) |
@@ -288,7 +290,7 @@ A first-line key (`texttables`, `tables`) on a `# table` line is `key-misplaced`
 | --- | --- |
 | `name` | Identifier: `[A-Za-z_][A-Za-z0-9_]*` (`column-name-invalid`, FAIL). **MUST** with `header=1` (`column-missing-name`, FAIL). |
 | `title` | The header cell's text when it is not a valid `name`: `title="Сумма, руб."` |
-| `description` | Free text |
+| `description` | What the column means, free text. A tool that creates a table in a database writes it as the column's comment there. |
 | `type` | One of the [types](#types), with its size where it has one: `decimal(12,2)`. **SHOULD** be set. Any other value is `type-unknown` (WARN): the column has no type. |
 | `unsigned` | `1`: no negative values, see [Types](#types) |
 | `required`, `unique`, `enum` | What the values may be, see [Constraints](#constraints) |
@@ -353,6 +355,20 @@ Dates and numbers in other notations — `31.12.2026`, `1 234,56` — are descri
 - A reader never rejects a file or changes a value because of them. A validator reports `constraint-violation`, once per column and attribute.
 - The columns of a `primary-key` are not null and unique together without `required` and `unique`.
 - More constraints, such as bounds and patterns: the [constraints](constraints.md) extension.
+
+### Value labels
+
+```
+# column name=status type=byte enum=1|2|9
+# value col=status 1 New
+# value col=status 2 In progress
+# value col=status 9 Closed, see the note on refunds
+```
+
+- `# value col=<name>`, a value, then what it means, to the end of the line, as written. `col` is the `name` of a `column` line of the table. A value with spaces, or an empty one, is quoted as in [key-value tokens](#key-value-tokens): `# value col=status "in progress" Being packed`.
+- The value is compared as text with the field after unquoting, before escapes and [nulls](#null): a null marker can have a label too, such as `99 Refused to answer`.
+- Labels explain; they do not limit the values (that is `enum`) and never replace them.
+- A line without `col=`, a value or a label is `label-malformed` (WARN, FAIL in a validator) and is ignored. A `col` that names no `column` line is `columns-unresolved`. The same value again: the last wins (`key-duplicate`, WARN).
 
 ### Defaults
 
@@ -486,7 +502,7 @@ A **note** is a comment that belongs to something: a cell, a record, a column, a
 - With `row` or `key`, a note is about that record of its table, wherever it stands. `key` survives sorting and filtering, `row` does not: a writer **SHOULD** use `key` when the table has a primary key.
 - `key` is compared as text. If several records match, the first one counts.
 - An address that names nothing is `note-unresolved` (WARN): a `col` or `row` that does not exist, a `key` without a match or without a primary key, `row` together with `key`, an address in the file block of a file with `# table` lines. The note is kept. It is not checked when the table's `reference=` file was not read.
-- Several notes **MAY** have the same address; their order is kept.
+- Several notes **MAY** have the same address; their order is kept. Notes that follow one another with the same address, `author` and `created` are paragraphs of one text, and **SHOULD** be shown so.
 - **Notes change nothing.** They are not values, and the table reads the same without them. But unlike a comment, a note is kept: a tool that rewrites the file **MUST** keep it, move a note between the records along with its record, correct `row=`, and drop a note only with what it is about.
 
 ## SQL
@@ -604,7 +620,7 @@ The archive extension can keep a table's data where a core reader cannot read it
 | `rows-mismatch`, `tables-mismatch` | WARN | → FAIL |
 | `primary-key-unresolved`, `references-unresolved`, `columns-unresolved` | WARN | → FAIL |
 | `delim-missing`, `page-mismatch` | WARN | → FAIL |
-| `sql-malformed` | WARN | → FAIL |
+| `sql-malformed`, `label-malformed` | WARN | → FAIL |
 | `primary-key-violation`, `constraint-violation`, `type-mismatch` | — | FAIL |
 | `reference-not-found`, `encoding-unsupported` | WARN | |
 | `version-unknown` | WARN | |

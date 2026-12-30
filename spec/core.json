@@ -177,6 +177,15 @@
         "columns": {"kind": "identifiers", "required": true, "missing": "columns-unresolved", "meaning": "Columns a database indexes together, in order"}
       }
     },
+    "value": {
+      "where": "table block, or the file block of a file without table lines",
+      "payload": "column and value, then text",
+      "example": "# value col=status 1 New",
+      "meaning": "What a value of a column means: a label",
+      "keys": {
+        "col": {"kind": "identifier", "required": true, "missing": "label-malformed", "meaning": "Name of a column line of the table"}
+      }
+    },
     "note": {
       "where": "file block, table block or data",
       "payload": "keys, then text",
@@ -297,18 +306,19 @@
     {"step": "classify", "applies_to": "every line after line 1", "do": [
       "'#' alone or followed only by spaces: an empty comment, skip it anywhere. Starts with '# ': a system line. Anything else, an empty line and '#id' included: a record.",
       "The keyword of a system line is the text between '# ' and the next space or the end; the payload is what follows that one space.",
-      "Keyword --: a comment, skip it anywhere.",
+      "Keyword --: a comment, skip it anywhere. A tool that rewrites the file keeps it: see writing.",
       "A keyword starting with custom_prefix: ignore silently anywhere, like a comment.",
       "An empty line in a block, that is before the first record of the file or of the table: skip it.",
       "In a block, a keyword that does not match file.keyword_pattern: keyword-malformed."
     ]},
     {"step": "table line", "do": [
-      "The implicit table already has data: data-in-file-block. The file block has column, foreign-key, unique or index lines: column-in-file-block.",
+      "The implicit table already has data: data-in-file-block. The file block has column, value, foreign-key, unique or index lines: column-in-file-block.",
       "Finish the current table. Open a new table and its table block. A name already used: table-name-duplicate."
     ]},
     {"step": "block line", "applies_to": "a system line before the table's first record", "do": [
       "column: check it. With header=1 name is required, with header=0 index is; a missing one is the code in required_with_header. In the file block, header is 1. A line whose name, or with header=0 whose name or index, an earlier one has: column-duplicate once, the earlier ones are dropped. type=boolean with a token in both its true and false lists, defaults included: value-invalid. Two keys of which one excludes the other, flags with 0 not counted: value-invalid. An sql-type whose dialect name is not in sql.dialects: sql-dialect-unknown.",
       "foreign-key, unique, index: check it.",
+      "value: the payload, leading spaces dropped, is col=, a name and a space, then a value, unquoted up to the next space or quoted as in tokenizer and followed by a space, then the label, without leading and trailing spaces and not empty. Else label-malformed, ignore. The same col and value again: key-duplicate, the last wins.",
       "meta-<key>: trim spaces and tabs around the payload; a repeated key in the block: meta-duplicate, the last wins.",
       "note: see note. sql-pre-data, sql-post-data, sql-dql: see sql.",
       "page in a table with header=0 and no reference=: the data starts here, see data line.",
@@ -367,6 +377,7 @@
     {"step": "finish file", "do": [
       "tables= differs from the number of tables: tables-mismatch. A file without table lines and without data has none.",
       "Resolve primary keys: every name is a column line of the table, else primary-key-unresolved, and the table has no primary key.",
+      "value lines: col is the name of a column line of the table, else columns-unresolved, once per line, and the line is ignored.",
       "unique and index lines: every name is a column line of the table, else columns-unresolved, and the line is ignored.",
       "Resolve foreign keys, from references= on columns and from foreign-key lines: the target table exists by name; its columns are those listed, else its primary key; both lists are column lines of their tables and equally long. Else references-unresolved, once per key, and the key is ignored."
     ]},
@@ -389,6 +400,7 @@
     "A one-column header that contains a comma, a tab or | is quoted.",
     "rows=, tables= and page ranges are true or absent.",
     "Address a note by key= when the table has a primary key. When rewriting a file keep every note, move a note in the data with its record, and correct row=.",
+    "When rewriting a file keep its comments and unknown lines. In a block a comment stays above the line it stands above, in the data below the record it stands below.",
     "In a file with one table and no pages, put every system line above the data."
   ],
 
@@ -417,6 +429,7 @@
     "references-unresolved": {"severity": "WARN", "verify": "FAIL"},
     "delim-missing": {"severity": "WARN", "verify": "FAIL"},
     "sql-malformed": {"severity": "WARN", "verify": "FAIL"},
+    "label-malformed": {"severity": "WARN", "verify": "FAIL"},
     "columns-unresolved": {"severity": "WARN", "verify": "FAIL"},
     "page-mismatch": {"severity": "WARN", "verify": "FAIL"},
     "primary-key-violation": {"severity": null, "verify": "FAIL"},
