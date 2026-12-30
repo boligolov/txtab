@@ -1,5 +1,5 @@
 # texttables=1
 # table name=t
-# column name=a type=string len-max=20 sql-type="postgres inet"
-# column name=b type=int min=1 sql-type="postgres varchar(9)"
-# column name=c type=float min=0.1 sql-type="postgres real"
+# column name=a type=string len-max=20 sql-type-postgres=inet
+# column name=b type=int min=1 sql-type-postgres=varchar(9)
+# column name=c type=float min=0.1 sql-type-postgres=real

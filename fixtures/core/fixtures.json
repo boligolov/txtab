@@ -3645,7 +3645,7 @@
      {
       "table": 0,
       "keyword": "sql-dql",
-      "dialect": "mysql-8.4",
+      "dialect": "mysql-8-4",
       "statement": "SELECT 1"
      }
     ]
@@ -4752,10 +4752,8 @@
      {
       "attrs": {
        "v": {
-        "sql-type": [
-         "postgres inet",
-         "mysql-8.4 varchar(45)"
-        ]
+        "sql-type-postgres": "inet",
+        "sql-type-mysql-8-4": "varchar(45)"
        }
       }
      }
@@ -4763,16 +4761,18 @@
    }
   },
   {
-   "id": "valid/224_sql_type_malformed.txtab",
+   "id": "valid/224_sql_type_no_dialect.txtab",
    "exercises": [
     "core#database-types"
    ],
    "expect": {
     "parse": "ok",
     "warnings": [
-     "sql-malformed"
-    ],
-    "verify": "fail"
+     "column-unknown-attribute",
+     "column-unknown-attribute",
+     "column-unknown-attribute",
+     "column-unknown-attribute"
+    ]
    }
   },
   {
@@ -5242,6 +5242,58 @@
      },
      {
       "name": "b"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/247_sql_dialect_versions.txtab",
+   "exercises": [
+    "core#sql"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "sql-malformed",
+     "sql-malformed",
+     "sql-malformed"
+    ],
+    "verify": "fail",
+    "sql": [
+     {
+      "table": null,
+      "keyword": "sql-pre-data",
+      "dialect": "postgres-17-1-18",
+      "statement": "SELECT 1"
+     },
+     {
+      "table": null,
+      "keyword": "sql-dql",
+      "dialect": "oracle-23ai",
+      "statement": "SELECT 2"
+     }
+    ]
+   }
+  },
+  {
+   "id": "valid/248_sql_type_repeated.txtab",
+   "exercises": [
+    "core#database-types",
+    "core#key-value-tokens"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "key-duplicate"
+    ],
+    "tables": [
+     {
+      "attrs": {
+       "v": {
+        "sql-type-postgres": "text",
+        "sql-type-postgres-17-1": "cidr"
+       }
+      }
      }
     ]
    }
@@ -6062,6 +6114,16 @@
    ],
    "expect": {
     "recognized": false
+   }
+  },
+  {
+   "id": "invalid/073_sql_type_empty.txtab",
+   "exercises": [
+    "core#database-types"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "value-invalid"
    }
   }
  ]

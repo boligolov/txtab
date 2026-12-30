@@ -28,11 +28,11 @@ comment on table "orders" is 'Orders of the shop';
 ## Rules
 
 - **Order.** Tables, then the data, then what must come after it: the counters of `identity=1`, indexes, and foreign keys last. Where a database takes foreign keys only inside `CREATE TABLE`, tables that others refer to come first.
-- **What a person wrote wins.** A `sql-pre-data` line for the dialect that creates the table replaces everything generated for it. [`sql-type`](core.md#database-types) replaces the type of one column.
+- **What a person wrote wins.** A `sql-pre-data` line for the dialect that creates the table replaces everything generated for it. [`sql-type-<dialect>`](core.md#database-types) replaces the type of one column.
 - **Nothing is dropped silently.** A generator reports what the database cannot do: a type kept as text, a key that is not checked or not possible, digits that will be lost.
 - **Names** are those of [`sql-name`](core.md#database-names), or else `name`, and always quoted. A name that is too long for the database is an error: PostgreSQL would cut it without a word.
 - **Schemas.** A table goes where the connection points, and its `schema` is reported as not used. When the user asks for them, every table goes to its own schema, which is created if it is not there.
-- **Checks.** `enum`, and `min`, `max`, `len-min` and `len-max` of the [constraints](extensions/constraints.md), become a `CHECK`. A `pattern` does not: every database has its own regular expressions. Neither does a bound on a value the database keeps as text. A column with a `sql-type` gets a check when that type is a usual one for its `type`: `type=long min=1 sql-type="sqlite int"` does, `type=string len-max=20 sql-type="postgres inet"` does not, and that is reported.
+- **Checks.** `enum`, and `min`, `max`, `len-min` and `len-max` of the [constraints](extensions/constraints.md), become a `CHECK`. A `pattern` does not: every database has its own regular expressions. Neither does a bound on a value the database keeps as text. A column with a `sql-type-<dialect>` gets a check when that type is a usual one for its `type`: `type=long min=1 sql-type-sqlite=int` does, `type=string len-max=20 sql-type-postgres=inet` does not, and that is reported.
 - **A foreign key** refers to the primary key or a unique key of its target, with the columns in the order of that key. One that refers to no key is left out and reported.
 - **Running it** follows the rule for all [SQL](core.md#sql): only when the user asks.
 

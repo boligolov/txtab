@@ -46,7 +46,7 @@ Write a line for each. A program takes the ones for its database:
 # sql-pre-data clickhouse CREATE TABLE orders (id Int64, amount Decimal(12,2)) ENGINE = MergeTree ORDER BY id
 ```
 
-Known names: `ansi` (standard SQL), `postgres`, `mysql`, `mariadb`, `sqlite`, `duckdb`, `mssql`, `oracle`, `db2`, `clickhouse`, `snowflake`, `bigquery`, `databricks`. Add a version when it matters: `postgres-17`. Another name works too, with a warning.
+Known names: `ansi` (standard SQL), `postgres`, `mysql`, `mariadb`, `sqlite`, `duckdb`, `mssql`, `oracle`, `db2`, `clickhouse`, `snowflake`, `bigquery`, `databricks`. Add a version when it matters, with hyphens and no dots: `postgres-17`, `mysql-8-4`. Another name works too, with a warning.
 
 ## Long scripts
 

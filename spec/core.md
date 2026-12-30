@@ -104,7 +104,7 @@ The first line, `table`, `column`, `foreign-key`, `unique`, `index` and `page` l
 - A value with spaces is wrapped in `"`; a `"` inside is written `""`. A value without spaces is not quoted. No other escapes exist.
 - A token without `=`, a token without a key (`=5`), an unterminated quote, or text right after a closing quote (`a="x"y`) is `kv-malformed` (FAIL).
 - A known key with a value outside what it allows is `value-invalid` (FAIL): `header=2`, `rows=-1`, `delim=::`.
-- Keys are kebab-case. Keys starting with `x-` are custom: readers ignore them silently. Any other unknown key is ignored and preserved (`key-unknown`, WARN). A repeated key: the last wins and only its value is checked (`key-duplicate`, WARN). `null`, `true`, `false`, `sql-type` and `key` are lists on the lines that define them: each occurrence adds a value.
+- Keys are kebab-case. Keys starting with `x-` are custom: readers ignore them silently. Any other unknown key is ignored and preserved (`key-unknown`, WARN). A repeated key: the last wins and only its value is checked (`key-duplicate`, WARN). `null`, `true`, `false` and `key` are lists on the lines that define them: each occurrence adds a value.
 - Keys are checked in the order they are written; the first FAIL counts.
 
 ## System lines
@@ -296,7 +296,7 @@ A first-line key (`texttables`, `tables`) on a `# table` line is `key-misplaced`
 | `unsigned` | `1`: no negative values, see [Types](#types) |
 | `required`, `unique`, `enum` | What the values may be, see [Constraints](#constraints) |
 | `default`, `default-by`, `identity` | What a database puts in, see [Defaults](#defaults) |
-| `sql-type` | The type in one database, see [Database types](#database-types) |
+| `sql-type-<dialect>` | The type in one database, see [Database types](#database-types) |
 | `sql-name` | The column's name in a database, when it is not its `name`: see [Database names](#database-names) |
 | `unit` | Unit of measurement or currency, see [Units](#units) |
 | `index` | Zero-based position, a non-negative integer. **MUST** with `header=0` (`column-missing-index`, FAIL); ignored with `header=1`. |
@@ -393,10 +393,10 @@ A column has at most one of the three (`value-invalid`, FAIL). Other expressions
 ### Database types
 
 ```
-# column name=address type=string sql-type="postgres inet" sql-type="mysql varchar(45)"
+# column name=address type=string sql-type-postgres=inet sql-type-mysql-8-4=varchar(45)
 ```
 
-`sql-type=` is a [dialect](#sql), a space, and the column's type in that database, for types that have no exact counterpart here. A tool that creates a table for that dialect uses it instead of `type`; everyone else uses `type`, which describes the values as written in the file and is still needed. A value without a dialect or a type is `sql-malformed` (WARN, FAIL in a validator) and is ignored; an unknown dialect is `sql-dialect-unknown` (WARN). It is SQL from the file: what [SQL](#sql) says about running it applies.
+`sql-type-<dialect>=` is the column's type in one database, for types that have no exact counterpart here. The key ends with a [dialect](#sql), with or without a version; one that ends with anything else, like `sql-type-mysql-8.4`, is an unknown attribute. A tool that creates a table for that dialect uses it instead of `type`; everyone else uses `type`, which describes the values as written in the file and is still needed. Of several keys for one [target](#sql) the one counts whose version has the most parts in common with it, then the one with the shortest version, then the last. An unknown dialect is `sql-dialect-unknown` (WARN); an empty value, or one of spaces only, is `value-invalid` (FAIL). It is SQL from the file: what [SQL](#sql) says about running it applies.
 
 ### Database names
 
@@ -539,11 +539,11 @@ SQL next to the data it belongs to: how to create the table, and the query the d
 | `sql-dql` | Queries, for reference: where the data came from, examples of use. Never part of loading. |
 
 - The payload is a dialect, a space, and one statement to the end of the line, as written: no quoting, no escapes.
-- The dialect is a lowercase name, with a version if it matters: `postgres`, `postgres-17`, `mysql-8.4`. A name that is not in the table below is `sql-dialect-unknown` (WARN); the line is kept and usable.
+- The dialect is a lowercase name, with a version if it matters: `postgres`, `postgres-17`, `mysql-8-4`. The parts of a version are digits and lowercase letters, each starts with a digit, and hyphens separate them, not dots. A name that is not in the table below is `sql-dialect-unknown` (WARN); the line is kept and usable.
 - A longer script stays in a file: `# sql-pre-data postgres reference=schema.sql`. The path follows the rules of [`reference=`](#external-data) on a table (`reference-escapes-dir`, FAIL). The script is UTF-8 and may hold several statements. A reader does not open it.
 - A line without a dialect or without a statement, or with something after `reference=`, is `sql-malformed` (WARN, FAIL in a validator) and is ignored.
 - SQL in a table block belongs to the table, in the file block to the file. For one dialect the order is: every `sql-pre-data` line of the file from top to bottom, the data, every `sql-post-data` line from top to bottom.
-- A line is for a target when the dialects are the same and the versions are the same or one of them is not given.
+- A line is for a target when the dialects are the same and one version begins with all parts of the other, or one is not given: `postgres-17` is for `postgres`, `postgres-17` and `postgres-17-1`, but not for `postgres-16` or `postgres-1`.
 - **A reader never runs SQL**, and a tool **MUST NOT** run it unless the user asks: the file may come from anyone.
 
 | Dialect | Database |

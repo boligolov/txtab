@@ -955,9 +955,8 @@
        "title": "A b",
        "description": "D \"d\"",
        "unit": "USD",
-       "sql-type": [
-        "postgres money"
-       ],
+       "sql-type-postgres-17-1": "money",
+       "sql-type-mysql": "decimal(9, 2)",
        "type": "int",
        "unsigned": "1",
        "required": "1",

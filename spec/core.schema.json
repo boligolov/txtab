@@ -559,6 +559,17 @@
           "minItems": 1,
           "description": "Keys of another line: key-misplaced"
         },
+        "dialect_keys": {
+          "description": "Keys that end with a SQL dialect, by what is before it",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/key"
+          },
+          "propertyNames": {
+            "pattern": "^([a-z][a-z0-9]*-)+$"
+          }
+        },
         "keys": {
           "description": "Keys of the payload",
           "type": "object",

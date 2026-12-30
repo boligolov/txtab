@@ -29,7 +29,7 @@ id
 
 ## `key=value` payloads
 
-Line 1, `table`, `column`, `foreign-key`, `unique`, `index`, `page`: tokens separated by spaces, split on the first `=`. A value with spaces is in double quotes, and `""` inside is `"`. Custom keys and keywords start with `x-`. `null`, `true`, `false`, `sql-type` and `key` may repeat and make a list.
+Line 1, `table`, `column`, `foreign-key`, `unique`, `index`, `page`: tokens separated by spaces, split on the first `=`. A value with spaces is in double quotes, and `""` inside is `"`. Custom keys and keywords start with `x-`. `null`, `true`, `false` and `key` may repeat and make a list.
 
 ## Line 1 and `table`
 
@@ -79,7 +79,7 @@ Line 1, `table`, `column`, `foreign-key`, `unique`, `index`, `page`: tokens sepa
 | `required`, `unique`, `enum` | `1`; `1`; allowed values separated by `\|` |
 | `null`, `true`, `false`, `escape` | Null markers in addition to the table's, boolean tokens, `escape=backslash` |
 | `references` | `customers` or `customers.id` |
-| `default`, `default-by`, `identity`, `sql-type`, `sql-name` | For creating a table: a value; `now` `today` `uuid`; `1`; `"postgres inet"`; the column's name in the database |
+| `default`, `default-by`, `identity`, `sql-type-<dialect>`, `sql-name` | For creating a table: a value; `now` `today` `uuid`; `1`; the column's type in that database, `sql-type-postgres=inet`; the column's name in the database |
 | `min` `max` `len-min` `len-max` `pattern` | Bounds, lengths, a regular expression for the whole value |
 | `parse-as` `format` `decimal-mark` `group-mark` `separator` `example` | How to read values in another notation; the `type` stays `string` |
 | `role`, `agg`, `order` | `id` `dimension` `measure` `time`; `sum` `avg` `min` `max` `none`; `asc` `desc` |
@@ -89,4 +89,4 @@ Dates and times are ISO 8601. `datetime` has no offset, `datetimetz` always has 
 
 ## SQL dialects
 
-`ansi` `postgres` `mysql` `mariadb` `sqlite` `duckdb` `mssql` `oracle` `db2` `clickhouse` `snowflake` `bigquery` `databricks`, with a version if it matters: `postgres-17`. A line is for a target when the dialects are the same and the versions are the same or one is not given.
+`ansi` `postgres` `mysql` `mariadb` `sqlite` `duckdb` `mssql` `oracle` `db2` `clickhouse` `snowflake` `bigquery` `databricks`, with a version if it matters, hyphens and no dots: `postgres-17`, `mysql-8-4`. A line is for a target when the dialects are the same and one version begins with the other (`postgres-17` for `postgres-17-1`), or one is not given. Of several `sql-type-` keys the closest version counts.

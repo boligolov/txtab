@@ -85,7 +85,7 @@ Dates like `31.12.2026` and numbers like `1 234,56` are covered in [other notati
 | `default-by` | The same, but computed: `now`, `today` or `uuid` |
 | `identity=1` | The database numbers new records |
 
-With types, sizes and these keys the description is enough to create the table in a database. If a database has a type of its own, name it as well: `type=string sql-type="postgres inet"`. If the column has another name there, one that is no simple name, add it: `name=unit_price sql-name="Unit Price"`.
+With types, sizes and these keys the description is enough to create the table in a database. If a database has a type of its own, name it as well: `type=string sql-type-postgres=inet`. If the column has another name there, one that is no simple name, add it: `name=unit_price sql-name="Unit Price"`.
 
 A wrong value doesn't make the file unreadable. A program that checks files reports it. Bounds and patterns: [allowed values](values.md).
 

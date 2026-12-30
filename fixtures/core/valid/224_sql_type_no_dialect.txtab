@@ -1,0 +1,4 @@
+# texttables=1
+# column name=v type=string sql-type=inet sql-type-=inet sql-type-mysql-8.4=char(9) sql-type-Postgres=inet
+v
+x

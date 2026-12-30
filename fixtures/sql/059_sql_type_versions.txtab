@@ -1,0 +1,6 @@
+# texttables=1
+# table name=t
+# column name=a type=string sql-type-postgres-16=char(16) sql-type-postgres=text sql-type-postgres-17-1=char(171) sql-type-postgres-17=char(17)
+# column name=b type=string sql-type-postgres-17-2=char(172) sql-type-postgres-17-1-5=char(175)
+a;b
+x;y

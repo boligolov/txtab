@@ -222,7 +222,11 @@ error_kinds: []
     postgres-17:
       sql-pre-data:
       - CREATE TABLE orders (id bigint PRIMARY KEY, extra int);
+    postgres-17-1:
+      sql-pre-data:
+      - CREATE TABLE orders (id bigint PRIMARY KEY, extra int);
     postgres-18: {}
+    postgres-1: {}
     mysql: {}
   reported:
   - postgres
@@ -529,3 +533,21 @@ error_kinds: []
   - oracle
   - clickhouse
   - sqlite
+- id: 059_sql_type_versions.txtab
+  exercises:
+  - core#database-types
+  before:
+    postgres-15:
+    - "create table \"t\" (\n  \"a\" text,\n  \"b\" text\n)"
+    postgres-16:
+    - "create table \"t\" (\n  \"a\" char(16),\n  \"b\" text\n)"
+    postgres-17:
+    - "create table \"t\" (\n  \"a\" char(17),\n  \"b\" char(172)\n)"
+    postgres-17-1:
+    - "create table \"t\" (\n  \"a\" char(171),\n  \"b\" char(175)\n)"
+    postgres-17-1-18:
+    - "create table \"t\" (\n  \"a\" char(171),\n  \"b\" text\n)"
+    postgres-17-3:
+    - "create table \"t\" (\n  \"a\" char(17),\n  \"b\" text\n)"
+    postgres-1:
+    - "create table \"t\" (\n  \"a\" text,\n  \"b\" text\n)"

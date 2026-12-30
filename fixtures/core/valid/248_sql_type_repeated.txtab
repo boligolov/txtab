@@ -1,0 +1,4 @@
+# texttables=1
+# column name=v type=string sql-type-postgres=inet sql-type-postgres-17-1=cidr sql-type-postgres=text
+v
+x

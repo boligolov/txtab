@@ -1,0 +1,8 @@
+# texttables=1
+# sql-pre-data postgres-17-1-18 SELECT 1
+# sql-dql oracle-23ai SELECT 2
+# sql-dql mysql-8.4 SELECT 3
+# sql-dql postgres-17- SELECT 4
+# sql-dql postgres-beta SELECT 5
+a
+1

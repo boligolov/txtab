@@ -1,4 +1,4 @@
 # texttables=1
-# column name=v type=string sql-type="nosuchdb inet"
+# column name=v type=string sql-type-nosuchdb=inet
 v
 x

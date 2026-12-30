@@ -14,7 +14,7 @@ import zipfile
 
 DELIMS = {"comma": ",", "tab": "\t", "pipe": "|", "semicolon": ";"}
 QUOTES = {"double": '"', "single": "'", "none": None}
-LISTS = {"null", "true", "false", "sql-type", "key"}
+LISTS = {"null", "true", "false", "key"}
 TOKEN = re.compile(r' *([^\s="]+)=("(?:[^"]|"")*"(?= |$)|[^" ][^ ]*|(?= |$))')
 # an empty field is null in these; in string, binary and columns without a known type it is an empty text
 TYPED = re.compile(r"(byte|short|int|long|decimal|float|double|boolean|date|time|datetime|datetimetz|uuid|json)(\([\d,]+\))?(\[\])?$|(string|binary)(\(\d+\))?\[\]$")

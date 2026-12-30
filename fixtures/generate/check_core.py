@@ -136,7 +136,7 @@ same("codes", code_table(), {c: (d["severity"], d.get("verify")) for c, d in voc
 for title, kind in (("First line", "first line"), ("Tables", "table"), ("Columns", "column"), ("Notes", "note")):
     cells = rows(title)
     keys = vocab["lines"][kind]["keys"]
-    same(f"{kind} keys", sorted(k for c in cells for k in ticks(c[0])), sorted(keys))
+    same(f"{kind} keys", sorted(k for c in cells for k in ticks(c[0])), sorted([*keys, *(k + "<dialect>" for k in vocab["lines"][kind].get("dialect_keys", {}))]))
     if kind not in ("column", "note"):
         for c in cells:
             if re.fullmatch(r"`[^`]+`", c[1]):
@@ -159,7 +159,7 @@ for name, d in vocab["kinds"].items():
     if "names" in d and not isinstance(at, dict):
         problems.append(f"core.json: kind {name}: nothing at {d['names']}")
 for line, d in vocab["lines"].items():
-    for k, v in d.get("keys", {}).items():
+    for k, v in {**d.get("keys", {}), **d.get("dialect_keys", {})}.items():
         if v["kind"] not in vocab["kinds"]:
             problems.append(f"core.json: {line} {k}: no such kind {v['kind']}")
         if not set(v.get("excludes", [])) <= set(d["keys"]):
