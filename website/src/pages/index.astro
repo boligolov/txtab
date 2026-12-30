@@ -22,12 +22,12 @@ interface Line {
 }
 
 const lines: Line[] = [
-  { kw: 'texttables=0.1', rest: ' delim=comma', label: 'first line', all: true,
-    say: 'Names the format and holds the global settings every table uses unless it sets its own. Everything before the first space, here #, is the prefix every system line starts with.' },
+  { kw: 'texttables=1', rest: ' tables=1', label: 'first line', all: true,
+    say: 'Names the format and says how many tables are inside. Every line that starts with # and a space describes the data; the rest is ordinary CSV, separated by semicolons.' },
   { kw: 'meta-source', rest: ' shop_db.orders', label: 'metadata', strip: 'source',
     say: 'Where the data came from. It travels with the rows instead of living in a README.' },
-  { kw: 'table', rest: ' name=orders rows=3 header=1', label: 'table', strip: 'rows', head: true, rows: [0, 1, 2],
-    say: 'Every table declares its row count and whether it starts with a header row. A reader knows exactly where the data ends, and a cut-off file is noticed.' },
+  { kw: 'table', rest: ' name=orders rows=3 primary-key=id', label: 'table', strip: 'rows', head: true, rows: [0, 1, 2],
+    say: 'The name, the number of rows and the key. A file that was cut off is noticed, and a remark can point at a row by its id.' },
   { kw: 'meta-grain', rest: ' one row per order', label: 'metadata', strip: 'grain', rows: [0, 1, 2],
     say: 'What one row is. Counting orders and counting rows are now the same question.' },
   { kw: 'column', rest: ' name=id type=long role=id', label: 'column', cols: [0],
@@ -36,10 +36,10 @@ const lines: Line[] = [
     say: 'The allowed values, written down.' },
   { kw: 'column', rest: ' name=amount type=decimal unit=USD role=measure agg=sum', label: 'column', cols: [2],
     say: 'Exact decimals, in US dollars, meant to be summed.' },
-  { kw: 'agg-sum', rest: ' ,,1050.50', label: 'aggregate', sum: true,
+  { kw: 'agg-sum', rest: ' ;;1050.50', label: 'aggregate', sum: true,
     say: '500.00 + 300.50 + 250.00 = 1050.50, written in the file. Show someone the first rows and the total still covers all of them.' },
-  { kw: 'note', rest: ' key=1003 col=status text="Refund pending"', label: 'note', cells: [[2, 1]],
-    say: 'A remark pinned to one cell by the row id, so it stays put when the table is sorted.' },
+  { kw: 'note', rest: ' key=1003 col=status Refund pending', label: 'note', cells: [[2, 1]],
+    say: 'A remark in plain words, pinned to one cell by the row id, so it stays put when the table is sorted.' },
 ];
 const header = ['id', 'status', 'amount'];
 const data = [
@@ -52,7 +52,7 @@ const total = '1050.50';
 const strips = [
   { key: 'source', v: 'shop_db.orders' },
   { key: 'grain', v: 'one row per order' },
-  { key: 'rows', v: '3 declared · 3 read ✓ · header row' },
+  { key: 'rows', v: '3 declared · 3 read ✓' },
 ];
 const start = 6;
 
@@ -78,7 +78,7 @@ const lit0 = new Set(keysOf(lines[start]));
 const hit = (k: string) => (lit0.has(k) ? 'hit' : undefined);
 
 // key=value payloads (the first line, table, column, note) show their keys in violet; free text and agg-* stay plain
-const KV_LINES = new Set(['table', 'column', 'note', 'link', 'chart']);
+const KV_LINES = new Set(['table', 'column', 'note']);
 type Part = { t: string } | { k: string; v: string };
 function partsOf(l: Line): Part[] {
   if (!KV_LINES.has(l.kw) && !l.kw.startsWith('texttables=')) return [{ t: l.rest }];
@@ -87,7 +87,9 @@ function partsOf(l: Line): Part[] {
 
 function kvOf(rest: string): { k: string; eq: string; v: string }[] {
   const out = [...rest.matchAll(/(\S+?)=("[^"]*"|\S*)/g)].map((m) => ({ k: m[1], eq: '=', v: m[2] }));
-  return out.length ? out : [{ k: 'payload', eq: ' ', v: rest.trim() }];
+  const text = rest.replace(/(\S+?)=("[^"]*"|\S*)/g, '').trim(); // of a note, or the whole payload
+  if (text) out.push({ k: out.length ? 'text' : 'payload', eq: ' ', v: text });
+  return out;
 }
 
 const W = 12;
@@ -98,9 +100,9 @@ const bar = (v: string) => {
 };
 
 const readers = [
-  { name: 'pandas', code: 'pd.read_csv("orders.txtab", comment="#")' },
-  { name: 'R', code: 'read.csv("orders.txtab", comment.char = "#")' },
-  { name: 'duckdb', code: "SELECT * FROM read_csv('orders.txtab', comment = '#')" },
+  { name: 'pandas', code: 'pd.read_csv("orders.txtab", sep=";", comment="#")' },
+  { name: 'R', code: 'read.csv("orders.txtab", sep = ";", comment.char = "#")' },
+  { name: 'duckdb', code: "SELECT * FROM read_csv('orders.txtab', delim = ';', comment = '#')" },
   { name: 'shell', code: "grep -v '^# ' orders.txtab" },
 ];
 
@@ -114,7 +116,7 @@ const features = [
   { tag: 'sql-pre-data', colour: 'c-blue', title: 'SQL that comes along', href: '/guide/sql/',
     html: 'The <code>CREATE TABLE</code>, the keys and a query, per database dialect, in the same file as the rows they load.' },
   { tag: 'note', colour: 'c-rose', title: 'Remarks on cells', href: '/guide/notes/',
-    html: 'Pin a note to a cell, row, column or the whole file. Keyed by the row id, it stays put when the table is sorted.' },
+    html: 'Pin a note to a cell, row, column or the whole file. Keyed by the primary key, it stays put when the table is sorted.' },
   { tag: '.txtab.zip', colour: 'c-violet', title: 'Big and wide', href: '/guide/archive/',
     html: 'Zip it; the schema rides in the archive comment, readable without unzipping. Wide tables can be stored column by column.' },
 ];
@@ -161,7 +163,7 @@ const sup = ['⁵', '⁶', '⁷', '⁸', '⁹', '¹⁰'];
             {[header, ...data].map((row, i) => (
               <div class:list={['raw', { hdr: i === 0 }]}>
                 {row.map((v, c) => (
-                  <Fragment><span class:list={['cell', hit(`c:${i - 1}:${c}`)]} data-k={`c:${i - 1}:${c}`}>{v}</span>{c < row.length - 1 && <span class="sep">,</span>}</Fragment>
+                  <Fragment><span class:list={['cell', hit(`c:${i - 1}:${c}`)]} data-k={`c:${i - 1}:${c}`}>{v}</span>{c < row.length - 1 && <span class="sep">;</span>}</Fragment>
                 ))}
               </div>
             ))}
@@ -221,7 +223,7 @@ const sup = ['⁵', '⁶', '⁷', '⁸', '⁹', '¹⁰'];
   <section class="wrap readers">
     <div class="readers-text">
       <h2>Reads with anything</h2>
-      <p>A one-table file is ordinary CSV to any tool that skips comment lines. Several tables in one file? Read them with a Text Tables tool, or slice by the declared row counts.</p>
+      <p>A one-table file is ordinary CSV to any tool that skips comment lines. Several tables in one file? Use the <a href="https://github.com/boligolov/txtab-rust">txtab command</a> or a library for <a href="https://github.com/boligolov/txtab-python">Python</a>, <a href="https://github.com/boligolov/txtab-rust">Rust</a>, <a href="https://github.com/boligolov/txtab-typescript">TypeScript</a> or <a href="https://github.com/boligolov/txtab-golang">Go</a>.</p>
     </div>
     <div class="pane c-violet readers-pane">
       <p class="pt"><span class="n">⁴</span>read with</p>
@@ -272,7 +274,8 @@ const sup = ['⁵', '⁶', '⁷', '⁸', '⁹', '¹⁰'];
       if (kv) {
         const rest = b.dataset.rest ?? '';
         const pairs = [...rest.matchAll(/(\S+?)=("[^"]*"|\S*)/g)].map((m) => [m[1], '=', m[2]]);
-        if (!pairs.length) pairs.push(['payload', ' ', rest.trim()]);
+        const text = rest.replace(/(\S+?)=("[^"]*"|\S*)/g, '').trim();
+        if (text) pairs.push([pairs.length ? 'text' : 'payload', ' ', text]);
         kv.replaceChildren(
           ...pairs.map(([k, eq, v]) => {
             const s = document.createElement('span');

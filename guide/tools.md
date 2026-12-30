@@ -59,4 +59,4 @@ Any edit changes the checksum, a new note too. Write it again after you change s
 
 ## Programs that know Text Tables
 
-There are parsers in Go, Python and TypeScript. They still read the previous version, 0.1, and will move to Text Tables 1.
+The [`txtab` command](https://github.com/boligolov/txtab-rust/blob/master/cli/README.md) checks files, describes CSV files, writes `CREATE TABLE`, and moves tables between a file and a database. There are libraries for [Python](https://github.com/boligolov/txtab-python), [Rust](https://github.com/boligolov/txtab-rust), [TypeScript](https://github.com/boligolov/txtab-typescript) and [Go](https://github.com/boligolov/txtab-golang), and a [skill for AI agents](https://texttables.dev/agents/). The [playground](https://texttables.dev/playground/) checks a file in the browser.

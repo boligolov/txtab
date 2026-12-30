@@ -1,85 +1,91 @@
-# Text Tables line syntax (0.1, reading view)
+# Text Tables 1: line syntax
 
-What a reader needs to parse a file by hand. The normative source is `spec/` in the repository.
+What a reader needs to parse a file by hand. The normative source is [texttables.dev/spec/core](https://texttables.dev/spec/core/).
 
 ## Layout
 
 ```
-# texttables=0.1 delim=comma tables=2   ← line 1: prefix, version, file defaults (ASCII only)
-# meta-source shop_db                             ← file block: before the first table
-# table name=orders rows=2                        ← table block starts
-# column name=id type=long role=id
-# agg-sum ,250.00
-id,amount                                         ← data: header row + exactly rows records
-1,100.00
-2,150.00
-# -- comments may sit between tables
-# table name=customers rows=1                     ← next table
+# texttables=1 tables=2                    ← line 1: version, defaults for all tables (ASCII only)
+# meta-source shop_db                      ← file block: about the file
+# table name=orders rows=2 primary-key=id  ← a table starts
+# column name=id type=long                 ← its block
+# column name=amount type=decimal
+# agg-sum ;250.00
+id;amount                                  ← its data: header row, then records
+1;100.00
+# note Paid in cash                        ← about the record above
+2;150.00
+# table name=customers rows=1              ← the next table
 id
 7
 ```
 
-- **Prefix `P`**: line 1 up to its first space. 1–8 printable ASCII characters, first not a letter/digit (`#`, `;;`, `/***/`). One per file.
-- **System line**: `P` + space + keyword + payload. A line that is exactly `P` is an empty comment. A line starting with `P` without a space (e.g. `#id,name`) is data.
-- **Comment**: `P -- text`. Ignored.
-- After a table's data come only the next `table` line or comments. There is no footer.
-- Records are single-line. A file may start with a BOM (UTF-8/16/32); lines end in LF or CRLF.
+- **System line**: `#`, a space, a keyword, a payload; or exactly `#`. `#id;name` is data. **Comment**: `# -- text`.
+- **Without `# table` lines** the file has one table, and the file block describes it.
+- The data of a table ends at the next `# table` line or at the end of the file. In it stand only records, comments, `note`, `page`, `header` and `x-` lines.
+- **One record per line.** A quoted field may contain the delimiter and doubled quotes, never a line break. (In a `reference=` file it may.)
+- An empty line before the first record is skipped; after it, it is a record with one empty field.
+- Every record has as many fields as the header row.
 
 ## `key=value` payloads
 
-Line 1, `table`, `column`, `chart`, `note`, `link` use one grammar: tokens separated by spaces, split on the first `=`; a value with spaces is double-quoted and `""` inside is `"`. Unknown keys are ignored; custom keys start with `x-`.
+Line 1, `table`, `column`, `foreign-key`, `unique`, `index`, `page`: tokens separated by spaces, split on the first `=`. A value with spaces is in double quotes, and `""` inside is `"`. Custom keys and keywords start with `x-`. `null`, `true`, `false`, `sql-type` and `key` may repeat and make a list.
 
 ## Line 1 and `table`
 
 | Key | Where | Meaning |
 | --- | --- | --- |
-| `texttables` | line 1, first | Version |
-| `tables` | line 1 | Number of `table` lines; required when more than one; strict |
-| `delim` | line 1 default, `table` override | `comma` (default) `tab` `pipe` `semicolon` or a literal |
-| `quote` | same | `none` (default) `double` `single` or a literal |
-| `null` | same | Extra null marker (`NA`, `\N`); empty is always null |
-| `encoding` | same | Without a BOM: encoding after line 1 (default UTF-8); on `table`: of that table's data |
-| `rows` | `table`, required | Data records, header row not counted |
-| `header` | `table` only | `1` (default) header row present, `0` absent; ignored on line 1 |
-| `name` | `table` | `[A-Za-z_][A-Za-z0-9_]*`, unique |
-| `columns` | `table` | Physical column count |
-| `reference` | `table` | External data: `file.csv` or `dir/` |
-| `storage` | `table` | `rows` (default) or `columns` (with `reference=dir/`) |
-| `section-size` | `table` | Records per `.col` section (column storage) |
-| `data-size` | `table` | Approximate unpacked bytes of the table's data |
+| `texttables` | line 1, first | Version: `1` |
+| `tables` | line 1 | Number of tables, a claim |
+| `delim` | both | `comma` `tab` `semicolon` `pipe` or one character. Default: `semicolon` for data in the file, `comma` for a `reference=` file, where it has to be written |
+| `quote` | both | `double` (default) `single` `none` or one character |
+| `null` | both | Null marker, may repeat. Those of a table replace those of line 1 |
+| `name`, `schema`, `description` | `table` | `name` and `schema` are identifiers: `[A-Za-z_][A-Za-z0-9_]*` |
+| `rows` | `table` | Number of records without the header row, a claim |
+| `header` | `table` | `1` (default) or `0`: no header row |
+| `primary-key` | `table` | Columns, comma-separated |
+| `reference`, `encoding` | `table` | The file with the data, relative to the `.txtab`, and its encoding (default `utf-8`) |
+| `storage`, `section-size` | `table` | `columns`: `reference=dir/` has a file per column, see [archives.md](archives.md) |
+| `columns`, `data-size` | `table` | Number of fields; approximate bytes of the data |
 
 ## Keywords
 
 | Keyword | Payload | Meaning |
 | --- | --- | --- |
 | `table` | key=value | Starts a table |
-| `column` | key=value | One column's schema |
-| `agg-<name>` | a row in the table's dialect | Aggregate, one value per physical column |
-| `meta-<key>` | raw text (empty = flag) | Metadata: `source`, `author`, `comment`, `grain`, `created`, `exported`, `as-of`, `license`, `tool`, `tags`, any other |
-| `sql-pre-data` / `sql-post-data` | `<dialect>[-<version>] <statement>` or `<dialect> reference=<file.sql>` | DDL before / after loading data; one statement per line, or a whole script from a file (missing file: `sql-reference-not-found`, skip the line); file order |
-| `sql-dql` | same | Query for provenance; never run |
-| `note` | key=value | Remark: `text=` + optional `col`/`row`/`key` |
-| `link` | key=value | URL for one cell: `href=`, `col=`, `row=`/`key=` |
-| `chart` / `chart-vega` | key=value / raw JSON | Suggested chart |
-| `--` | text | Comment |
+| `column` | key=value | Describes a column |
+| `value` | `col=<name> <value> <label>` | What a code means |
+| `foreign-key` | `columns=a,b references=<table>[.<c>,<d>] on-delete=…` | A foreign key |
+| `unique`, `index` | `columns=a,b` | Unique together; an index in a database |
+| `meta-<key>` | text | `source` `comment` `grain` `as-of` `exported` `created` `author` `license` `tool` `tags`, any other |
+| `note` | `[col=] [row=] [key=] [author=] [created=]`, then text | A remark on the data |
+| `sql-pre-data`, `sql-post-data` | `<dialect>[-<version>] <statement>`, or `<dialect> reference=<file.sql>` | SQL before and after loading the data |
+| `sql-dql` | same | A query, for reference |
+| `page`, `header` | `table= rows=<first>-<last>`; the header row again | Where a reader is in a long table. Change nothing |
+| `agg-<name>` | a record in the table's dialect | Totals, one value per column |
+| `link` | `col=` and `key=` or `row=`, then a URL | A URL for one cell |
 
 ## `column` attributes
 
 | Attribute | Meaning |
 | --- | --- |
-| `name` | `[A-Za-z_][A-Za-z0-9_]*`; binds to the header cell (unless `title=` is set) |
-| `title` | Any text; the header cell's actual text when it isn't an identifier (`title="Сумма (руб.)"`) |
-| `index` | Zero-based position; required with `header=0` |
-| `type` | `string` `int` `long` `float` `double` `decimal` `boolean` `date` `time` `datetime` `uuid` `binary` |
-| `format`, `description`, `example` | Display hint, description, made-up example value |
-| `unit` | `kg`, `USD` (ISO 4217 = money), `EUR/kg`, `@column` (per row) |
-| `required`, `default` | Not null; database default (never filled on read) |
-| `min` `max` `len-min` `len-max` `enum` `pattern` `regexp-dialect` `unique` | Constraints (descriptive) |
-| `role`, `agg` | `id` `dimension` `measure` `time`; `sum` `avg` `min` `max` `none` |
-| `references` | `<table>.<column>` foreign key, informational |
-| `order`, `separator`, `link` | Sort order, multi-value separator, URL template |
-| `formula`, `materialized` | Computed column; `materialized=1` stores the values |
+| `name` | Identifier; the header cell, unless there is a `title` |
+| `title` | The header cell's text when it is no identifier: `title="Сумма, руб."` |
+| `index` | Zero-based position, with `header=0` |
+| `type` | `string` `byte` `short` `int` `long` `decimal` `float` `double` `boolean` `date` `time` `datetime` `datetimetz` `uuid` `json` `binary`. Sizes: `string(20)`, `decimal(12,2)`, `datetime(3)`. Arrays: `long[]`, written as JSON |
+| `unsigned` | `1`: a whole number without negative values |
+| `description`, `unit`, `codelist` | Meaning; `kg`, `USD`, `EUR/kg`, `@column`; a code system such as `ISO-3166-1-alpha-2` |
+| `required`, `unique`, `enum` | `1`; `1`; allowed values separated by `\|` |
+| `null`, `true`, `false`, `escape` | Null markers in addition to the table's, boolean tokens, `escape=backslash` |
+| `references` | `customers` or `customers.id` |
+| `default`, `default-by`, `identity`, `sql-type` | For creating a table: a value; `now` `today` `uuid`; `1`; `"postgres inet"` |
+| `min` `max` `len-min` `len-max` `pattern` | Bounds, lengths, a regular expression for the whole value |
+| `parse-as` `format` `decimal-mark` `group-mark` `separator` `example` | How to read values in another notation; the `type` stays `string` |
+| `role`, `agg`, `order` | `id` `dimension` `measure` `time`; `sum` `avg` `min` `max` `none`; `asc` `desc` |
+| `max-value-length`, `link` | Length of the longest value; URL template with `{$}` or `{column}` |
+
+Dates and times are ISO 8601. `datetime` has no offset, `datetimetz` always has one. `binary` is Base64.
 
 ## SQL dialects
 
-`ansi`, `mysql`, `mariadb`, `postgres` (aliases `postgresql`, `pg`), `mssql` (`sqlserver`), `sqlite`, `oracle`, `db2`, `clickhouse`, `snowflake`, `bigquery`, `duckdb`; any other lowercase name is accepted. Version after a hyphen: `postgres-17`, `mysql-8.4`. For a target, take lines of the same dialect; unversioned and versioned lines of one dialect both match.
+`ansi` `postgres` `mysql` `mariadb` `sqlite` `duckdb` `mssql` `oracle` `db2` `clickhouse` `snowflake` `bigquery` `databricks`, with a version if it matters: `postgres-17`. A line is for a target when the dialects are the same and the versions are the same or one is not given.

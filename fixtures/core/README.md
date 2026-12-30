@@ -1,6 +1,6 @@
 # Core fixtures (Text Tables 1)
 
-The conformance suite for the [core](../../spec/core.md). A core reader **MUST** pass every fixture here; extensions get suites of their own. The rest of [`fixtures/`](../README.md) is the 0.1 corpus, kept while implementations move to Text Tables 1.
+The conformance suite for the [core](../../spec/core.md). A core reader **MUST** pass every fixture here; [extensions](../extensions/README.md) have suites of their own.
 
 ## Layout
 
@@ -17,7 +17,7 @@ Naming, byte-exact inputs and the rules (fixtures are spec, one concern per fixt
 
 ## Manifest
 
-Two YAML documents, as in the 0.1 corpus: `{error_kinds: [...]}`, which **MUST** equal the code table in [spec/core.md](../../spec/core.md#conformance), then the list of entries. `id` is the path under `core/`.
+Two YAML documents: `{error_kinds: [...]}`, which **MUST** equal the code table in [spec/core.md](../../spec/core.md#conformance), then the list of entries. `id` is the path under `core/`.
 
 ```yaml
 - id: valid/001_minimal.txtab

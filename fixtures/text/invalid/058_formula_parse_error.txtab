@@ -1,6 +1,0 @@
-# texttables=0.1
-# table rows=1
-# column name=a type=int
-# column name=b type=int formula="a +* 2"
-a
-1

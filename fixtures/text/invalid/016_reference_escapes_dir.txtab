@@ -1,3 +1,0 @@
-# texttables=0.1 delim=comma
-# table rows=1 reference=../outside.csv
-# column name=id type=int

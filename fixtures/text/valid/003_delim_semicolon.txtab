@@ -1,5 +1,0 @@
-# texttables=0.1 delim=semicolon
-# table rows=2
-id;name
-1;Alice
-2;Bob

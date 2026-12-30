@@ -1,5 +1,0 @@
-# texttables=0.1
-# table rows=1
-# sql-pre-data bogus CREATE TABLE t (id INT)
-id
-1

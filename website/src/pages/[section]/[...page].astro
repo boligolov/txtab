@@ -19,22 +19,18 @@ interface Props {
 const { doc } = Astro.props;
 const section: Section = doc.section;
 const pages = loadSection(section);
-// the pages of the old version show up in the sidebar only from within it
-const isOld = (p: DocPage) => p.slug.startsWith('0.1/');
-const old = doc.slug === '0.1' || isOld(doc);
-const shown = pages.filter((p) => old || !isOld(p));
-const groups = shown.reduce<{ name: string; pages: DocPage[] }[]>((all, p) => {
+const groups = pages.reduce<{ name: string; pages: DocPage[] }[]>((all, p) => {
   if (all.at(-1)?.name !== p.group) all.push({ name: p.group, pages: [] });
   all.at(-1)!.pages.push(p);
   return all;
 }, []);
-const i = shown.findIndex((p) => p.url === doc.url);
-const prev = i > 0 ? shown[i - 1] : undefined;
-const next = i < shown.length - 1 ? shown[i + 1] : undefined;
+const i = pages.findIndex((p) => p.url === doc.url);
+const prev = i > 0 ? pages[i - 1] : undefined;
+const next = i < pages.length - 1 ? pages[i + 1] : undefined;
 const toc = doc.headings.filter((h) => h.depth === 2);
 const other: Section = section === 'guide' ? 'spec' : 'guide';
 const colour = section === 'guide' ? 'c-cyan' : 'c-amber';
-const title = doc.slug ? `${navLabel(doc)} — Text Tables ${isOld(doc) ? '0.1 ' : ''}${section}` : `Text Tables — ${SECTION_TITLES[section].toLowerCase()}`;
+const title = doc.slug ? `${navLabel(doc)} — Text Tables ${section}` : `Text Tables — ${SECTION_TITLES[section].toLowerCase()}`;
 // search results and link previews show the page's opening paragraph (lib/docs.ts, describe)
 const description = doc.description;
 const article = { headline: doc.title, modified: doc.modified, section: SECTION_TITLES[section] };
@@ -44,7 +40,7 @@ const article = { headline: doc.title, modified: doc.modified, section: SECTION_
   <div class="wrap doc">
     <aside class="doc-side">
       <nav class:list={['pane', colour]} aria-label={SECTION_TITLES[section]}>
-        <p class="pt"><span class="n">¹</span>{section}<span class="m">{i + 1}/{shown.length}</span></p>
+        <p class="pt"><span class="n">¹</span>{section}<span class="m">{i + 1}/{pages.length}</span></p>
         {groups.map((g) => (
         <Fragment>
         {g.name && <p class="grp">{g.name}</p>}

@@ -17,12 +17,12 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 
 // [prefix, keyword, rest] for system lines, a plain string for data
 const lines = [
-  ['#', 'texttables=0.1', ' delim=comma'],
-  ['#', 'table', ' name=orders rows=3 header=1'],
+  ['#', 'texttables=1', ' tables=1'],
+  ['#', 'table', ' name=orders rows=3 primary-key=id'],
   ['#', 'column', ' name=amount type=decimal unit=USD'],
-  ['#', 'agg-sum', ' ,,1050.50'],
-  'id,status,amount',
-  '1001,paid,500.00',
+  ['#', 'agg-sum', ' ;;1050.50'],
+  'id;status;amount',
+  '1001;paid;500.00',
 ];
 
 function line(l, i) {
@@ -39,7 +39,7 @@ export function ogSvg() {
   <rect width="1200" height="58" fill="${C.bar}"/>
   <rect y="58" width="1200" height="1" fill="#232b2e"/>
   <text x="48" y="38" font-size="24" font-weight="700" xml:space="preserve"><tspan fill="${C.amber}">#</tspan><tspan fill="${C.bright}"> txtab</tspan></text>
-  <text x="200" y="37" font-size="19" fill="${C.muted}" xml:space="preserve">[<tspan fill="${C.sand}">0.1</tspan> draft]</text>
+  <text x="200" y="37" font-size="19" fill="${C.muted}" xml:space="preserve">[<tspan fill="${C.sand}">1</tspan> draft]</text>
   <text x="1152" y="37" font-size="20" fill="${C.muted}" text-anchor="end">texttables.dev</text>
   <text x="48" y="146" font-size="56" font-weight="700" fill="${C.bright}">Plain text tables</text>
   <text x="48" y="214" font-size="56" font-weight="700" fill="${C.bright}" xml:space="preserve">that <tspan fill="${C.amber}">describe themselves</tspan>.</text>

@@ -1,7 +1,0 @@
-# texttables=0.1
-# table rows=1
-# sql-pre-data postgres CREATE TABLE t (id SERIAL PRIMARY KEY)
-# sql-pre-data postgres-17 CREATE TABLE t (id BIGSERIAL PRIMARY KEY)
-# sql-pre-data postgres-18 CREATE TABLE t (id BIGSERIAL PRIMARY KEY) INCLUDE (id)
-id
-1

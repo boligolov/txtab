@@ -19,9 +19,9 @@ eq(rewriteHref('tables.md', 'guide'), '/guide/tables/', 'same section');
 eq(rewriteHref('tables.md#rows', 'spec'), '/spec/tables/#rows', 'with hash');
 eq(rewriteHref('../spec/README.md', 'guide'), '/spec/', 'other readme');
 eq(rewriteHref('../spec/', 'guide'), '/spec/', 'other dir');
-eq(rewriteHref('tables.md#rows', 'spec/0.1'), '/spec/0.1/tables/#rows', 'same folder');
-eq(rewriteHref('../core.md', 'spec/0.1'), '/spec/core/', 'out of a folder');
-eq(rewriteHref('0.1/README.md', 'spec'), '/spec/0.1/', 'readme of a folder');
+eq(rewriteHref('links.md#codes', 'spec/extensions'), '/spec/extensions/links/#codes', 'same folder');
+eq(rewriteHref('../core.md', 'spec/extensions'), '/spec/core/', 'out of a folder');
+eq(rewriteHref('extensions/README.md', 'spec'), '/spec/extensions/', 'readme of a folder');
 eq(rewriteHref('core.json', 'spec'), '/spec/core.json', 'a data file of the spec');
 eq(rewriteHref('../fixtures/fixtures.yaml', 'spec'),
   'https://github.com/boligolov/txtab/blob/master/fixtures/fixtures.yaml', 'repo file');
@@ -58,7 +58,8 @@ for (const p of all.values()) if (p.group === 'More') fail(`${p.source}: not lis
 for (const line of readFileSync(join(import.meta.dirname, '../public/_redirects'), 'utf8').split('\n')) {
   if (!line || line.startsWith('#')) continue;
   const [from, to, code] = line.split(' ');
-  if (!all.has(to) || code !== '301') fail(`_redirects: ${line}`);
+  const [page, hash] = to.split('#');
+  if (!all.has(page) || (hash && !all.get(page)!.headings.some((h) => h.id === hash)) || code !== '301') fail(`_redirects: ${line}`);
   if (all.has(from.replace(/\/?$/, '/'))) fail(`_redirects: ${from} is a page`);
 }
 

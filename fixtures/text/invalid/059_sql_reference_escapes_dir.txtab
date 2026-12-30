@@ -1,5 +1,0 @@
-# texttables=0.1
-# table rows=1
-# sql-pre-data ansi reference=../outside.sql
-id
-1

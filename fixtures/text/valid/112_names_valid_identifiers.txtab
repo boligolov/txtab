@@ -1,6 +1,0 @@
-# texttables=0.1
-# table name=Order_Lines_2026 rows=1
-# column name=_line_no type=int
-# column name=Amount2 type=decimal
-_line_no,Amount2
-1,2.50

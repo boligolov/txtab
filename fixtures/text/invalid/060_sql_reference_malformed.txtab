@@ -1,5 +1,0 @@
-# texttables=0.1
-# table rows=1
-# sql-pre-data ansi reference=a.sql extra
-id
-1

@@ -2,15 +2,15 @@
 import Base from '../layouts/Base.astro';
 
 const files = [
-  { path: 'SKILL.md', what: 'When to use the skill and the workflow: find the prefix, read the system lines, load rows by count.' },
-  { path: 'references/format.md', what: 'The vocabulary in short: first line, keywords, attributes, error levels.' },
-  { path: 'references/writing.md', what: 'Writing and converting: choosing a prefix, row counts, aggregates, notes.' },
+  { path: 'SKILL.md', what: 'When to use the skill and the workflow: read the system lines, answer from them, then load the rows.' },
+  { path: 'references/format.md', what: 'The vocabulary in short: first line, keywords, attributes of columns, SQL dialects.' },
+  { path: 'references/writing.md', what: 'Writing and converting: nulls, quotes, row counts, totals, notes, and what to correct after an edit.' },
   { path: 'references/archives.md', what: '.txtab.zip: the main file, column storage, the ZIP comment.' },
   { path: 'scripts/read_txtab.py', what: 'A minimal reader with no dependencies beyond the Python standard library.' },
 ];
 ---
 
-<Base title="Text Tables for agents" description="An agent skill for reading and writing Text Tables (.txtab): metadata first, rows by count, totals and units from the file.">
+<Base title="Text Tables for agents" description="An agent skill for reading and writing Text Tables (.txtab): metadata first, then the rows; totals, units and keys from the file.">
   <div class="wrap page">
     <article class="prose">
       <h1>For agents</h1>
@@ -41,19 +41,18 @@ unzip txtab.zip -d ~/.claude/skills/</code></pre></div>
       </div>
 
       <h2 id="without-the-skill">Without the skill</h2>
-      <p>Point the agent at the system lines yourself. Two shell lines find the prefix and list everything that describes the data, with line numbers:</p>
-      <div class="pane code-pane c-rose"><p class="pt">shell</p><pre><code>P=$(head -1 orders.txtab | sed 's/^\xEF\xBB\xBF//' | cut -d' ' -f1)
-awk -v p="$P " 'index($0, p) == 1 || $0 == substr(p, 1, length(p) - 1) &#123; print NR": "$0 &#125;' orders.txtab</code></pre></div>
+      <p>Point the agent at the system lines yourself. One shell line lists everything that describes the data, with line numbers:</p>
+      <div class="pane code-pane c-rose"><p class="pt">shell</p><pre><code>awk 'NR == 1 || /^#( |\r?$)/ &#123; print NR": "$0 &#125;' orders.txtab</code></pre></div>
       <p>Then tell it the rules that matter most:</p>
       <ul>
-        <li>Each <code># table</code> line declares <code>rows=</code>: read exactly that many records after the header.</li>
-        <li><code>agg-*</code> lines describe all declared rows; trust them over a sum of a preview.</li>
+        <li>The data is separated by <code>;</code> unless <code>delim=</code> says otherwise. The data of a table ends at the next <code># table</code> line; notes may stand between the rows.</li>
+        <li><code>agg-*</code> lines describe all rows of the table; trust them over a sum of a preview.</li>
         <li><code>role=id</code> columns are counted and joined, never summed; <code>agg=avg</code> measures are not summed either.</li>
         <li><code>unit=</code> with a currency code is money; never add up different currencies.</li>
       </ul>
 
       <h2 id="writing-for-agents">Writing for agents</h2>
-      <p>When you export data an agent will read, the lines that help most are <code>meta-grain</code> (what one row is), <code>type=</code> and <code>unit=</code> on every column, <code>role=</code> and <code>agg=</code> on measures, and the aggregates. See <a href="/guide/metadata/">metadata</a>, <a href="/guide/columns/">columns</a> and <a href="/guide/aggregates/">aggregates</a> in the guide.</p>
+      <p>When you export data an agent will read, the lines that help most are <code>meta-grain</code> (what one row is), <code>primary-key=</code>, <code>type=</code> and <code>unit=</code> on every column, <code>role=</code> and <code>agg=</code> on measures, and the aggregates. See <a href="/guide/metadata/">metadata</a>, <a href="/guide/columns/">columns</a> and <a href="/guide/aggregates/">aggregates</a> in the guide.</p>
 
       <p class="muted">A list of every page in plain text for crawlers and agents: <a href="/llms.txt">/llms.txt</a>.</p>
     </article>

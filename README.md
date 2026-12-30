@@ -40,7 +40,7 @@ The same goes for R, Polars, DuckDB and `grep`: see [Open it in your tools](guid
 
 ## Status
 
-Draft. **Text Tables 1**, described here, in the [guide](guide/README.md) and in the [core specification](spec/core.md), is a smaller and simpler format than 0.1. The [playground](https://texttables.dev/playground/) reads it, and so do the libraries for [Python](https://github.com/boligolov/txtab-python), [Rust](https://github.com/boligolov/txtab-rust) (with the `txtab` command), [TypeScript](https://github.com/boligolov/txtab-typescript) and [Go](https://github.com/boligolov/txtab-golang), which are not released yet. The agent skill still reads and writes 0.1.
+Draft. The format, **Text Tables 1**, is described here, in the [guide](guide/README.md) and in the [core specification](spec/core.md). The [playground](https://texttables.dev/playground/) reads it, and so do the libraries for [Python](https://github.com/boligolov/txtab-python), [Rust](https://github.com/boligolov/txtab-rust) (with the `txtab` command), [TypeScript](https://github.com/boligolov/txtab-typescript) and [Go](https://github.com/boligolov/txtab-golang), which are not released yet. An [agent skill](skills/txtab/SKILL.md) teaches it to AI agents.
 
 | | |
 | --- | --- |
@@ -52,9 +52,9 @@ Draft. **Text Tables 1**, described here, in the [guide](guide/README.md) and in
 | Path | What |
 | --- | --- |
 | [guide/](guide/README.md) | Guide for people who work with tables |
-| [spec/](spec/README.md) | Specification for people who build tools: the [core](spec/core.md) on one page and [as data](spec/core.json), the optional [extensions](spec/extensions/README.md), and the previous version, [0.1](spec/0.1/README.md) |
-| [fixtures/](fixtures/README.md) | Test files with expected results: [core](fixtures/core/README.md), [extensions](fixtures/extensions/README.md), [SQL](fixtures/sql/README.md), [writing](fixtures/write/README.md), and the 0.1 corpus |
-| [skills/txtab/](skills/txtab/SKILL.md) | Agent skill for reading and writing Text Tables (0.1) |
+| [spec/](spec/README.md) | Specification for people who build tools: the [core](spec/core.md) on one page and [as data](spec/core.json), and the optional [extensions](spec/extensions/README.md) |
+| [fixtures/](fixtures/README.md) | Test files with expected results: [core](fixtures/core/README.md), [extensions](fixtures/extensions/README.md), [SQL](fixtures/sql/README.md), [writing](fixtures/write/README.md) |
+| [skills/txtab/](skills/txtab/SKILL.md) | Agent skill for reading and writing Text Tables |
 | [website/](website/README.md) | texttables.dev, with the playground |
 
 ## Prior work

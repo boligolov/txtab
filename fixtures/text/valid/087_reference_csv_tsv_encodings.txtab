@@ -1,6 +1,0 @@
-# texttables=0.1 tables=2
-# table name=orders reference=087_reference_csv_tsv_encodings.orders.csv rows=2 delim=comma encoding=windows-1251
-# column name=id type=long role=id
-# column name=client type=string title="Клиент"
-# table name=events reference=087_reference_csv_tsv_encodings.events.tsv rows=2 delim=tab
-# column name=ts type=datetime role=time

@@ -1,9 +1,0 @@
-# texttables=0.1 tables=3
-# table name=orders reference=orders/ storage=columns rows=2 columns=2
-# column name=id type=long role=id
-# column name=customer_id type=long references=customers.id
-# table name=customers reference=customers.tsv rows=1 delim=tab
-# column name=id type=long role=id
-# table name=currencies rows=1
-code
-EUR

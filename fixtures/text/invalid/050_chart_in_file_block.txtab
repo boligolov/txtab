@@ -1,5 +1,0 @@
-# texttables=0.1
-# chart type=bar name=c x=a y=b
-# table rows=1
-a,b
-x,1

@@ -23,7 +23,7 @@ export interface Heading {
 
 export interface DocPage {
   section: Section;
-  /** '' for the section's README (the index page); pages in folders have a path: '0.1/tables', and '0.1' for its README. */
+  /** '' for the section's README (the index page); pages in folders have a path: 'extensions/links', and 'extensions' for its README. */
   slug: string;
   /** The ## heading of the section's README that lists the page: a group in the sidebar. */
   group: string;
@@ -50,7 +50,7 @@ export function pageUrl(section: Section, slug: string): string {
 
 // ---------------------------------------------------------------- links
 
-/** Rewrites a markdown link as written in a file of the folder `dir` ('guide', 'spec/0.1') to a site URL or a GitHub URL. */
+/** Rewrites a markdown link as written in a file of the folder `dir` ('guide', 'spec/extensions') to a site URL or a GitHub URL. */
 export function rewriteHref(href: string, dir: string): string {
   if (/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(href)) return href;
   const hashAt = href.indexOf('#');
@@ -92,7 +92,7 @@ const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const KEYWORD = /^[a-z][a-z0-9-]*$/;
-const KV_KEYWORDS = new Set(['table', 'column', 'note', 'link', 'chart']);
+const KV_KEYWORDS = new Set(['table', 'column', 'foreign-key', 'unique', 'index', 'page', 'value', 'note', 'link']);
 
 /** Panel colour of a code block, by its language. */
 const PANE_COLOURS: Record<string, string> = {
@@ -100,35 +100,31 @@ const PANE_COLOURS: Record<string, string> = {
   python: 'c-sand', py: 'c-sand', r: 'c-sand', js: 'c-sand', ts: 'c-sand', yaml: 'c-amber', json: 'c-amber', csv: 'c-amber',
 };
 
-/** Prefix of a Text Tables snippet, or null when the block does not look like one. */
-export function snippetPrefix(text: string): string | null {
+/** Does a code block without a language look like Text Tables: does it start with a system line? */
+export function isSnippet(text: string): boolean {
   const first = text.split('\n').find((l) => l.trim() !== '') ?? '';
-  const m = first.replace(/^﻿/, '').match(/^(\S{1,8}) (\S+)/);
-  if (!m) return null;
-  if (m[2].startsWith('texttables=')) return m[1];
-  // '#' is the usual prefix; the spec writes the prefix as the placeholder 'P'.
-  if ((m[1] === '#' || m[1] === 'P') && (KEYWORD.test(m[2]) || m[2] === '--')) return m[1];
-  return null;
+  const word = first.match(/^# (\S+)/)?.[1] ?? '';
+  return word.startsWith('texttables=') || word === '--' || KEYWORD.test(word);
 }
 
-/** Colours system lines of a Text Tables snippet: prefix, keyword, `--` comments. */
-export function highlightTxtab(text: string, prefix: string): string {
+/** Colours system lines of a Text Tables snippet: #, keyword, `--` comments. */
+export function highlightTxtab(text: string): string {
   return text
     .split('\n')
     .map((line) => {
-      if (line === prefix) return `<span class="t-pfx">${esc(prefix)}</span>`;
-      if (!line.startsWith(prefix + ' ')) return `<span class="t-data">${esc(line)}</span>`;
-      const rest = line.slice(prefix.length + 1);
+      if (line === '#') return '<span class="t-pfx">#</span>';
+      if (!line.startsWith('# ')) return `<span class="t-data">${esc(line)}</span>`;
+      const rest = line.slice(2);
       const sp = rest.indexOf(' ');
       const word = sp >= 0 ? rest.slice(0, sp) : rest;
       const tail = sp >= 0 ? rest.slice(sp) : '';
-      const pfx = `<span class="t-pfx">${esc(prefix)}</span> `;
+      const pfx = '<span class="t-pfx">#</span> ';
       if (word === '--') return `${pfx}<span class="t-comment">${esc(rest)}</span>`;
       if (word.startsWith('texttables=')) {
         return `${pfx}<span class="t-kw">${esc(word)}</span>${highlightKv(tail)}`;
       }
       if (!KEYWORD.test(word)) return `<span class="t-data">${esc(line)}</span>`;
-      // key=value payloads get coloured; free text (meta-*), positional (agg-*) and SQL stay plain.
+      // key=value payloads get coloured; free text (meta-*), totals (agg-*) and SQL stay plain.
       const body = KV_KEYWORDS.has(word) ? highlightKv(tail) : `<span class="t-text">${esc(tail)}</span>`;
       return `${pfx}<span class="t-kw">${esc(word)}</span>${body}`;
     })
@@ -167,9 +163,9 @@ function makeMarked(dir: string, headings: Heading[]) {
       },
       code({ text, lang }: Tokens.Code) {
         const language = (lang ?? '').trim().split(/\s+/)[0];
-        const prefix = ['', 'txtab', 'text'].includes(language) ? snippetPrefix(text) : null;
-        const body = prefix ? highlightTxtab(text, prefix) : esc(text);
-        const name = prefix ? 'txtab' : language || 'text';
+        const txtab = ['', 'txtab', 'text'].includes(language) && isSnippet(text);
+        const body = txtab ? highlightTxtab(text) : esc(text);
+        const name = txtab ? 'txtab' : language || 'text';
         const colour = PANE_COLOURS[name] ?? 'c-violet';
         return `<div class="pane code-pane ${colour}"><p class="pt">${esc(name)}</p><pre><code class="language-${esc(name)}">${body}</code></pre></div>\n`;
       },
@@ -287,8 +283,8 @@ export function lastModified(source: string): string | null {
   }
 }
 
-/** Short sidebar label: the title without a trailing "(`keyword`)" and without "Text Tables 0.1 — ". */
+/** Short sidebar label: the title without a trailing "(`keyword`)" and without "Extension: ". */
 export function navLabel(page: DocPage): string {
   if (!page.slug) return 'Overview';
-  return page.title.replace(/\s*\(.*\)\s*$/, '').replace(/^Text Tables [\d.]+ — /, '').replace(/^Extension: (.)/, (_, c: string) => c.toUpperCase());
+  return page.title.replace(/\s*\(.*\)\s*$/, '').replace(/^Extension: (.)/, (_, c: string) => c.toUpperCase());
 }

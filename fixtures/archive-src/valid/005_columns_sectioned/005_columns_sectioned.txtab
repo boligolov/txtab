@@ -1,4 +1,0 @@
-# texttables=0.1
-# table name=orders reference=orders/ storage=columns rows=5 columns=2 section-size=2
-# column name=id type=long
-# column name=v type=int

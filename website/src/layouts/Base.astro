@@ -31,8 +31,6 @@ const image = new URL('/og.png', site).href;
 const imageAlt = 'Text Tables: a .txtab file whose system lines describe the CSV rows under them — types, units, totals, notes';
 const guidePages = loadSection('guide').length;
 const specPages = loadSection('spec').length;
-// the guide, the specification and the playground are of version 1; the skill and the home page are still 0.1
-const version = /^\/(guide|spec|playground)\//.test(path) && !path.startsWith('/spec/0.1/') ? '1' : '0.1';
 
 // Single-key shortcuts, shown btop-style as (k)ey. Handled in the script below.
 const nav = [
@@ -44,7 +42,7 @@ const nav = [
 ];
 
 // Structured data for search engines: what the site is (home), where a page sits (breadcrumbs), what a doc page is.
-const SECTION_NAMES: Record<string, string> = { guide: 'Guide', spec: 'Specification', extensions: 'Extensions', '0.1': 'Text Tables 0.1', agents: 'For agents', playground: 'Playground' };
+const SECTION_NAMES: Record<string, string> = { guide: 'Guide', spec: 'Specification', extensions: 'Extensions', agents: 'For agents', playground: 'Playground' };
 const parts = path.split('/').filter(Boolean);
 const crumbs = [{ name: 'Text Tables', url: home }];
 parts.forEach((p, i) => {
@@ -136,7 +134,7 @@ const jsonLd = graph.length
       <div class="wrap">
         <div class="sb-left">
           <a class="logo" href="/" aria-label="Text Tables home"><span class="p" aria-hidden="true">#</span> txtab</a>
-          <span class="sb-info">[<b>{version}</b> draft]</span>
+          <span class="sb-info">[<b>1</b> draft]</span>
           <span class="sb-info">[guide <i>{guidePages}</i> · spec <i>{specPages}</i> pages]</span>
         </div>
         <nav class="site-nav" aria-label="Main">
@@ -157,7 +155,7 @@ const jsonLd = graph.length
     <footer class="site-footer">
       <div class="wrap">
         <span>texttables.dev · specification <a href="https://github.com/boligolov/txtab/blob/master/LICENSE.md">CC0</a></span>
-        <span>Text Tables {version} · draft · a new take on <a href="https://excsv.dev">ExCSV</a></span>
+        <span>Text Tables 1 · draft · a new take on <a href="https://excsv.dev">ExCSV</a></span>
       </div>
     </footer>
     <script>

@@ -1,8 +1,0 @@
-# texttables=0.1 tables=2
-# table name=a rows=1
-x
-1
-2
-# table name=b rows=1
-y
-3

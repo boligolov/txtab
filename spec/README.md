@@ -43,7 +43,3 @@ The data files and their schemas are published with every change of the specific
 | <https://texttables.dev/spec/core.json> | <https://texttables.dev/spec/core.schema.json> |
 | <https://texttables.dev/spec/extensions.json> | <https://texttables.dev/spec/extensions.schema.json> |
 | <https://texttables.dev/spec/ddl.json> | <https://texttables.dev/spec/ddl.schema.json> |
-
-## Previous version
-
-[Text Tables 0.1](0.1/README.md): the previous version, which the library for Go and the agent skill still read and write.

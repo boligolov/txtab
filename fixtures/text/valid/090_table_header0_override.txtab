@@ -1,8 +1,0 @@
-# texttables=0.1 tables=2
-# table name=a rows=1
-id
-1
-# table name=b rows=2 header=0
-# column index=0 name=v type=int
-7
-8

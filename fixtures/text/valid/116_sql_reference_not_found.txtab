@@ -1,6 +1,0 @@
-# texttables=0.1
-# table rows=1
-# sql-pre-data ansi reference=116_sql_reference_not_found.sql
-# sql-pre-data ansi CREATE TABLE t (id int)
-id
-1

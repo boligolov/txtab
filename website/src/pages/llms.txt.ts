@@ -7,9 +7,9 @@ export const GET: APIRoute = ({ site }) => {
   const out: string[] = [
     '# Text Tables',
     '',
-    '> Plain text tables that describe themselves. A .txtab file is CSV/TSV whose first line is `# texttables=0.1 …` and whose system lines (`# table rows=…`, `# column …`, `# agg-sum …`, `# meta-grain …`) describe one or more tables: types, units, totals, sources, relations, SQL and notes.',
+    '> Plain text tables that describe themselves. A .txtab file is CSV whose first line is `# texttables=1` and whose system lines (`# table …`, `# column …`, `# note …`, `# meta-grain …`, `# agg-sum …`) describe one or more tables: types, units, keys, totals, sources, SQL and notes. Its data is separated by `;` unless it says otherwise; it can also describe CSV files next to it.',
     '',
-    'Read the system lines first: they answer row counts, grain, types, currencies and totals without scanning the data. Each table declares rows=; read exactly that many records after its header.',
+    'Read the system lines first: they answer what a row is, types, currencies, keys and totals without scanning the data. They always start with `# `; the data of a table ends at the next `# table` line or at the end of the file.',
     '',
     '## Agent skill',
     '',
@@ -20,8 +20,7 @@ export const GET: APIRoute = ({ site }) => {
   for (const section of SECTIONS) {
     out.push(`## ${SECTION_TITLES[section]}`, '');
     for (const page of loadSection(section)) {
-      const version = page.slug.startsWith('0.1/') ? 'Text Tables 0.1: ' : '';
-      out.push(`- [${version}${page.slug ? navLabel(page) : page.title}](${abs(page.url)})`);
+      out.push(`- [${page.slug ? navLabel(page) : page.title}](${abs(page.url)})`);
     }
     out.push('');
   }

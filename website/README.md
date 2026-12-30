@@ -12,7 +12,7 @@ The Text Tables website: a static [Astro](https://astro.build) site served by Cl
 | `/llms.txt` | `src/pages/llms.txt.ts` |
 | `/playground/` | `src/pages/playground.astro`, `src/scripts/playground.ts`: drop a file, see its tables, its problems and its SQL |
 
-The markdown is the single source of truth: edit `guide/` or `spec/`, not the site. Page order in the sidebar follows the links in each section's `README.md`, and its `##` headings are the groups. The pages of `spec/0.1/` are shown only from within that folder. When a page moves, add its old address to `public/_redirects`. Relative links between `.md` files become site URLs; links to the JSON files of `spec/` lead to the site's own; links to `fixtures/` and other repo paths go to GitHub. Heading ids follow GitHub's rules, so `file.md#heading` anchors work in both places.
+The markdown is the single source of truth: edit `guide/` or `spec/`, not the site. Page order in the sidebar follows the links in each section's `README.md`, and its `##` headings are the groups. When a page moves, add its old address to `public/_redirects`. Relative links between `.md` files become site URLs; links to the JSON files of `spec/` lead to the site's own; links to `fixtures/` and other repo paths go to GitHub. Heading ids follow GitHub's rules, so `file.md#heading` anchors work in both places.
 
 ## The playground
 

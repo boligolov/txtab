@@ -30,7 +30,6 @@ function priority(url) {
   if (/^\/(guide|spec)\/$/.test(path)) return 0.9;
   if (path === '/playground/' || path === '/guide/introduction/') return 0.8;
   if (path.startsWith('/guide/')) return 0.7;
-  if (path.startsWith('/spec/0.1/')) return 0.3;
   return 0.6;
 }
 

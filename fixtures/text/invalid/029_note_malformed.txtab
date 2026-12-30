@@ -1,6 +1,0 @@
-# texttables=0.1
-# table rows=1
-# column name=a type=int
-# note row=0 col=a text="unterminated
-a
-1

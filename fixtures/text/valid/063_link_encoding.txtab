@@ -1,7 +1,0 @@
-# texttables=0.1
-# table rows=3
-# column name=query type=string link="https://search.example.com/?q={$}&lit={{raw}"
-query
-hello world/x
-café
-a&b=c
