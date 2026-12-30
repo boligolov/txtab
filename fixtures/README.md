@@ -45,4 +45,4 @@ Expectations are deliberately light: enough to catch silent mis-parsing, not ful
 
 ## Implementations
 
-The libraries for [Python](https://github.com/boligolov/txtab-python), [Rust](https://github.com/boligolov/txtab-rust), [TypeScript](https://github.com/boligolov/txtab-typescript) and [Go](https://github.com/boligolov/txtab-golang) run all four suites. They find the fixtures in `../texttables` (sibling checkouts) or in `$TXTAB_SPEC`.
+The libraries for [Python](https://github.com/boligolov/txtab-python), [Rust](https://github.com/boligolov/txtab-rust), [TypeScript](https://github.com/boligolov/txtab-typescript), [Go](https://github.com/boligolov/txtab-golang) and [R](https://github.com/boligolov/txtab-r) run all four suites. They find the fixtures in `../texttables` (sibling checkouts) or in `$TXTAB_SPEC`.

@@ -40,7 +40,7 @@ The same goes for R, Polars, DuckDB and `grep`: see [Open it in your tools](guid
 
 ## Status
 
-Draft. The format, **Text Tables 1**, is described here, in the [guide](guide/README.md) and in the [core specification](spec/core.md). The [playground](https://texttables.dev/playground/) reads it, and so do the libraries for [Python](https://github.com/boligolov/txtab-python), [Rust](https://github.com/boligolov/txtab-rust) (with the `txtab` command), [TypeScript](https://github.com/boligolov/txtab-typescript) and [Go](https://github.com/boligolov/txtab-golang), which are not released yet. An [agent skill](skills/txtab/SKILL.md) teaches it to AI agents.
+Draft. The format, **Text Tables 1**, is described here, in the [guide](guide/README.md) and in the [core specification](spec/core.md). The [playground](https://texttables.dev/playground/) reads it, and so do the libraries for [Python](https://github.com/boligolov/txtab-python), [Rust](https://github.com/boligolov/txtab-rust) (with the `txtab` command), [TypeScript](https://github.com/boligolov/txtab-typescript), [Go](https://github.com/boligolov/txtab-golang) and [R](https://github.com/boligolov/txtab-r), which are not released yet. An [agent skill](skills/txtab/SKILL.md) teaches it to AI agents.
 
 | | |
 | --- | --- |
