@@ -1,0 +1,58 @@
+name: test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  specification:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: texttables/fixtures
+    steps:
+      # side by side: the expected files are made with the Python library
+      - uses: actions/checkout@v7
+        with:
+          path: texttables
+      - uses: actions/checkout@v7
+        with:
+          repository: boligolov/txtab-python
+          path: txtab-python
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install pyyaml jsonschema
+      - run: python generate/check_core.py
+      - run: python generate/check_ddl.py
+      - run: python generate/check_extensions.py
+      - run: python generate/check_suites.py
+      - name: The JSON manifests are those of the YAML
+        run: python generate/manifest_json.py && git diff --exit-code
+      - name: The expected files are those of the Python library
+        run: python generate/make_expected.py --check
+
+  website:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      # tests before, and checks the pages and links after
+      - run: npm run build
