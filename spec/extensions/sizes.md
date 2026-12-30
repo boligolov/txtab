@@ -25,7 +25,7 @@ All three are optional, non-negative integers. `columns` and `max-value-length` 
 
 ## `data-size`
 
-The bytes that the table's data takes: for native data, from its first record to its last line break, system lines between included; for a `reference=` table, the size of the file. It is for estimates only, and a difference is never reported.
+The bytes that the table's data takes: for native data, from its first record to its last line break, system lines between included; for a `reference=` table, the size of the file, or of all its [column files](archive.md#tables-stored-by-column). It is for estimates only, and a difference is never reported.
 
 ## `max-value-length`
 

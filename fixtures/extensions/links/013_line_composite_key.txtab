@@ -1,0 +1,8 @@
+# texttables=1
+# table name=t primary-key=a,b
+# column name=a type=int
+# column name=b type=int
+# link key=1 key=2 x-by=ann col=b https://e.org/2
+a;b
+1;1
+1;2

@@ -26,7 +26,7 @@ id;placed;amount;customer
 - **Comments that stay with the data.** `# note` is a remark in ordinary words. Put it under a record and it is about that record; give it an address and a program knows the exact cell.
 - **SQL next to the rows.** The query behind the data, the `CREATE TABLE` that recreates it, the indexes to add afterwards, for each database you use.
 
-Everything else is optional: column types and units, several tables in one file, descriptions of CSV files you can't change, totals, constraints.
+Everything else is optional: column types and units, several tables in one file, descriptions of CSV files you can't change, totals, constraints, links, archives.
 
 ## It opens in the tools you have
 

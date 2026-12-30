@@ -1,6 +1,6 @@
 # Notes and links (`note`, `link`, `link=`)
 
-> **Text Tables 0.1, the previous version.** In Text Tables 1 notes are part of the [core](../core.md#notes), in a simpler form. Links have not been rewritten yet.
+> **Text Tables 0.1, the previous version.** In Text Tables 1 notes are part of the [core](../core.md#notes), in a simpler form, and [links](../extensions/links.md) are an extension.
 
 - **`note`** — a remark on a cell, a row, a column, the table, or the whole file.
 - **`link=`** — a `column` attribute: a URL template that makes every value of the column a link.

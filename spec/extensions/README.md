@@ -8,7 +8,7 @@ Optional additions to the [core](../core.md) of Text Tables 1. The rules they fo
 | [Formats](formats.md) | `parse-as`, `format`, `decimal-mark`, `group-mark`, `separator`, `example` on columns |
 | [Analytics](analytics.md) | `role`, `agg`, `order` on columns; `agg-*` lines |
 | [Sizes](sizes.md) | `max-value-length` on columns; `columns`, `data-size` on tables |
+| [Links](links.md) | `link` on columns; `link` lines |
+| [Archives](archive.md) | `.txtab.zip`; `storage`, `section-size` on tables |
 
 They are also available as data: [extensions.json](../extensions.json), with its structure in [extensions.schema.json](../extensions.schema.json).
-
-Not rewritten for Text Tables 1 yet: [links](../0.1/notes.md#link-on-column), [charts](../0.1/charts.md) and [archives](../0.1/archive.md).

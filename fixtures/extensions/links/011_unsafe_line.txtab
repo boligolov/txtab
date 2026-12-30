@@ -1,0 +1,6 @@
+# texttables=1
+# table name=t primary-key=id
+# column name=id type=long
+# link key=1 col=id file:///etc/passwd
+id
+1

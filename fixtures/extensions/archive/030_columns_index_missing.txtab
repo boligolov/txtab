@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t reference=030_columns_index_missing.t/ storage=columns
+# column name=id type=long
+# column name=v type=string

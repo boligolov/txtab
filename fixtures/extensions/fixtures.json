@@ -11,7 +11,15 @@
   "order-mismatch",
   "size-invalid",
   "columns-mismatch",
-  "max-value-length-mismatch"
+  "max-value-length-mismatch",
+  "link-invalid",
+  "link-unresolved",
+  "link-duplicate",
+  "link-unsafe",
+  "archive-unreadable",
+  "archive-comment-mismatch",
+  "storage-invalid",
+  "storage-mismatch"
  ],
  "entries": [
   {
@@ -1588,6 +1596,1322 @@
      "size-invalid"
     ],
     "verify": "fail"
+   }
+  },
+  {
+   "id": "links/001_page_example.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#link-on-a-column",
+    "links#link-on-one-cell"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "links": {
+       "id": [
+        "https://crm.example.com/orders/1001",
+        "https://crm.example.com/orders/1002"
+       ],
+       "customer": [
+        "https://crm.example.com/clients/7",
+        "https://crm.example.com/clients/8"
+       ],
+       "invoice": [
+        null,
+        "https://billing.example.com/inv/A-77"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/002_percent_encoding.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#link-on-a-column"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "links": {
+       "q": [
+        "https://e.org/?q=a%20b%2Fc%3Fd%3De&x=1",
+        "https://e.org/?q=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82&x=1",
+        "https://e.org/?q=A-z_0.9~&x=1"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/003_value_is_the_url.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#link-on-a-column"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "links": {
+       "page": [
+        "https://e.org/a?b=c",
+        "MAILTO:bo@e.org"
+       ],
+       "name": [
+        "https://e.org/a?b=c",
+        "MAILTO:bo@e.org"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/004_null_and_empty.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#link-on-a-column"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "links": {
+       "id": [
+        "https://e.org/1",
+        null,
+        "https://e.org/3"
+       ],
+       "name": [
+        null,
+        null,
+        "https://e.org/3/Jo"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/005_brace_and_header_cell.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#link-on-a-column"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "links": {
+       "id": [
+        "https://e.org/{1}/Ann"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/006_header_0_position.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#link-on-a-column"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "links": {
+       "id": [
+        "https://e.org/Ann/1"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/007_template_unfinished.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#link-on-a-column",
+    "links#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "link-invalid"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "links": {}
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/008_template_empty_placeholder.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "link-invalid"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "links": {}
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/009_template_unknown_column.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#link-on-a-column",
+    "links#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "link-invalid"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "links": {}
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/010_unsafe_scheme.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#safety"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "link-unsafe"
+    ],
+    "tables": [
+     {
+      "links": {
+       "page": [
+        null,
+        null,
+        null,
+        "http://e.org/"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/011_unsafe_line.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#safety"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "link-unsafe"
+    ],
+    "tables": [
+     {
+      "links": {
+       "id": [
+        null
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/012_line_by_row_not_a_template.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#link-on-one-cell"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "links": {
+       "id": [
+        null,
+        "https://e.org/{$}?key=5"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/013_line_composite_key.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#link-on-one-cell"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "links": {
+       "b": [
+        null,
+        "https://e.org/2"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/014_line_replaces_template.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#link-on-one-cell"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "links": {
+       "id": [
+        "https://e.org/1",
+        "https://e.net/"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/015_line_duplicate.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#link-on-one-cell",
+    "links#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "link-duplicate"
+    ],
+    "tables": [
+     {
+      "links": {
+       "id": [
+        "https://e.org/b"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/016_lines_invalid.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "link-invalid",
+     "link-invalid",
+     "link-invalid",
+     "link-invalid",
+     "link-invalid",
+     "link-invalid"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "links": {}
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/017_lines_unresolved.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "link-unresolved",
+     "link-unresolved",
+     "link-unresolved"
+    ],
+    "tables": [
+     {
+      "links": {}
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/018_line_in_file_block.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#link-on-one-cell",
+    "links#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "link-unresolved"
+    ],
+    "tables": [
+     {
+      "links": {}
+     }
+    ]
+   }
+  },
+  {
+   "id": "links/019_reference_not_read.txtab",
+   "extensions": [
+    "links"
+   ],
+   "exercises": [
+    "links#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "reference-not-found"
+    ],
+    "tables": [
+     {
+      "links": {}
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/001_page_example.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#the-archive",
+    "archive#description-in-the-zip-comment"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 2,
+      "records": {
+       "0": [
+        "1",
+        "7",
+        "500.00"
+       ],
+       "1": [
+        "2",
+        "8",
+        "75.50"
+       ]
+      }
+     },
+     {
+      "rows_read": 2,
+      "records": {
+       "0": [
+        "7",
+        "Ann"
+       ]
+      }
+     },
+     {
+      "rows_read": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/002_other_main_name.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#the-archive"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/003_attachments.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#the-archive"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/004_stored_zip64.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#compression-and-passwords"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 2,
+      "records": {
+       "0": [
+        "7",
+        "Ann"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/005_not_a_zip.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#codes"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "archive-unreadable",
+    "warnings": []
+   }
+  },
+  {
+   "id": "archive/006_main_not_first.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#the-archive"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "archive-unreadable",
+    "warnings": []
+   }
+  },
+  {
+   "id": "archive/007_main_in_directory.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#the-archive"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "archive-unreadable",
+    "warnings": []
+   }
+  },
+  {
+   "id": "archive/008_main_encrypted.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#compression-and-passwords"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "archive-unreadable",
+    "warnings": []
+   }
+  },
+  {
+   "id": "archive/009_main_unknown_method.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#compression-and-passwords"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "archive-unreadable",
+    "warnings": []
+   }
+  },
+  {
+   "id": "archive/010_entry_missing.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#the-archive"
+   ],
+   "expect": {
+    "warnings": [
+     "reference-not-found"
+    ],
+    "tables": [
+     {
+      "rows_read": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/011_entry_encrypted.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#compression-and-passwords"
+   ],
+   "expect": {
+    "warnings": [
+     "reference-not-found"
+    ],
+    "tables": [
+     {
+      "rows_read": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/012_path_resolved.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#the-archive"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 2,
+      "records": {
+       "0": [
+        "7",
+        "Ann"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/013_path_leaves_archive.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#the-archive"
+   ],
+   "expect": {
+    "parse": "fail",
+    "error_kind": "reference-escapes-dir",
+    "warnings": []
+   }
+  },
+  {
+   "id": "archive/014_comment_leaves_out_data.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#description-in-the-zip-comment"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/015_comment_truncated.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#description-in-the-zip-comment"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 1
+     },
+     {
+      "rows_read": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/016_comment_truncated_lacks_table.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#description-in-the-zip-comment",
+    "archive#codes"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "archive-comment-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "archive/017_comment_differs.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#description-in-the-zip-comment",
+    "archive#codes"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "archive-comment-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "archive/018_comment_shorter_without_flag.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#description-in-the-zip-comment",
+    "archive#codes"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "archive-comment-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "archive/019_comment_not_utf8.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#description-in-the-zip-comment",
+    "archive#codes"
+   ],
+   "expect": {
+    "warnings": [],
+    "verify": "fail",
+    "verify_errors": [
+     "archive-comment-mismatch"
+    ]
+   }
+  },
+  {
+   "id": "archive/020_comment_of_somebody.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#description-in-the-zip-comment"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/021_columns_in_archive.txtab.zip",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#tables-stored-by-column"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 3,
+      "records": {
+       "1": [
+        "2",
+        null
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/022_columns_on_disk.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#tables-stored-by-column"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 2,
+      "header_cells": [
+       "id",
+       "v"
+      ],
+      "records": {
+       "0": [
+        "1",
+        "a;\"b\""
+       ],
+       "1": [
+        "2",
+        "#c"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/023_columns_empty_values.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#tables-stored-by-column"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 2,
+      "records": {
+       "0": [
+        "1",
+        ""
+       ],
+       "1": [
+        null,
+        ""
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/024_columns_crlf_no_last_break.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#tables-stored-by-column"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 2,
+      "records": {
+       "1": [
+        "2",
+        "b"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/025_columns_null_and_escape.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#tables-stored-by-column"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 2,
+      "records": {
+       "0": [
+        null,
+        "a\nb"
+       ],
+       "1": [
+        "2",
+        null
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/026_columns_bind_by_name.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#tables-stored-by-column"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 1,
+      "header_cells": [
+       "id",
+       "",
+       "v"
+      ],
+      "bindings": {
+       "v": 2,
+       "id": 0
+      },
+      "records": {
+       "0": [
+        "1",
+        "x",
+        "a"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/027_columns_header_0.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#tables-stored-by-column"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 1,
+      "bindings": {
+       "v": 1
+      },
+      "records": {
+       "0": [
+        "1",
+        "a"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/028_columns_more_than_ten.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#tables-stored-by-column"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 1,
+      "records": {
+       "0": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/029_columns_rows_mismatch.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "rows-mismatch"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "rows_read": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/030_columns_index_missing.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "storage-mismatch"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "rows_read": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/031_columns_index_twice.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "storage-mismatch"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "rows_read": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/032_columns_different_length.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "storage-mismatch"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "rows_read": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/033_columns_directory_without_files.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "reference-not-found"
+    ],
+    "tables": [
+     {
+      "rows_read": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/034_sections.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#sections"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 5,
+      "records": {
+       "0": [
+        "1",
+        "a"
+       ],
+       "4": [
+        "5",
+        "e"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/035_sections_gap.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#sections",
+    "archive#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "storage-mismatch"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "rows_read": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/036_sections_other_size.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#sections",
+    "archive#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "storage-mismatch"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "rows_read": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/037_sections_short_in_one_column.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#sections",
+    "archive#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "storage-mismatch"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "rows_read": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/038_storage_unknown.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "storage-invalid"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "rows_read": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/039_storage_columns_without_directory.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "storage-invalid"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "rows_read": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/040_section_size_without_columns.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "storage-invalid"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "rows_read": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/041_section_size_0.txtab",
+   "extensions": [
+    "archive"
+   ],
+   "exercises": [
+    "archive#codes"
+   ],
+   "expect": {
+    "warnings": [
+     "storage-invalid"
+    ],
+    "verify": "fail",
+    "tables": [
+     {
+      "rows_read": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "archive/042_columns_with_sizes_and_constraints.txtab",
+   "extensions": [
+    "archive",
+    "sizes",
+    "constraints"
+   ],
+   "exercises": [
+    "archive#tables-stored-by-column"
+   ],
+   "expect": {
+    "warnings": [],
+    "tables": [
+     {
+      "rows_read": 1
+     }
+    ]
    }
   }
  ]

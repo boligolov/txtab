@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t reference=033_columns_directory_without_files.t/ storage=columns
+# column name=id type=long
+# column name=v type=string

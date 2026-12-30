@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t reference=025_columns_null_and_escape.t/ storage=columns null=-
+# column name=id type=long
+# column name=v type=string escape=backslash

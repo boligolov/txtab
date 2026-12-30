@@ -42,7 +42,7 @@
     "byte_order_marks": {"EF BB BF": "utf-8", "FF FE": "utf-16le", "FE FF": "utf-16be"},
     "multiline_values": true,
     "system_lines": false,
-    "delim_missing_when": "no delim is written on the table line or the first line"
+    "delim_missing_when": "no delim is written on the table line or the first line, and reference= does not end with /"
   },
 
   "names": {

@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t reference=041_section_size_0.t/ storage=columns section-size=0
+# column name=id type=long
+# column name=v type=string

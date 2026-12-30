@@ -1,0 +1,4 @@
+# texttables=1
+# column name=id type=long link=https://e.org/{}
+id
+1

@@ -128,7 +128,7 @@
           "minItems": 1
         },
         "codes": {
-          "description": "Codes; an extension has no FAIL on read",
+          "description": "Codes; FAIL on read is only for a container that holds no file to read",
           "type": "object",
           "additionalProperties": {
             "$ref": "#/$defs/severity"
@@ -202,7 +202,8 @@
           "enum": [
             "tokens",
             "text",
-            "a record"
+            "a record",
+            "keys, then text"
           ]
         },
         "example": {
@@ -212,6 +213,10 @@
         "meaning": {
           "type": "string",
           "minLength": 1
+        },
+        "keys": {
+          "description": "Keys of the payload",
+          "$ref": "core.schema.json#/$defs/line/properties/keys"
         },
         "known": {
           "description": "Known values of *",
@@ -267,8 +272,9 @@
       "type": "object",
       "properties": {
         "severity": {
-          "description": "WARN on read, or null: only a validator reports it",
+          "description": "WARN on read, or null: only a validator reports it; FAIL: no file to read",
           "enum": [
+            "FAIL",
             "WARN",
             null
           ]

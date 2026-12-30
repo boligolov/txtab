@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t reference=042_columns_with_sizes_and_constraints.t/ storage=columns columns=2 data-size=6
+# column name=id type=long min=0
+# column name=v type=string max-value-length=3

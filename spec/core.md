@@ -4,7 +4,7 @@ Status: draft · Text Tables 1
 
 A plain text table that carries what people need to know about it: columns and units, [notes](#notes) for people and programs, and the [SQL](#sql) that goes with it.
 
-The core is what every Text Tables reader implements. It fits on this page, and a reader for it is an evening's work. Everything else is an optional [extension](#extensions) on top: constraints, formats, aggregates, links, charts, archives. The same rules as data, for programs: [core.json](core.json), see [Vocabulary](#vocabulary).
+The core is what every Text Tables reader implements. It fits on this page, and a reader for it is an evening's work. Everything else is an optional [extension](#extensions) on top: constraints, formats, aggregates, sizes, links, archives. The same rules as data, for programs: [core.json](core.json), see [Vocabulary](#vocabulary).
 
 ```
 # texttables=1
@@ -62,7 +62,7 @@ Text Tables is two things: a format to store tables in, and a way to describe CS
 | Lines starting with `# ` | system lines | records |
 
 - **Native data has defaults.** The format is ours, so what is not written is known: a file written from scratch or converted to Text Tables needs no dialect keys. One file can hold native and described tables.
-- **Described data is stated.** The format is someone else's, so its delimiter **MUST** be written, on the `# table` line or on the first line: a file read with the wrong delimiter becomes one column without an error. Without it a reader uses `comma` and reports `delim-missing` (WARN, FAIL in a validator), once per table.
+- **Described data is stated.** The format is someone else's, so its delimiter **MUST** be written, on the `# table` line or on the first line: a file read with the wrong delimiter becomes one column without an error. Without it a reader uses `comma` and reports `delim-missing` (WARN, FAIL in a validator), once per table. A `reference=` that ends with `/` names a directory and needs no delimiter.
 - **A CSV with system lines put on top** is native data in a dialect of its own, and writes that dialect: `delim=comma`. If it does not, a reader still uses `semicolon`. When the table's first record is then a single unquoted field that contains a comma, a tab or a `|`, that is `delim-missing` as well. A real one-column table with such a header quotes it.
 - **A writer** that creates a file or converts data to Text Tables **SHOULD** use the native form throughout: no `delim` or `quote`, nulls as [Writers](#writers) says, values in the notation of their [type](#types), booleans as `true` and `false`, line breaks through [`escape=backslash`](#escapes). A tool that describes existing data leaves the data as it is and writes down how it differs.
 
@@ -579,12 +579,12 @@ SQL next to the data it belongs to: how to create the table, and the query the d
 An extension adds keywords, keys or column attributes. A core reader ignores them with the warnings above and reads everything else exactly as it would without them. A file does not declare its extensions: its lines show what it uses.
 
 - An extension **MUST NOT** change how data is read, or what a core line means.
-- **An extension never rejects a file.** Its codes are WARN, or are reported only by a validator that knows the extension. Whatever is wrong with an extension's line or key, the reader ignores that line or key and goes on. So a file is readable or not whatever extensions the reader knows.
+- **An extension never rejects a file.** Its codes are WARN, or are reported only by a validator that knows the extension. The one exception is an [archive](extensions/archive.md) that cannot be opened: there is no file in it to read. Whatever is wrong with an extension's line or key, the reader ignores that line or key and goes on. So a file is readable or not whatever extensions the reader knows.
 - A reader that knows an extension does not report its keywords and keys as unknown.
 
-The [extensions](extensions/README.md) of Text Tables 1 are constraints, formats, analytics and sizes; [extensions.json](extensions.json) has them as data, like [core.json](#vocabulary). [Links](0.1/notes.md#link-on-column), [charts](0.1/charts.md) and [archives](0.1/archive.md) will follow; until they are rewritten, only their 0.1 text exists.
+The [extensions](extensions/README.md) of Text Tables 1 are [constraints](extensions/constraints.md), [formats](extensions/formats.md), [analytics](extensions/analytics.md), [sizes](extensions/sizes.md), [links](extensions/links.md) and [archives](extensions/archive.md). [extensions.json](extensions.json) has them as data, like [core.json](#vocabulary).
 
-The archive extension can keep a table's data where a core reader cannot read it (`storage=columns`: a directory of column files). For a core reader such a table is `reference-not-found`: a description without data.
+The archive extension can keep a table's data where a core reader cannot read it ([`storage=columns`](extensions/archive.md#tables-stored-by-column): a directory of column files). For a core reader such a table is `reference-not-found`: a description without data.
 
 ## Conformance
 

@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t reference=026_columns_bind_by_name.t/ storage=columns
+# column name=v type=string title="The value"
+# column name=id type=long title=v

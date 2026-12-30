@@ -1,27 +1,29 @@
 # Links
 
-> **Still the 0.1 syntax.** This page has not been rewritten for Text Tables 1 yet, and its details may change.
+An extra: turn the values of a column into links, or put a link on one cell. The values themselves don't change, and a program that doesn't know links skips them. The exact rules: [links](../spec/extensions/links.md).
 
-Turn the values of a column into links, or put a link on one cell. The values themselves don't change.
-
-## `link=` on a column
+## A link for every value
 
 ```
-# column name=order_id type=long role=id link="https://crm.example.com/orders/{$}"
-# column name=customer type=string link="https://crm.example.com/c/{customer_id}"
-# column name=homepage type=string link="{$}"
+# column name=id type=long link=https://crm.example.com/orders/{$}
+# column name=customer type=string link=https://crm.example.com/clients/{customer_id}
+# column name=homepage type=string link={$}
 ```
 
-Every value becomes a link. `{$}` is the cell's own value, `{name}` another column's value in the same row. The cell still shows its value; the link only says where it points.
+`{$}` is the value of the cell, `{customer_id}` the value of another column in the same record. For order 1001 the first line gives `https://crm.example.com/orders/1001`.
 
-## `link` on one cell
+With `link={$}` alone, the value itself is the address. An empty cell has no link.
+
+## A link on one cell
 
 ```
-# link key=1003 col=invoice href="https://billing.example.com/inv/A-77"
+# table name=orders primary-key=id
+# column name=id type=long
+# link key=1003 col=invoice https://billing.example.com/inv/A-77
 ```
 
-For the one-off link that doesn't follow the column's pattern.
+For the one that doesn't follow the pattern. The address works as in a [note](notes.md#pointing-at-something), and then comes the URL. Unlike a note, this line always goes above the records.
 
-## Safety
+## Links from someone else
 
-Links from someone else's file are untrusted. Tools never open them on their own, and only `http`, `https` and `mailto` links are shown as links — after the template is filled in, so a value like `javascript:…` can't sneak through `link="{$}"`.
+A file from someone else may contain any link. So programs don't open links on their own, and show only web addresses (`http`, `https`) and `mailto` as links. Anything else stays plain text.

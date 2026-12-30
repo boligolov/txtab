@@ -1,0 +1,10 @@
+# texttables=1
+# table name=orders rows=2 primary-key=id
+# column name=id type=long link=https://crm.example.com/orders/{$}
+# column name=customer type=string link=https://crm.example.com/clients/{customer_id}
+# column name=customer_id type=long
+# column name=invoice type=string
+# link key=1002 col=invoice https://billing.example.com/inv/A-77
+id;customer;customer_id;invoice
+1001;Smith, Ann;7;A-76
+1002;Lee, Bo;8;A-77

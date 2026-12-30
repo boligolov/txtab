@@ -1,6 +1,6 @@
 # Archive (`.txtab.zip`) and column storage
 
-> **Text Tables 0.1, the previous version.** Archives have not been rewritten for Text Tables 1 yet.
+> **Text Tables 0.1, the previous version.** For Text Tables 1 read [Archives](../extensions/archive.md).
 
 ## Storage per table
 

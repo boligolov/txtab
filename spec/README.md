@@ -23,9 +23,9 @@ Optional. A reader that does not know them reads the file all the same. [How ext
 | [Formats](extensions/formats.md) | `31.12.2026`, `1 234,56`, several values in one field |
 | [Analytics](extensions/analytics.md) | Roles of columns, totals, order |
 | [Sizes](extensions/sizes.md) | Sizes for programs that show tables |
-| [extensions.json](extensions.json) | The four as data; its structure: [extensions.schema.json](extensions.schema.json) |
-
-Links, charts and archives will become extensions. Until they are rewritten, their 0.1 text applies: [links](0.1/notes.md#link-on-column), [charts](0.1/charts.md), [archives](0.1/archive.md).
+| [Links](extensions/links.md) | Values that open a web page |
+| [Archives](extensions/archive.md) | A file and its data in one ZIP, tables stored by column |
+| [extensions.json](extensions.json) | All of them as data; its structure: [extensions.schema.json](extensions.schema.json) |
 
 ## For tools
 

@@ -1,0 +1,6 @@
+# texttables=1
+# column name=q type=string link=https://e.org/?q={$}&x=1
+q
+a b/c?d=e
+Привет
+A-z_0.9~

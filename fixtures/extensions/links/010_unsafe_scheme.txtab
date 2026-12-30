@@ -1,0 +1,7 @@
+# texttables=1
+# column name=page type=string link={$}
+page
+javascript:alert(1)
+e.org
+https://e.org/a b
+http://e.org/

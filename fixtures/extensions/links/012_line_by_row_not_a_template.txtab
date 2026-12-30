@@ -1,0 +1,5 @@
+# texttables=1
+# link row=1 col=id https://e.org/{$}?key=5
+id
+1
+2

@@ -1,0 +1,6 @@
+# texttables=1
+# link row=0 col=id https://e.org/
+# table name=t primary-key=id
+# column name=id type=long
+id
+1

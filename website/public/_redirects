@@ -27,3 +27,6 @@
 /spec/errors/ /spec/0.1/errors/ 301
 /spec/example /spec/0.1/example/ 301
 /spec/example/ /spec/0.1/example/ 301
+# Text Tables 1 has no charts.
+/guide/charts /guide/ 301
+/guide/charts/ /guide/ 301

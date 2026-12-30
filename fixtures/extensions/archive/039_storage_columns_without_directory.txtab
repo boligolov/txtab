@@ -1,0 +1,2 @@
+# texttables=1
+# table name=t reference=039_storage_columns_without_directory.t.csv delim=comma storage=columns

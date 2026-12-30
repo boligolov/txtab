@@ -1,49 +1,53 @@
-# Archives (`.txtab.zip`)
+# Archives
 
-> **Still the 0.1 syntax.** This page has not been rewritten for Text Tables 1 yet, and its details may change.
-
-Zip a Text Tables file and it stays the same file — just smaller, and able to carry the data files it describes.
+An extra: put a Text Tables file and the data it describes into one ZIP. It is smaller, and nothing gets lost on the way. The exact rules: [archives](../spec/extensions/archive.md).
 
 ```
 sales.txtab.zip
-├── sales.txtab          ← the main file, always first
-├── orders/              ← one table stored column by column
-│   ├── 00-id.col
-│   ├── 01-customer_id.col
-│   └── 02-amount.col
-└── customers.csv        ← another table as an ordinary CSV
+├── sales.txtab          ← describes all the tables
+├── customers.csv        ← a table in a CSV file
+└── orders/              ← a table stored by column
+    ├── 00-id.col
+    ├── 01-customer_id.col
+    └── 02-amount.col
 ```
 
-The main file is an ordinary `.txtab` named after the archive. It describes every table — there's no separate manifest. Tables point at their data with `reference=`, resolved inside the archive.
+`sales.txtab` is an ordinary file, and `reference=` in it names the files next to it, just as in a folder:
 
-## Preview without unzipping
+```
+# texttables=1 tables=2
+# table name=customers reference=customers.csv delim=comma primary-key=id
+# column name=id type=long
+# table name=orders reference=orders/ storage=columns primary-key=id
+# column name=id type=long
+# column name=customer_id type=long references=customers
+# column name=amount type=decimal unit=USD
+```
 
-The archive's comment carries the main file without its rows: the first line, the metadata, every table with its columns, aggregates and SQL. A tool shows what's in a zipped export without extracting it:
+## Making one
+
+Any ZIP program can do it. Two things to watch: `sales.txtab` goes in first, and the compression is the usual one, Deflate.
 
 ```bash
-txtab peek sales.txtab.zip
+zip sales.txtab.zip sales.txtab customers.csv
 ```
 
-The comment holds at most 64 KiB. If it doesn't fit, the writer keeps every `table` line and fills the rest by priority — columns first, then aggregates, then SQL, notes last — and adds a `# meta-comment-truncated` flag right under the first line. The file inside is always the source of truth.
+To read one without a program that knows Text Tables, unzip it.
+
+## What is inside, without unzipping
+
+A program that writes an archive also copies the description, everything but the rows, into the comment of the ZIP file. Others can then show the tables, columns and notes at once, however large the data is.
+
+If the archive has a password, the comment does not: anyone can read it, and the file names too. That is why it is left out of such archives.
 
 ## Storing a table by column
 
-```
-# table name=orders reference=orders/ storage=columns rows=237000 section-size=10000
-```
+With `storage=columns` a table is a folder with one file per column, and each file has one value per line. It pays off for wide tables:
 
-`storage=columns` keeps each column in its own `.col` file — one value per line. Worth it for wide tables and snapshots:
+- A program reads two columns of two hundred without unpacking the rest.
+- Values of one kind compress better together.
+- A new column is a new file.
 
-- **Read two columns out of two hundred** without decompressing the rest.
-- **Better compression** — a column of one type squeezes well.
-- **Add a column** by adding a file.
+`section-size=10000` also cuts each column into files of ten thousand values, so a program can jump into the middle of a long table.
 
-`section-size=` splits each column into chunks, so a tool can jump to row *N* without reading the whole column. All the metadata stays in the main file; the table directory holds only `.col` files.
-
-## Mixing
-
-One archive can hold tables in all three forms: inline in the main file, as CSV/TSV next to it, and by column. A small lookup table inline, a big fact table by column.
-
-## Passwords and compression
-
-Standard ZIP encryption works; the password is your tool's business and never written into the file. Deflate is the usual compression; ZIP64 handles large archives.
+Only programs that know this extra can read such a table. If others should too, use a CSV file.

@@ -26,16 +26,8 @@ Optional additions; a program that doesn't know them reads the file all the same
 | --- | --- |
 | [Totals and roles](aggregates.md) | Sums and counts written in the file; what each column is for |
 | [Allowed values and other notations](values.md) | Bounds and patterns, `31.12.2026` and `1 234,56`, sizes |
-
-## Not rewritten yet
-
-These pages still describe version 0.1.
-
-| Page | What it is about |
-| --- | --- |
 | [Links](links.md) | Values that open a web page |
-| [Charts](charts.md) | A suggestion how to look at the data |
-| [Archives](archive.md) | A file and its data in one zip |
+| [Archives](archive.md) | A file and its data in one ZIP |
 
 ## Background
 

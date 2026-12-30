@@ -7,7 +7,7 @@
   "notes": [
     "Extensions of the Text Tables 1 core as data. Structure and terms are those of core.json: kinds of values, keys, codes with severity.",
     "A reader may know any subset of these. What it does not know it reports as the core says: column-unknown-attribute, key-unknown, keyword-unknown.",
-    "No extension rejects a file or changes how it is read. A wrong key or line is reported, ignored and preserved.",
+    "No extension rejects a file or changes how it is read. A wrong key or line is reported, ignored and preserved. The one FAIL is archive-unreadable: an archive without a file to read.",
     "rules say what the tables cannot. Codes with severity null come from a validator that knows the extension.",
     "The type of a column is parse-as when the formats extension is known and the key is valid, else type; types here are names without size, unsigned=1 counts, and an array has none of them. Lengths are in Unicode code points. Values are taken after unquoting and unescaping; nulls are decided first."
   ],
@@ -201,6 +201,83 @@
         "size-invalid": {"severity": "WARN", "verify": "FAIL"},
         "columns-mismatch": {"severity": "WARN", "verify": "FAIL"},
         "max-value-length-mismatch": {"severity": null, "verify": "FAIL"}
+      }
+    },
+    "links": {
+      "prose": "extensions/links.md",
+      "kinds": {
+        "url-template": {
+          "pattern": "([^{]|\\{\\{|\\{[^{}]+\\})+",
+          "meaning": "text with placeholders: {$} is the cell's own value, {name} the value of another column in the record, {{ is one {"
+        },
+        "link-url": {
+          "pattern": "([Hh][Tt][Tt][Pp][Ss]?://|[Mm][Aa][Ii][Ll][Tt][Oo]:)[^\\x00-\\x20\\x7F]+",
+          "meaning": "what a final URL has to match to be a link"
+        }
+      },
+      "column": {
+        "link": {"kind": "url-template", "invalid": "link-invalid", "meaning": "Where the values of the column point"}
+      },
+      "lines": {
+        "link": {
+          "where": "table block, or the file block of a file without table lines",
+          "payload": "keys, then text",
+          "example": "# link key=1002 col=invoice https://billing.example.com/inv/A-77",
+          "meaning": "The URL of one cell",
+          "keys": {
+            "col": {"kind": "text", "required": true, "missing": "link-invalid", "meaning": "The column, as in a note"},
+            "row": {"kind": "uint", "excludes": ["key"], "meaning": "The record, by its zero-based index"},
+            "key": {"kind": "text", "list": true, "excludes": ["row"], "meaning": "The record, by its primary key; one per column of the key"}
+          }
+        }
+      },
+      "rules": [
+        "Template: read placeholders left to right. {{ is one {. {$} is the cell itself. {name} is a column, found as col of a note: name of a column line, else text of a header cell; with header=0 a name, else a zero-based position. The template does not match its kind, or a name is no column: link-invalid, and the attribute is ignored. Names are not checked when the table's file was not read.",
+        "Final URL: put in the values, as a reader returns them, percent-encoded as UTF-8 with uppercase hex, all but A-Z a-z 0-9 - . _ ~. A template that is exactly one placeholder takes the value without encoding. A needed value is null or empty: the cell has no link.",
+        "link line: read keys as in the note step of core.json, with the keys of this line and x- keys; a repeated key other than key: key-duplicate. The rest, without leading and trailing spaces, is the URL, used as written. No col, both or neither of key and row, no URL, or a space in it: link-invalid, and the line is ignored.",
+        "Resolve the address as in the note step, against the table the line stands in. It names nothing, or the line stands in the file block of a file with table lines: link-unresolved, the line is kept. Not checked when the table's file was not read.",
+        "The line replaces the link of the column for its cell. A second line for the same cell: link-duplicate, the last wins.",
+        "A final URL that does not match link-url is not a link: show the value alone. A validator: link-unsafe, once per column and once per line.",
+        "Never open or fetch a link unasked."
+      ],
+      "codes": {
+        "link-invalid": {"severity": "WARN", "verify": "FAIL"},
+        "link-unresolved": {"severity": "WARN"},
+        "link-duplicate": {"severity": "WARN"},
+        "link-unsafe": {"severity": null, "verify": "FAIL"}
+      }
+    },
+    "archive": {
+      "prose": "extensions/archive.md",
+      "kinds": {
+        "storage": {"one_of": ["rows", "columns"]},
+        "section-size": {"pattern": "0*[1-9][0-9]*", "meaning": "an integer, at least 1"},
+        "main-file": {"pattern": "[^/]*\\.txtab", "meaning": "name of the main file in an archive"},
+        "column-file": {"pattern": "[0-9]+(-[A-Za-z_][A-Za-z0-9_]*)?\\.col", "meaning": "index and name of a column; with sections the same without .col names a directory"},
+        "section-file": {"pattern": "[0-9]+\\.col", "meaning": "index of the first record in the file"}
+      },
+      "table": {
+        "storage": {"kind": "storage", "default": "rows", "invalid": "storage-invalid", "meaning": "columns: reference= is a directory of column files and ends with /"},
+        "section-size": {"kind": "section-size", "only_with": "storage", "invalid": "storage-invalid", "meaning": "Records per file of a column"}
+      },
+      "rules": [
+        "Archive: a ZIP file, extension .txtab.zip, media type application/txtab+zip. The first entry of the central directory matches main-file and is an ordinary .txtab. Not a ZIP file, no such entry, or it cannot be opened: archive-unreadable, the only FAIL of an extension, because there is no file to read.",
+        "Stored and Deflate entries and ZIP64 must be supported. Any other entry that cannot be opened (method, password, damage) is a missing file: reference-not-found.",
+        "reference= of tables and SQL lines names an entry, compared exactly after resolving . and .. as in core.json. Without such an entry a reader may look next to the archive.",
+        "Comment: the lines of the main file that are not data, comments or empty, in their order, each ended by a line break, in UTF-8: the first line, the file block, every table line with its block. Longer than 65535 bytes: # meta-comment-truncated goes after the first line; the first line and all table lines stay, or there is no comment; then add these levels, each to all blocks at once, up to the first that does not fit: meta-*; column; value, foreign-key, unique, index; agg-*; sql-pre-data and sql-post-data; sql-dql; all others. No comment on an encrypted archive unless the user asks.",
+        "Check the comment only when it starts with # texttables=. It is not UTF-8, or differs from the full description; with meta-comment-truncated as its second line: it is not a subsequence of the description that has its first line and all its table lines: archive-comment-mismatch. The main file wins.",
+        "storage or section-size outside its kind, storage=columns without a reference= that ends with /, section-size without storage=columns: storage-invalid, once per key, and the key is ignored.",
+        "storage=columns: files of the directory that match column-file are the columns; with section-size, directories that match it without .col, holding files that match section-file. Other files are ignored. None at all: reference-not-found.",
+        "The indexes are 0, 1, 2 and so on, each once; all columns have the same number of values; with section-size N the sections start at 0, N, 2N and so on, and all but the last hold N values. Else storage-mismatch, once per table, and the table has no data.",
+        "A column file: encoding and byte order mark as in the reference step of core.json. Split at line breaks, LF or CRLF; text after the last one is a value unless it is empty. No quoting. Each value then goes through the value step.",
+        "The names in the file names are the header row: with header=1 a column binds by name, never by title, and a file without a name is a cell with no name; with header=0 it binds by index.",
+        "Limit the size of what is unpacked, and check entry names before writing them to a disk."
+      ],
+      "codes": {
+        "archive-unreadable": {"severity": "FAIL"},
+        "archive-comment-mismatch": {"severity": null, "verify": "FAIL"},
+        "storage-invalid": {"severity": "WARN", "verify": "FAIL"},
+        "storage-mismatch": {"severity": "WARN", "verify": "FAIL"}
       }
     }
   }

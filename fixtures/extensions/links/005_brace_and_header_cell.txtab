@@ -1,0 +1,4 @@
+# texttables=1
+# column name=id type=long link="https://e.org/{{{$}}/{Full name}"
+id;Full name
+1;Ann

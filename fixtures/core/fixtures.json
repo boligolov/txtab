@@ -5100,6 +5100,26 @@
    }
   },
   {
+   "id": "valid/241_reference_directory.txtab",
+   "exercises": [
+    "core#external-data",
+    "core#native-and-described-data"
+   ],
+   "expect": {
+    "parse": "ok",
+    "warnings": [
+     "reference-not-found"
+    ],
+    "tables": [
+     {
+      "name": "orders",
+      "rows": 3,
+      "rows_read": null
+     }
+    ]
+   }
+  },
+  {
    "id": "invalid/001_kv_no_equals.txtab",
    "exercises": [
     "core#key-value-tokens"

@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t reference=029_columns_rows_mismatch.t/ storage=columns rows=5
+# column name=id type=long
+# column name=v type=string

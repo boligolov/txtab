@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t reference=032_columns_different_length.t/ storage=columns
+# column name=id type=long
+# column name=v type=string

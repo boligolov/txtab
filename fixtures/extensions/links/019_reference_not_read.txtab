@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t reference=absent.csv delim=comma primary-key=id
+# column name=id type=long link=https://e.org/{client}
+# link key=1 col=name https://e.org/

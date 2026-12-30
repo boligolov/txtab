@@ -77,6 +77,10 @@ for name, x in vocab["extensions"].items():
     for k, d in x.get("lines", {}).items():
         if taken.setdefault(("line", k), name) != name:
             problems.append(f"{name}: keyword {k} is taken")
+        if "*" not in k:
+            if k not in documented:
+                problems.append(f"{name}: keyword {k} is not on the page")
+            continue
         same(f"{name}, {k}", {t for t in documented if t.startswith(k.rstrip("*"))} - set(x["codes"]), {k.replace("*", n) for n in d.get("known", {})})
     if "tokens" in x:
         same(f"{name}, tokens", {t for r in rows if len(r) == 3 for t in ticks(r[0])} & set(x["tokens"]), set(x["tokens"]))
@@ -96,7 +100,7 @@ problems += [f"entry without file: {i}" for i in sorted(set(ids) - files)]
 used, exercised = set(), set()
 for e in entries:
     x = e["expect"]
-    got = set(x["warnings"]) | set(x.get("verify_errors", []))
+    got = set(x["warnings"]) | set(x.get("verify_errors", [])) | ({x["error_kind"]} if x.get("parse") == "fail" else set())
     used |= got
     exercised |= set(e["exercises"])
     problems += [f"{e['id']}: unknown code {c}" for c in got - set(all_codes) - set(core["codes"])]

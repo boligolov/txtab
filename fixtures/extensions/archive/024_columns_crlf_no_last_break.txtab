@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t reference=024_columns_crlf_no_last_break.t/ storage=columns
+# column name=id type=long
+# column name=v type=string

@@ -1,0 +1,6 @@
+# texttables=1
+# column name=page type=string link={$}
+# column name=name type=string link={page}
+page;name
+https://e.org/a?b=c;Ann
+MAILTO:bo@e.org;Bo
