@@ -1,2 +1,6 @@
+# LF everywhere, on Windows too: the site is built from these files, and its data files are published byte for byte.
+* text=auto eol=lf
 # Fixtures are byte-exact test inputs (checksums, invalid UTF-8, BOMs): never convert line endings.
 fixtures/** -text
+# Skills of others, as they came.
+.agents/** -text

@@ -36,7 +36,7 @@ Optional. A reader that does not know them reads the file all the same. [How ext
 
 ## Static addresses
 
-The data files and their schemas are published with every change of the specification, and their addresses stay the same. Download them instead of keeping copies:
+The data files and their schemas are published with every change of the specification, and their addresses stay the same. Take new versions from here:
 
 | Data | Schema |
 | --- | --- |
