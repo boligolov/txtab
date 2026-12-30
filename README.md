@@ -40,7 +40,7 @@ The same goes for R, Polars, DuckDB and `grep`: see [Open it in your tools](guid
 
 ## Status
 
-Draft. **Text Tables 1**, described here, in the [guide](guide/README.md) and in the [core specification](spec/core.md), is a smaller and simpler format than 0.1. The [playground](https://texttables.dev/playground/) reads it, and so do the libraries for [Python](https://github.com/boligolov/txtab-python), [Rust](https://github.com/boligolov/txtab-rust) (with the `txtab` command) and [TypeScript](https://github.com/boligolov/txtab-typescript), which are not released yet. The library for Go and the agent skill still read and write 0.1.
+Draft. **Text Tables 1**, described here, in the [guide](guide/README.md) and in the [core specification](spec/core.md), is a smaller and simpler format than 0.1. The [playground](https://texttables.dev/playground/) reads it, and so do the libraries for [Python](https://github.com/boligolov/txtab-python), [Rust](https://github.com/boligolov/txtab-rust) (with the `txtab` command), [TypeScript](https://github.com/boligolov/txtab-typescript) and [Go](https://github.com/boligolov/txtab-golang), which are not released yet. The agent skill still reads and writes 0.1.
 
 | | |
 | --- | --- |

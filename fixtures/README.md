@@ -146,10 +146,6 @@ Fixtures 001–071 (valid) and 001–033 (invalid) were converted from the ExCSV
 - **Deterministic generation** for everything under `archive/`.
 - **No secrets, no real personal data.**
 
-## Implementations of 0.1
+## Implementations
 
-| Implementation | Runner | Result |
-| --- | --- | --- |
-| [txtab-golang](https://github.com/boligolov/txtab-golang) | `go test ./...` (reads `fixtures.json`) | 208 / 208 |
-
-It finds the corpus at `../texttables/fixtures` (sibling checkouts) or `$TXTAB_FIXTURES`. The libraries for Python, Rust and TypeScript have moved to version 1 and run `core/`, `extensions/`, `sql/` and `write/`.
+The libraries for [Python](https://github.com/boligolov/txtab-python), [Rust](https://github.com/boligolov/txtab-rust), [TypeScript](https://github.com/boligolov/txtab-typescript) and [Go](https://github.com/boligolov/txtab-golang) are on version 1 and run `core/`, `extensions/`, `sql/` and `write/`. They find the fixtures in `../texttables` (sibling checkouts) or in `$TXTAB_SPEC`. The versions of the libraries that read 0.1, and ran the rest of this directory, are in their history.
