@@ -42,4 +42,9 @@ for (const [name, data] of [['a.zip', 'x'], ['a.txtab', 'a;b\n'], ['a.csv', ''],
 }
 assert.throws(() => analyse('a.csv', new Map([['a.csv', Uint8Array.of(0xe9, 10, 49, 10)]])), /not in UTF-8/);
 assert.match(sqlView(analyse('orders.txtab', files({ 'orders.txtab': EXAMPLES.orders.text })).doc, 'nosuch').refused!, /no rules/);
+
+// two tables with one name in the database: only in their schemas
+const both = analyse('s.txtab', files({ 's.txtab': '# texttables=1\n# table name=a schema=x sql-name=t\n# column name=i type=int\ni\n1\n\n# table name=b schema=y sql-name=t\n# column name=i type=int\ni\n1\n' })).doc;
+assert.match(sqlView(both, 'postgres').refused!, /two tables/);
+assert.match(sqlView(both, 'postgres', true).script!.before.join('\n'), /"x"\."t"[^]*"y"\."t"/);
 console.log(`playground: ${Object.keys(EXAMPLES).length} examples ok`);

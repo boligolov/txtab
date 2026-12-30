@@ -142,7 +142,7 @@ function tableView(t: Table, doc: Doc): Node[] {
   if (t.primaryKey.length) about.push(['primary key', t.primaryKey.join(', ')]);
   for (const u of t.unique) about.push(['unique', u.join(', ')]);
   for (const x of t.index) about.push(['index', x.join(', ')]);
-  for (const f of t.foreignKeys) about.push(['foreign key', `${f.columns.join(', ')} → ${f.table} (${f.target.join(', ')})${f.onDelete ? `, on delete: ${f.onDelete}` : ''}`]);
+  for (const f of t.foreignKeys) about.push(['foreign key', `${f.columns.join(', ')} → ${f.table} (${f.target.join(', ')})${f.onDelete ? `, on delete: ${f.onDelete}` : ''}${f.onUpdate ? `, on update: ${f.onUpdate}` : ''}`]);
   for (const [k, v] of t.meta) if (!t.implicit) about.push([`meta-${k}`, v || '(flag)']);
   const notes = doc.notes.filter((n) => n.table === t.position);
   const out: Node[] = [facts(about, 'kv facts')];
@@ -227,9 +227,11 @@ function renderSql(doc: Doc) {
   const written = [...new Set(doc.sql.map((s) => s.dialect))];
   const targets = [...new Set([...written, ...dialects])];
   const select = el('select', { 'aria-label': 'Database' }, ...targets.map((t) => el('option', { value: t }, t))) as HTMLSelectElement;
+  const schemas = el('input', { type: 'checkbox' }) as HTMLInputElement;
+  const inSchemas = doc.tables.some((t) => t.keys.has('schema')) && el('label', { class: 'row' }, schemas, ' tables in their schemas');
   const out = el('div');
   const show = () => {
-    const { script, queries, refused } = sqlView(doc, select.value);
+    const { script, queries, refused } = sqlView(doc, select.value, schemas.checked);
     const comment = (text: string) => el('span', { class: 'muted' }, `-- ${text}\n`);
     const lines = (all: string[]) => all.map((q) => `${q.replace(/;\s*$/, '')};\n`);
     out.replaceChildren(...[
@@ -242,7 +244,8 @@ function renderSql(doc: Doc) {
     ].filter((x): x is HTMLElement => x instanceof Node));
   };
   select.addEventListener('change', show);
-  box.replaceChildren(el('label', { class: 'row' }, 'database ', select), out);
+  schemas.addEventListener('change', show);
+  box.replaceChildren(...[el('label', { class: 'row' }, 'database ', select), inSchemas, out].filter((x) => x instanceof Node));
   show();
 }
 

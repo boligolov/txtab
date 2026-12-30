@@ -75,12 +75,12 @@ export interface SqlView {
   refused: string | null;
 }
 
-/** The SQL for a dialect: what makes the tables, and the queries written in the file. */
-export function sqlView(doc: Doc, dialect: string): SqlView {
+/** The SQL for a dialect: what makes the tables, and the queries written in the file. `schemas`: each table in its `schema=`. */
+export function sqlView(doc: Doc, dialect: string, schemas = false): SqlView {
   const out: SqlView = { script: null, queries: [], refused: null };
   try {
     out.queries = sqlFor(doc, dialect, 'sql-dql');
-    out.script = script(doc, dialect);
+    out.script = script(doc, dialect, { schemas });
   } catch (e) {
     if (!(e instanceof DdlError)) throw e;
     out.refused = e.message;
