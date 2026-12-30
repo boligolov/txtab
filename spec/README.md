@@ -10,6 +10,7 @@ Status: draft.
 | --- | --- |
 | Core (draft, Text Tables 1): tables, columns, notes, SQL | [core.md](core.md) |
 | Core as data, for programs | [core.json](core.json), its structure: [core.schema.json](core.schema.json) |
+| From a description to `CREATE TABLE` (draft, Text Tables 1) | [ddl.md](ddl.md), as data: [ddl.json](ddl.json), its structure: [ddl.schema.json](ddl.schema.json) |
 | Extension: constraints (draft, Text Tables 1) | [constraints.md](constraints.md) |
 | Extension: formats (draft, Text Tables 1) | [formats.md](formats.md) |
 | Extension: analytics (draft, Text Tables 1) | [analytics.md](analytics.md) |

@@ -519,7 +519,7 @@ id;amount
 1;500.00
 ```
 
-SQL next to the data it belongs to: how to create the table, and the query the data came from. The `column` lines are enough to create a table in most databases; SQL lines are for what they do not say.
+SQL next to the data it belongs to: how to create the table, and the query the data came from. The `column` lines are enough to [create a table](ddl.md) in most databases; SQL lines are for what they do not say.
 
 | Keyword | What it holds |
 | --- | --- |
@@ -586,7 +586,7 @@ The first four below are rewritten for Text Tables 1, and [extensions.json](exte
 
 | Extension | Adds | Now in |
 | --- | --- | --- |
-| constraints | `required`, `unique`, `enum`, `min`, `max`, `len-min`, `len-max`, `pattern`, `default` | [constraints.md](constraints.md) |
+| constraints | `min`, `max`, `len-min`, `len-max`, `pattern` | [constraints.md](constraints.md) |
 | formats | `parse-as=`, `format=`, `decimal-mark=`, `group-mark=` for non-ISO dates and numbers; `separator=`, `example=` | [formats.md](formats.md) |
 | analytics | `role`, `agg`, `order`; `agg-*` lines | [analytics.md](analytics.md) |
 | sizes | `max-value-length=` on columns; `columns=`, `data-size=` on tables | [sizes.md](sizes.md) |

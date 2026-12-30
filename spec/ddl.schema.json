@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Text Tables: CREATE TABLE rules",
+  "description": "The structure of ddl.json: how a described table is created in each database.",
+  "type": "object",
+  "required": ["format", "version", "extends", "notes", "types_note", "dialects"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "format": {"const": "texttables"},
+    "version": {"type": "string", "pattern": "^[0-9]+$"},
+    "status": {"enum": ["draft", "stable"]},
+    "extends": {"type": "string", "minLength": 1},
+    "notes": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+    "types_note": {"type": "string", "minLength": 1},
+    "dialects": {"description": "By the names in sql.dialects of core.json", "type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/dialect"}}
+  },
+  "$defs": {
+    "sql": {"type": "string", "minLength": 1},
+    "statements": {"type": "array", "items": {"$ref": "#/$defs/sql"}, "minItems": 1},
+    "rule": {
+      "type": "object",
+      "required": ["sql"],
+      "additionalProperties": false,
+      "properties": {
+        "sql": {"$ref": "#/$defs/sql"},
+        "with": {"description": "Parameters the type must have", "type": "array", "items": {"enum": ["length", "precision", "scale", "fraction"]}, "minItems": 1},
+        "max": {"description": "Largest value of a parameter for this rule", "type": "object", "minProperties": 1, "additionalProperties": {"type": "integer"}},
+        "key": {"description": "Only for a column that is part of a key or an index", "const": true},
+        "note": {"description": "What to report when the rule is used", "type": "string", "minLength": 1}
+      }
+    },
+    "type": {"oneOf": [{"$ref": "#/$defs/sql"}, {"$ref": "#/$defs/rule"}, {"type": "array", "items": {"$ref": "#/$defs/rule"}, "minItems": 1}]},
+    "dialect": {
+      "type": "object",
+      "required": ["name", "tested", "quote", "types", "literals", "default_by", "identity", "comments", "keys"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "tested": {"description": "Version the rules were tried with; null: from documentation only", "type": ["string", "null"]},
+        "quote": {"description": "Opening and closing quote of a name", "type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 2, "maxItems": 2},
+        "name_max": {"type": "object", "required": ["length", "in"], "additionalProperties": false, "properties": {"length": {"type": "integer"}, "in": {"enum": ["bytes", "characters"]}}},
+        "types": {"type": "object", "additionalProperties": {"$ref": "#/$defs/type"}},
+        "literals": {
+          "description": "How a value is written; {} stands for it",
+          "type": "object",
+          "required": ["boolean", "string", "date", "datetime", "separator", "datetimetz", "offset", "binary", "array"],
+          "additionalProperties": false,
+          "properties": {
+            "boolean": {"description": "True, false", "type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2},
+            "string": {"description": "A quote inside is doubled", "type": "string"},
+            "backslash_doubled": {"const": true},
+            "special_numbers": {"description": "NaN and Infinity; absent: the database has none", "type": "string"},
+            "date": {"type": "string"},
+            "datetime": {"type": "string"},
+            "separator": {"description": "Between the date and the time", "enum": ["T", " "]},
+            "datetimetz": {"description": "The value in UTC", "type": "string"},
+            "offset": {"description": "How UTC is written after it", "enum": ["+00:00", "+00:00 with a space before it", "utc, left out"]},
+            "binary": {"description": "The bytes in hex", "type": "string"},
+            "array": {"enum": ["{}", "[]", "json"]}
+          }
+        },
+        "default_by": {"description": "Expressions; one that is absent does not exist there", "type": "object", "additionalProperties": false, "properties": {"now": {"$ref": "#/$defs/sql"}, "today": {"$ref": "#/$defs/sql"}, "uuid": {"$ref": "#/$defs/sql"}}},
+        "default_in_parentheses": {"description": "Start of the SQL types whose default is written in parentheses, a regular expression", "type": "string"},
+        "identity": {
+          "description": "identity=1; without column there is none",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "column": {"$ref": "#/$defs/sql"},
+            "only_primary_key": {"const": true},
+            "types": {"description": "SQL type of the column, the one to use instead", "type": "object", "additionalProperties": {"$ref": "#/$defs/sql"}},
+            "key": {"description": "Added inside the table when no key starts with the column", "$ref": "#/$defs/sql"},
+            "before": {"$ref": "#/$defs/statements"},
+            "before_data": {"$ref": "#/$defs/statements"},
+            "after_data": {"$ref": "#/$defs/statements"},
+            "note": {"type": "string", "minLength": 1}
+          }
+        },
+        "comments": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {"table": {"$ref": "#/$defs/sql"}, "column": {"$ref": "#/$defs/sql"}, "in_table": {"$ref": "#/$defs/sql"}, "in_column": {"$ref": "#/$defs/sql"}, "note": {"type": "string", "minLength": 1}}
+        },
+        "after_table": {"description": "What follows the closing parenthesis", "$ref": "#/$defs/sql"},
+        "not_null": {"description": "Columns are not null unless their type says so", "type": "object", "required": ["nullable", "except"], "additionalProperties": false, "properties": {"nullable": {"$ref": "#/$defs/sql"}, "except": {"description": "Start of the types that cannot be null", "type": "string"}}},
+        "keys": {
+          "type": "object",
+          "required": ["primary_key", "unique", "foreign_key", "index", "check", "on_delete"],
+          "additionalProperties": false,
+          "properties": {
+            "primary_key": {"enum": ["ok", "none"]},
+            "unique": {"enum": ["ok", "none", "index where not null"]},
+            "foreign_key": {"enum": ["after_data", "in_table", "in_table, target first", "none"]},
+            "one_index_per_columns": {"description": "A second index on the same columns is an error", "const": true},
+            "not_in_keys": {"description": "SQL types that cannot be in a key or an index, a regular expression for the whole type", "type": "string"},
+            "max_bytes": {"description": "Largest key; a character counts as so many bytes", "type": "object", "required": ["total", "character"], "additionalProperties": false, "properties": {"total": {"type": "integer"}, "character": {"type": "integer"}}},
+            "index": {"enum": ["after_data", "none"]},
+            "check": {"enum": ["in_table", "after_data"]},
+            "on_delete": {"type": "array", "items": {"enum": ["restrict", "cascade", "set-null", "set-default"]}}
+          }
+        },
+        "warnings": {"description": "To report for every table", "type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1}
+      }
+    }
+  }
+}
