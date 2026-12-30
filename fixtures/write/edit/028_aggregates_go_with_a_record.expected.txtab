@@ -1,0 +1,5 @@
+# texttables=1
+# table name=t rows=1
+# column name=a type=int order=asc max-value-length=1
+a;b
+2;y

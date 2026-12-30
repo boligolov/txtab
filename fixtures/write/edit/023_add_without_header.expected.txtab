@@ -1,0 +1,5 @@
+# texttables=1
+# table name=t header=0
+# column index=0 name=id type=int
+1;a
+2;b

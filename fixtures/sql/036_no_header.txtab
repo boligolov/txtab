@@ -1,0 +1,5 @@
+# texttables=1
+# table name=t header=0
+# column index=2 name=c type=int
+# column index=0 type=date
+2026-01-01;x;3

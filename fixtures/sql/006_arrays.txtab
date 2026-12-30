@@ -1,0 +1,9 @@
+# texttables=1
+# table name=t
+# column name=c0 type=string[]
+# column name=c1 type=int[]
+# column name=c2 type=decimal(12,2)[]
+# column name=c3 type=boolean[]
+# column name=c4 type=date[]
+# column name=c5 type=datetimetz[]
+# column name=c6 type=json[]

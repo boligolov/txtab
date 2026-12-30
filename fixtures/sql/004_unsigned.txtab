@@ -1,0 +1,7 @@
+# texttables=1
+# table name=t
+# column name=c_byte type=byte unsigned=1
+# column name=c_short type=short unsigned=1
+# column name=c_int type=int unsigned=1
+# column name=c_long type=long unsigned=1
+# column name=c_string type=string unsigned=1

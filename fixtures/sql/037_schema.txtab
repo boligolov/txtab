@@ -1,0 +1,3 @@
+# texttables=1
+# table name=t schema=sales
+# column name=a type=int

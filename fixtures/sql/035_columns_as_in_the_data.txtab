@@ -1,0 +1,7 @@
+# texttables=1
+# table name=t
+# column name=c type=int
+# column name=absent type=int
+# column name=a type=int
+a;b;c
+1;2;3

@@ -1,0 +1,10 @@
+# texttables=1
+# sql-post-data postgres CREATE INDEX second ON t (a)
+# sql-pre-data postgres CREATE SEQUENCE first
+# sql-dql postgres SELECT 1
+# sql-dql ansi SELECT 2
+# table name=t
+# column name=a type=int
+# sql-pre-data postgres CREATE SEQUENCE second_first
+# sql-post-data postgres CREATE INDEX third ON t (a)
+# index columns=a

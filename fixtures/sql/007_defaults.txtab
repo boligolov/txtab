@@ -1,0 +1,15 @@
+# texttables=1
+# table name=t
+# column name=a type=string(40) default="it's \\ "" #1"
+# column name=b type=int default=-5
+# column name=c type=decimal(12,2) default=1.50
+# column name=d type=double default=1e10
+# column name=e type=boolean default=true
+# column name=f type=boolean true=Y false=N default=N
+# column name=g type=date default=2026-01-02
+# column name=h type=time default=03:04:05
+# column name=i type=datetime default=2026-01-02T03:04:05
+# column name=j type=datetimetz default=2026-01-02T03:04:05+03:00
+# column name=k type=uuid default=0f8fad5b-d9cb-469f-a165-70867728950e
+# column name=l type=binary(4) default=AP8Q
+# column name=m type=string(9) default=""

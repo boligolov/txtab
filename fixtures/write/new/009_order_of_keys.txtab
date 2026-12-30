@@ -1,0 +1,8 @@
+# texttables=1
+# meta-source x
+# -- comment
+# table name=t rows=1 primary-key=a description=T
+# column name=a title="A b" type=int unsigned=1 required=1 unique=1 enum=1|2 default=1 sql-type="postgres money" unit=USD description="D ""d"""
+# index columns=a
+A b
+1

@@ -1,0 +1,10 @@
+# texttables=1
+# table name=t primary-key=a,b
+# column name=a type=int
+# column name=b type=int
+# column name=c type=int unique=1
+# column name=d type=int required=1
+# unique columns=c,d
+# unique columns=d
+# index columns=d,a
+# index columns=c

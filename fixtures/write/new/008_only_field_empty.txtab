@@ -1,0 +1,11 @@
+# texttables=1
+# table name=t rows=2
+# column name=a type=string
+a
+""
+x
+# table name=u rows=2
+# column name=a type=string null=""
+a
+""
+x

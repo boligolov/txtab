@@ -1,0 +1,10 @@
+# texttables=1
+# table name=t rows=2
+# column name=n type=int
+# column name=s type=string null=""
+# column name=b type=binary null=""
+# column name=u null=""
+# column name=a type=string[]
+n;s;b;u;a
+;;;;
+1;x;AA==;y;[]

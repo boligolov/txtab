@@ -1,0 +1,9 @@
+# texttables=1
+# table name=t
+# column name=a type=int required=1
+# column name=b type=int unique=1
+# column name=c type=string(20) unique=1 required=1
+# column name=d type=string(20) enum="new|it's"
+# column name=e type=byte enum=1|2|9
+# column name=f type=string enum=a|b
+# column name=g type=string[] enum=a|b

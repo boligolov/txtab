@@ -1,0 +1,5 @@
+# texttables=1
+# table name=t
+# column name=a type=int[] default=[1,2]
+# column name=b type=string[] default="[""a"",""it's""]"
+# column name=c type=decimal(12,2)[] default="[1.50, null]"

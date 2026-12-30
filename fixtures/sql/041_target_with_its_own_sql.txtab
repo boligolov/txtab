@@ -1,0 +1,7 @@
+# texttables=1
+# table name=p
+# column name=id type=int
+# column name=n type=int
+# sql-pre-data postgres CREATE TABLE p (id int UNIQUE, n int)
+# table name=t
+# column name=a type=int references=p.id

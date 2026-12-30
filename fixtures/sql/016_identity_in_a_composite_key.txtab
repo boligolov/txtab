@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t primary-key=shop,n
+# column name=shop type=int
+# column name=n type=int identity=1

@@ -1,0 +1,6 @@
+# texttables=1
+# table name=t rows=1
+# column name=id type=int
+# column name=v type=string
+id;v
+1;a

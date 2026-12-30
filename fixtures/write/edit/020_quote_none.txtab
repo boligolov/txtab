@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t quote=none
+a;b
+1;2

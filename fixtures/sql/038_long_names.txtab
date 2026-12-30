@@ -1,0 +1,11 @@
+# texttables=1
+# table name=p primary-key=id
+# column name=id type=int
+# column name=x type=int
+# column name=y type=int
+# unique columns=x,y
+# table name=a_table_with_a_name_of_sixty_characters_for_the_generated_on
+# column name=a type=int references=p identity=1
+# column name=b type=string(5) enum=x|y
+# unique columns=b
+# index columns=a,b

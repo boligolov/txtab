@@ -1,0 +1,8 @@
+# texttables=1
+# table name=t rows=2 primary-key=id
+# column name=id type=int
+id;v
+# -- under the header
+2;b
+3;c
+# x-tail

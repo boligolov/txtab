@@ -1,0 +1,10 @@
+# texttables=1
+# table name=p primary-key=id
+# column name=id type=int
+# column name=x type=int
+# column name=y type=int
+# unique columns=x,y
+# table name=t
+# column name=a type=int
+# column name=b type=int
+# foreign-key columns=b,a references=p.y,x

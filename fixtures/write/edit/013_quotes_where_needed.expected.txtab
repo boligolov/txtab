@@ -1,0 +1,8 @@
+# texttables=1
+# table name=t
+id;v
+1;"a;b"
+2;say "hi"
+3;"""x"""
+"#4";d
+5;" e"

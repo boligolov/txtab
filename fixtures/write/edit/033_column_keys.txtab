@@ -1,0 +1,6 @@
+# texttables=1
+# table name=t
+# -- money
+# column name=a type=string null=NA null="" unit=USD
+a;b
+1;2

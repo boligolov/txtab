@@ -1,0 +1,18 @@
+# texttables=1
+# table name=p primary-key=id
+# column name=id type=int
+# column name=x type=int
+# column name=y type=int
+# unique columns=x,y
+# table name=a primary-key=id
+# column name=id type=int
+# column name=p type=int
+# column name=up type=int
+# foreign-key columns=p references=p on-delete=cascade
+# foreign-key columns=up references=a on-delete=set-null
+# table name=b primary-key=id
+# column name=id type=int
+# column name=a type=int
+# column name=p type=int
+# foreign-key columns=a references=a on-delete=cascade
+# foreign-key columns=p references=p on-delete=cascade

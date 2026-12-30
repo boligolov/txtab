@@ -1,0 +1,7 @@
+# texttables=1
+# table name=a primary-key=id
+# column name=id type=int
+# column name=b type=int references=b
+# table name=b primary-key=id
+# column name=id type=int
+# column name=a type=int references=a

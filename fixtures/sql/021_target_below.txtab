@@ -1,0 +1,8 @@
+# texttables=1
+# table name=t
+# column name=a type=int references=p
+# table name=p primary-key=id
+# column name=id type=int
+# column name=x type=int
+# column name=y type=int
+# unique columns=x,y

@@ -1,0 +1,7 @@
+# texttables=1
+# table name=t primary-key=id
+# column name=id type=int
+id;v
+2;b
+3;c
+# note key=3 about three

@@ -40,6 +40,7 @@
         "tested": {"description": "Version the rules were tried with; null: from documentation only", "type": ["string", "null"]},
         "quote": {"description": "Opening and closing quote of a name", "type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 2, "maxItems": 2},
         "name_max": {"type": "object", "required": ["length", "in"], "additionalProperties": false, "properties": {"length": {"type": "integer"}, "in": {"enum": ["bytes", "characters"]}}},
+        "not_in_names": {"description": "Characters a name cannot have, even doubled", "type": "string", "minLength": 1},
         "types": {"type": "object", "additionalProperties": {"$ref": "#/$defs/type"}},
         "literals": {
           "description": "How a value is written; {} stands for it",
@@ -99,6 +100,10 @@
             "max_bytes": {"description": "Largest key; a character counts as so many bytes", "type": "object", "required": ["total", "character"], "additionalProperties": false, "properties": {"total": {"type": "integer"}, "character": {"type": "integer"}}},
             "index": {"enum": ["after_data", "none"]},
             "check": {"enum": ["in_table", "after_data"]},
+            "foreign_key_named": {"description": "The database makes a name that can be too long: give one", "const": true},
+            "check_named": {"description": "The same for a check, written inside the column", "const": true},
+            "on_delete_not_on": {"description": "Columns of a foreign key for which the database refuses on delete, or this kind of it", "type": "array", "items": {"enum": ["identity", "set-null: required", "set-default: required without default"]}, "minItems": 1},
+            "one_cascade_path": {"description": "On delete may reach a record in one way only", "const": true},
             "on_delete": {"type": "array", "items": {"enum": ["restrict", "cascade", "set-null", "set-default"]}}
           }
         },

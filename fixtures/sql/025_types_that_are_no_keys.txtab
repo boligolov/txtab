@@ -1,0 +1,10 @@
+# texttables=1
+# table name=t primary-key=a
+# column name=a type=json
+# column name=b type=binary
+# column name=c type=int[]
+# column name=d type=string(2000)
+# column name=e type=int
+# unique columns=b
+# index columns=c
+# index columns=d,e

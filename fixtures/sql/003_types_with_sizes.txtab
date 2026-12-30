@@ -1,0 +1,18 @@
+# texttables=1
+# table name=t
+# column name=c0 type=string(1)
+# column name=c1 type=string(255)
+# column name=c2 type=string(5000)
+# column name=c3 type=string(70000)
+# column name=c4 type=decimal(5)
+# column name=c5 type=decimal(12,2)
+# column name=c6 type=decimal(38,38)
+# column name=c7 type=time(0)
+# column name=c8 type=time(3)
+# column name=c9 type=datetime(0)
+# column name=c10 type=datetime(6)
+# column name=c11 type=datetimetz(0)
+# column name=c12 type=datetimetz(3)
+# column name=c13 type=binary(1)
+# column name=c14 type=binary(16)
+# column name=c15 type=binary(9000)

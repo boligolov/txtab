@@ -1,0 +1,8 @@
+# texttables=1
+# table name=t primary-key=id
+# column name=id type=int
+# note key=2 about two
+# link col=v key=2 https://example.com/
+id;v
+1;a
+2;b

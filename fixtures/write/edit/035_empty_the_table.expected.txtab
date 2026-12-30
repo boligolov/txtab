@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t rows=0 primary-key=id
+# column name=id type=int
+id;v

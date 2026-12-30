@@ -1,0 +1,33 @@
+# texttables=1
+# table name=p primary-key=id
+# column name=id type=int
+# column name=x type=int
+# column name=y type=int
+# unique columns=x,y
+# table name=t00 primary-key=k
+# column name=k type=int
+# column name=a type=int required=1
+# foreign-key columns=a references=p on-delete=cascade
+# table name=t01 primary-key=k
+# column name=k type=int
+# column name=a type=int required=1 default=1
+# foreign-key columns=a references=p on-delete=cascade
+# table name=t10 primary-key=k
+# column name=k type=int
+# column name=a type=int required=1
+# foreign-key columns=a references=p on-delete=set-null
+# table name=t11 primary-key=k
+# column name=k type=int
+# column name=a type=int required=1 default=1
+# foreign-key columns=a references=p on-delete=set-null
+# table name=t20 primary-key=k
+# column name=k type=int
+# column name=a type=int required=1
+# foreign-key columns=a references=p on-delete=set-default
+# table name=t21 primary-key=k
+# column name=k type=int
+# column name=a type=int required=1 default=1
+# foreign-key columns=a references=p on-delete=set-default
+# table name=u primary-key=id
+# column name=id type=int identity=1
+# foreign-key columns=id references=p on-delete=cascade

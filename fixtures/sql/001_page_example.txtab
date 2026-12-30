@@ -1,0 +1,6 @@
+# texttables=1
+# table name=orders primary-key=id description="Orders of the shop"
+# column name=id type=long identity=1
+# column name=status type=string(20) required=1 default=new
+# column name=amount type=decimal(12,2) unit=USD
+# column name=placed type=datetimetz default-by=now

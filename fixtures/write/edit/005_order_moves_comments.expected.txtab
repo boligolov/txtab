@@ -1,0 +1,11 @@
+# texttables=1
+# table name=t rows=3 primary-key=id
+# column name=id type=int
+id;v
+# -- under the header
+3;c
+# x-tail
+2;b
+1;a
+# -- under one
+# note paid

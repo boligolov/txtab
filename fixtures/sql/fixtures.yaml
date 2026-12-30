@@ -1,0 +1,378 @@
+# SQL from a description, Text Tables 1. See sql/README.md. fixtures.json is the JSON mirror: python3 generate/manifest_json.py
+error_kinds: []
+---
+- id: 001_page_example.txtab
+  exercises:
+  - ddl
+  reported:
+  - mysql
+  - mariadb
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 002_types.txtab
+  exercises:
+  - core#types
+  reported:
+  - mysql
+  - mariadb
+  - mssql
+  - oracle
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 003_types_with_sizes.txtab
+  exercises:
+  - core#types
+  reported:
+  - mysql
+  - mariadb
+  - oracle
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 004_unsigned.txtab
+  exercises:
+  - core#types
+  reported:
+  - sqlite
+- id: 005_decimal_limits.txtab
+  exercises:
+  - core#types
+  reported:
+  - postgres
+  - mysql
+  - mariadb
+  - mssql
+  - oracle
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 006_arrays.txtab
+  exercises:
+  - core#types
+  reported:
+  - mysql
+  - mariadb
+  - mssql
+  - oracle
+  - sqlite
+- id: 007_defaults.txtab
+  exercises:
+  - core#defaults
+  reported:
+  - mysql
+  - mariadb
+  - oracle
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 008_default_with_line_break.txtab
+  exercises:
+  - core#escapes
+  - core#defaults
+  reported:
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 009_default_text_without_length.txtab
+  exercises:
+  - core#defaults
+- id: 010_default_array.txtab
+  exercises:
+  - core#defaults
+  reported:
+  - mysql
+  - mariadb
+  - mssql
+  - oracle
+  - sqlite
+- id: 011_default_by.txtab
+  exercises:
+  - core#defaults
+  reported:
+  - mysql
+  - mariadb
+  - oracle
+  - sqlite
+- id: 012_default_infinity.txtab
+  exercises:
+  - core#defaults
+  refused:
+  - mysql
+  - mariadb
+  - mssql
+  - oracle
+  - clickhouse
+  - sqlite
+- id: 013_required_unique_enum.txtab
+  exercises:
+  - core#constraints
+  reported:
+  - mysql
+  - mariadb
+  - mssql
+  - oracle
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 014_identity.txtab
+  exercises:
+  - core#defaults
+  reported:
+  - clickhouse
+- id: 015_identity_outside_the_key.txtab
+  exercises:
+  - core#defaults
+  reported:
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 016_identity_in_a_composite_key.txtab
+  exercises:
+  - core#defaults
+  reported:
+  - clickhouse
+  - sqlite
+- id: 017_keys.txtab
+  exercises:
+  - core#keys
+  reported:
+  - clickhouse
+- id: 018_repeated_keys.txtab
+  exercises:
+  - core#keys
+  reported:
+  - clickhouse
+- id: 019_foreign_keys.txtab
+  exercises:
+  - core#keys
+  reported:
+  - mysql
+  - mariadb
+  - mssql
+  - oracle
+  - clickhouse
+  - duckdb
+- id: 020_foreign_key_of_two_columns.txtab
+  exercises:
+  - core#keys
+  reported:
+  - mssql
+  - clickhouse
+- id: 021_target_below.txtab
+  exercises:
+  - core#keys
+  reported:
+  - clickhouse
+- id: 022_foreign_key_to_itself.txtab
+  exercises:
+  - core#keys
+  reported:
+  - clickhouse
+- id: 023_foreign_keys_in_a_circle.txtab
+  exercises:
+  - core#keys
+  reported:
+  - clickhouse
+  - duckdb
+- id: 024_texts_in_keys.txtab
+  exercises:
+  - core#keys
+  reported:
+  - mysql
+  - mariadb
+  - mssql
+  - oracle
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 025_types_that_are_no_keys.txtab
+  exercises:
+  - core#keys
+  reported:
+  - mysql
+  - mariadb
+  - mssql
+  - oracle
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 026_descriptions.txtab
+  exercises:
+  - core#columns
+  - core#tables
+  reported:
+  - sqlite
+- id: 027_sql_type.txtab
+  exercises:
+  - core#database-types
+  reported:
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 028_own_create_table.txtab
+  exercises:
+  - core#sql
+  extract:
+    postgres:
+      sql-pre-data:
+      - CREATE TABLE orders (id bigint PRIMARY KEY, extra int);
+    postgres-17:
+      sql-pre-data:
+      - CREATE TABLE orders (id bigint PRIMARY KEY, extra int);
+    postgres-18: {}
+    mysql: {}
+  reported:
+  - postgres
+  - clickhouse
+  - sqlite
+- id: 029_own_sql_around.txtab
+  exercises:
+  - core#sql
+  extract:
+    postgres:
+      sql-pre-data:
+      - CREATE SEQUENCE first
+      - CREATE SEQUENCE second_first
+      sql-post-data:
+      - CREATE INDEX second ON t (a)
+      - CREATE INDEX third ON t (a)
+      sql-dql:
+      - SELECT 1
+    ansi:
+      sql-dql:
+      - SELECT 2
+    mysql: {}
+  reported:
+  - clickhouse
+- id: 030_script_in_a_file.txtab
+  exercises:
+  - core#sql
+  extract:
+    postgres:
+      sql-pre-data:
+      - 'CREATE SEQUENCE one;
+
+        CREATE SEQUENCE two;'
+- id: 031_script_missing.txtab
+  exercises:
+  - core#sql
+  extract_error:
+  - postgres
+  refused:
+  - postgres
+- id: 032_names.txtab
+  exercises:
+  - ddl#rules
+  refused:
+  - oracle
+  reported:
+  - postgres
+  - mysql
+  - mariadb
+  - mssql
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 033_name_too_long.txtab
+  exercises:
+  - ddl#rules
+  refused:
+  - postgres
+- id: 034_table_without_a_name.txtab
+  exercises:
+  - core#tables
+  refused:
+  - postgres
+  - mysql
+  - mariadb
+  - mssql
+  - oracle
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 035_columns_as_in_the_data.txtab
+  exercises:
+  - core#columns
+  reported:
+  - postgres
+  - mysql
+  - mariadb
+  - mssql
+  - oracle
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 036_no_header.txtab
+  exercises:
+  - core#columns
+  reported:
+  - postgres
+  - mysql
+  - mariadb
+  - mssql
+  - oracle
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 037_schema.txtab
+  exercises:
+  - core#tables
+  reported:
+  - postgres
+  - mysql
+  - mariadb
+  - mssql
+  - oracle
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 038_long_names.txtab
+  exercises:
+  - ddl#rules
+  reported:
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 039_paths_of_on_delete.txtab
+  exercises:
+  - core#keys
+  reported:
+  - mssql
+  - clickhouse
+  - duckdb
+- id: 040_target_is_no_key.txtab
+  exercises:
+  - core#keys
+  reported:
+  - postgres
+  - mysql
+  - mariadb
+  - mssql
+  - oracle
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 041_target_with_its_own_sql.txtab
+  exercises:
+  - core#sql
+  reported:
+  - postgres
+  - mysql
+  - mariadb
+  - mssql
+  - oracle
+  - clickhouse
+  - duckdb
+  - sqlite
+- id: 042_on_delete_of_such_columns.txtab
+  exercises:
+  - core#keys
+  reported:
+  - mysql
+  - mariadb
+  - mssql
+  - oracle
+  - clickhouse
+  - duckdb

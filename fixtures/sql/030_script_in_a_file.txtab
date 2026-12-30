@@ -1,0 +1,4 @@
+# texttables=1
+# sql-pre-data postgres reference=030_script_in_a_file.schema.sql
+# table name=t
+# column name=a type=int

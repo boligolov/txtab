@@ -1,0 +1,7 @@
+# texttables=1
+# table name=orders primary-key=id
+# column name=id type=long
+# sql-pre-data postgres-17 CREATE TABLE orders (id bigint PRIMARY KEY, extra int);
+# sql-pre-data sqlite CREATE TABLE orders (id integer PRIMARY KEY, extra int)
+# table name=lines
+# column name=order_id type=long references=orders

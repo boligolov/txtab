@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t
+# column name=a type=string default=new
+# column name=b type=json default={}

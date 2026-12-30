@@ -1,0 +1,1051 @@
+{
+ "error_kinds": [],
+ "entries": [
+  {
+   "id": "edit/001_nothing.txtab",
+   "exercises": [
+    "core#system-lines"
+   ],
+   "edits": []
+  },
+  {
+   "id": "edit/002_mixed_line_ends.txtab",
+   "exercises": [
+    "core#system-lines"
+   ],
+   "edits": []
+  },
+  {
+   "id": "edit/003_line_ends_and_mark.txtab",
+   "exercises": [
+    "core#system-lines"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "remove": 0
+    }
+   ]
+  },
+  {
+   "id": "edit/004_no_last_line_break.txtab",
+   "exercises": [
+    "core#system-lines"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "order": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "edit/005_order_moves_comments.txtab",
+   "exercises": [
+    "core#system-lines",
+    "core#notes"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "order": [
+      2,
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "edit/006_remove_takes_comments.txtab",
+   "exercises": [
+    "core#system-lines",
+    "core#notes"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "remove": 0
+    }
+   ]
+  },
+  {
+   "id": "edit/007_notes_with_an_address.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "remove": 1
+    }
+   ]
+  },
+  {
+   "id": "edit/008_note_row_follows.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "order": [
+      2,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "edit/009_note_under_another_record.txtab",
+   "exercises": [
+    "core#notes"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "remove": 0
+    }
+   ]
+  },
+  {
+   "id": "edit/010_key_changes_in_notes.txtab",
+   "exercises": [
+    "core#notes",
+    "links"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "row": 1,
+     "set": {
+      "id": "20"
+     }
+    }
+   ]
+  },
+  {
+   "id": "edit/011_link_follows.txtab",
+   "exercises": [
+    "links"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "remove": 0
+    }
+   ]
+  },
+  {
+   "id": "edit/012_other_values_as_written.txtab",
+   "exercises": [
+    "core#writers"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "row": 1,
+     "set": {
+      "id": "5"
+     }
+    }
+   ]
+  },
+  {
+   "id": "edit/013_quotes_where_needed.txtab",
+   "exercises": [
+    "core#writers"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "row": 0,
+     "set": {
+      "v": "a;b"
+     }
+    },
+    {
+     "table": 0,
+     "row": 1,
+     "set": {
+      "v": "say \"hi\""
+     }
+    },
+    {
+     "table": 0,
+     "row": 2,
+     "set": {
+      "v": "\"x\""
+     }
+    },
+    {
+     "table": 0,
+     "row": 3,
+     "set": {
+      "id": "#4"
+     }
+    },
+    {
+     "table": 0,
+     "row": 4,
+     "set": {
+      "v": " e"
+     }
+    }
+   ]
+  },
+  {
+   "id": "edit/014_only_field_empty.txtab",
+   "exercises": [
+    "core#writers"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "row": 0,
+     "set": {
+      "v": ""
+     }
+    }
+   ]
+  },
+  {
+   "id": "edit/015_null.txtab",
+   "exercises": [
+    "core#null"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "row": 0,
+     "set": {
+      "n": null
+     }
+    },
+    {
+     "table": 0,
+     "row": 0,
+     "set": {
+      "s": null
+     }
+    },
+    {
+     "table": 0,
+     "row": 0,
+     "set": {
+      "e": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "edit/016_null_without_a_marker.txtab",
+   "exercises": [
+    "core#null"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "row": 0,
+     "set": {
+      "s": null
+     }
+    }
+   ],
+   "error": true
+  },
+  {
+   "id": "edit/017_value_that_reads_as_null.txtab",
+   "exercises": [
+    "core#null"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "row": 0,
+     "set": {
+      "s": "NA"
+     }
+    }
+   ],
+   "error": true
+  },
+  {
+   "id": "edit/018_line_break.txtab",
+   "exercises": [
+    "core#escapes"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "row": 0,
+     "set": {
+      "s": "one\ntwo\t\\"
+     }
+    }
+   ]
+  },
+  {
+   "id": "edit/019_line_break_without_escape.txtab",
+   "exercises": [
+    "core#writers"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "row": 0,
+     "set": {
+      "s": "one\ntwo"
+     }
+    }
+   ],
+   "error": true
+  },
+  {
+   "id": "edit/020_quote_none.txtab",
+   "exercises": [
+    "core#writers"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "row": 0,
+     "set": {
+      "a": "x;y"
+     }
+    }
+   ],
+   "error": true
+  },
+  {
+   "id": "edit/021_own_delimiter_and_quote.txtab",
+   "exercises": [
+    "core#writers"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "row": 0,
+     "set": {
+      "a": "x|'y"
+     }
+    },
+    {
+     "table": 0,
+     "row": 0,
+     "set": {
+      "b": "p;\"q"
+     }
+    }
+   ]
+  },
+  {
+   "id": "edit/022_add.txtab",
+   "exercises": [
+    "core#tables"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "add": {
+      "id": "4",
+      "v": "d"
+     },
+     "at": 1
+    },
+    {
+     "table": 0,
+     "add": {
+      "id": "5",
+      "v": ""
+     },
+     "at": 4
+    }
+   ]
+  },
+  {
+   "id": "edit/023_add_without_header.txtab",
+   "exercises": [
+    "core#columns"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "add": {
+      "id": "2",
+      "1": "b"
+     },
+     "at": 1
+    }
+   ]
+  },
+  {
+   "id": "edit/024_add_to_a_reference.txtab",
+   "exercises": [
+    "core#external-data"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "add": {
+      "a": "1"
+     },
+     "at": 0
+    }
+   ],
+   "error": true
+  },
+  {
+   "id": "edit/025_pages_go.txtab",
+   "exercises": [
+    "core#pages"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "order": [
+      2,
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "edit/026_pages_stay.txtab",
+   "exercises": [
+    "core#pages"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "column": "id",
+     "keys": [
+      [
+       "unit",
+       "kg"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "edit/027_aggregates_stay_in_another_order.txtab",
+   "exercises": [
+    "analytics"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "order": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "edit/028_aggregates_go_with_a_record.txtab",
+   "exercises": [
+    "analytics"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "remove": 0
+    }
+   ]
+  },
+  {
+   "id": "edit/029_claims_that_stay_true.txtab",
+   "exercises": [
+    "analytics",
+    "sizes"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "row": 0,
+     "set": {
+      "b": "z"
+     }
+    }
+   ]
+  },
+  {
+   "id": "edit/030_longer_value.txtab",
+   "exercises": [
+    "sizes"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "row": 1,
+     "set": {
+      "a": "20"
+     }
+    }
+   ]
+  },
+  {
+   "id": "edit/031_two_tables.txtab",
+   "exercises": [
+    "core#tables"
+   ],
+   "edits": [
+    {
+     "table": 1,
+     "remove": 0
+    }
+   ]
+  },
+  {
+   "id": "edit/032_table_keys.txtab",
+   "exercises": [
+    "core#key-value-tokens"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "keys": [
+      [
+       "description",
+       "Say \"hi\" now"
+      ],
+      [
+       "x-mine",
+       null
+      ],
+      [
+       "name",
+       "u"
+      ],
+      [
+       "primary-key",
+       "id"
+      ]
+     ]
+    },
+    {
+     "table": 0,
+     "column": "id",
+     "keys": [
+      [
+       "type",
+       "int"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "edit/033_column_keys.txtab",
+   "exercises": [
+    "core#columns"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "column": "a",
+     "keys": [
+      [
+       "null",
+       [
+        "-"
+       ]
+      ],
+      [
+       "unit",
+       null
+      ],
+      [
+       "required",
+       "1"
+      ]
+     ]
+    },
+    {
+     "table": 0,
+     "column": "b",
+     "keys": [
+      [
+       "type",
+       "int"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "edit/034_first_column_line.txtab",
+   "exercises": [
+    "core#columns"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "column": "id",
+     "keys": [
+      [
+       "type",
+       "int"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "edit/035_empty_the_table.txtab",
+   "exercises": [
+    "core#tables"
+   ],
+   "edits": [
+    {
+     "table": 0,
+     "remove": 0
+    },
+    {
+     "table": 0,
+     "remove": 0
+    },
+    {
+     "table": 0,
+     "remove": 0
+    }
+   ]
+  },
+  {
+   "id": "new/001_minimal.txtab",
+   "exercises": [
+    "core#native-and-described-data"
+   ],
+   "lines": [],
+   "tables": [
+    {
+     "name": "t",
+     "columns": [
+      {
+       "name": "id",
+       "type": "int"
+      },
+      {
+       "name": "v",
+       "type": "string"
+      }
+     ],
+     "rows": [
+      [
+       "1",
+       "a"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "new/002_nulls.txtab",
+   "exercises": [
+    "core#writers"
+   ],
+   "lines": [],
+   "tables": [
+    {
+     "name": "t",
+     "columns": [
+      {
+       "name": "n",
+       "type": "int"
+      },
+      {
+       "name": "s",
+       "type": "string"
+      },
+      {
+       "name": "b",
+       "type": "binary"
+      },
+      {
+       "name": "u"
+      },
+      {
+       "name": "a",
+       "type": "string[]"
+      }
+     ],
+     "rows": [
+      [
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "1",
+       "x",
+       "AA==",
+       "y",
+       "[]"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "new/003_null_and_empty.txtab",
+   "exercises": [
+    "core#writers"
+   ],
+   "lines": [],
+   "tables": [
+    {
+     "name": "t",
+     "columns": [
+      {
+       "name": "s",
+       "type": "string"
+      },
+      {
+       "name": "z",
+       "type": "string"
+      }
+     ],
+     "rows": [
+      [
+       null,
+       ""
+      ],
+      [
+       "",
+       "a"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "new/004_null_marker_taken.txtab",
+   "exercises": [
+    "core#writers"
+   ],
+   "lines": [],
+   "tables": [
+    {
+     "name": "t",
+     "columns": [
+      {
+       "name": "s",
+       "type": "string"
+      }
+     ],
+     "rows": [
+      [
+       null
+      ],
+      [
+       ""
+      ],
+      [
+       "\\N"
+      ],
+      [
+       "\\NN"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "new/005_escape.txtab",
+   "exercises": [
+    "core#escapes"
+   ],
+   "lines": [],
+   "tables": [
+    {
+     "name": "t",
+     "columns": [
+      {
+       "name": "s",
+       "type": "string",
+       "default": "a\\b"
+      },
+      {
+       "name": "r",
+       "type": "string"
+      },
+      {
+       "name": "z",
+       "type": "string",
+       "default": "c\\d"
+      }
+     ],
+     "rows": [
+      [
+       "one\ntwo",
+       "\r",
+       "x"
+      ],
+      [
+       "\\n",
+       "\t",
+       "y"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "new/006_default_with_a_line_break.txtab",
+   "exercises": [
+    "core#escapes"
+   ],
+   "lines": [],
+   "tables": [
+    {
+     "name": "t",
+     "columns": [
+      {
+       "name": "s",
+       "type": "string",
+       "default": "a\nb\\"
+      }
+     ],
+     "rows": [
+      [
+       "\\"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "new/007_quotes.txtab",
+   "exercises": [
+    "core#writers"
+   ],
+   "lines": [],
+   "tables": [
+    {
+     "name": "t",
+     "columns": [
+      {
+       "name": "a",
+       "type": "string"
+      },
+      {
+       "name": "b",
+       "type": "string"
+      }
+     ],
+     "rows": [
+      [
+       "#1",
+       "Order #5"
+      ],
+      [
+       " x",
+       "y "
+      ],
+      [
+       "\"q\"",
+       "say \"hi\""
+      ],
+      [
+       "a;b",
+       ""
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "new/008_only_field_empty.txtab",
+   "exercises": [
+    "core#writers"
+   ],
+   "lines": [],
+   "tables": [
+    {
+     "name": "t",
+     "columns": [
+      {
+       "name": "a",
+       "type": "string"
+      }
+     ],
+     "rows": [
+      [
+       ""
+      ],
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "name": "u",
+     "columns": [
+      {
+       "name": "a",
+       "type": "string"
+      }
+     ],
+     "rows": [
+      [
+       null
+      ],
+      [
+       "x"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "new/009_order_of_keys.txtab",
+   "exercises": [
+    "core#columns"
+   ],
+   "lines": [
+    "meta-source x",
+    "-- comment"
+   ],
+   "tables": [
+    {
+     "name": "t",
+     "columns": [
+      {
+       "name": "a",
+       "title": "A b",
+       "description": "D \"d\"",
+       "unit": "USD",
+       "sql-type": [
+        "postgres money"
+       ],
+       "type": "int",
+       "unsigned": "1",
+       "required": "1",
+       "unique": "1",
+       "enum": "1|2",
+       "default": "1"
+      }
+     ],
+     "rows": [
+      [
+       "1"
+      ]
+     ],
+     "keys": [
+      [
+       "primary-key",
+       "a"
+      ],
+      [
+       "description",
+       "T"
+      ]
+     ],
+     "lines": [
+      "index columns=a"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "new/010_no_records.txtab",
+   "exercises": [
+    "core#tables"
+   ],
+   "lines": [],
+   "tables": [
+    {
+     "name": "t",
+     "columns": [
+      {
+       "name": "a",
+       "type": "int"
+      },
+      {
+       "name": "b"
+      }
+     ],
+     "rows": []
+    }
+   ]
+  },
+  {
+   "id": "new/011_value_that_is_no_type.txtab",
+   "exercises": [
+    "core#types"
+   ],
+   "lines": [],
+   "tables": [
+    {
+     "name": "t",
+     "columns": [
+      {
+       "name": "a",
+       "type": "int"
+      }
+     ],
+     "rows": [
+      [
+       "x"
+      ]
+     ]
+    }
+   ],
+   "error": true
+  },
+  {
+   "id": "new/012_zero_character.txtab",
+   "exercises": [
+    "core#file"
+   ],
+   "lines": [],
+   "tables": [
+    {
+     "name": "t",
+     "columns": [
+      {
+       "name": "a",
+       "type": "string"
+      }
+     ],
+     "rows": [
+      [
+       "a\u0000b"
+      ]
+     ]
+    }
+   ],
+   "error": true
+  },
+  {
+   "id": "new/013_line_break_in_a_description.txtab",
+   "exercises": [
+    "core#key-value-tokens"
+   ],
+   "lines": [],
+   "tables": [
+    {
+     "name": "t",
+     "columns": [
+      {
+       "name": "a",
+       "type": "string",
+       "description": "a\nb"
+      }
+     ],
+     "rows": []
+    }
+   ],
+   "error": true
+  }
+ ]
+}

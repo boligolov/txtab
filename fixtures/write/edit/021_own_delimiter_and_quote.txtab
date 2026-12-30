@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t delim=| quote=single
+a|b
+1|2

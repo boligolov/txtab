@@ -1,0 +1,7 @@
+# texttables=1
+# table name=t
+# -- money
+# column name=a type=string null=- required=1
+# column name=b type=int
+a;b
+1;2

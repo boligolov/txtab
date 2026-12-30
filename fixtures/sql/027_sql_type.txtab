@@ -1,0 +1,5 @@
+# texttables=1
+# table name=t
+# column name=a type=string(10) sql-type="postgres inet" sql-type="mysql varchar(45)" sql-type="mssql char(10)" sql-type="oracle char(10)" default=10.0.0.1
+# column name=b type=string(9) enum=x|y sql-type="postgres varchar(8)"
+# column name=c type=int sql-type="postgres-17 smallint"

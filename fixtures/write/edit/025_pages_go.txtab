@@ -1,0 +1,9 @@
+# texttables=1
+# table name=t rows=3
+id
+# page rows=0-1
+1
+2
+# page rows=2-2
+# header id
+3

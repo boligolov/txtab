@@ -1,0 +1,8 @@
+# texttables=1
+# table name=t rows=2
+# column name=s type=string escape=backslash default=a\\b
+# column name=r type=string escape=backslash
+# column name=z type=string default=c\d
+s;r;z
+one\ntwo;\r;x
+\\n;\t;y

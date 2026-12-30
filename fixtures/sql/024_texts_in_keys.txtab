@@ -1,0 +1,8 @@
+# texttables=1
+# table name=t primary-key=a
+# column name=a type=string
+# column name=b type=string(50)
+# column name=c type=datetimetz
+# column name=d type=string
+# unique columns=b,c
+# index columns=d

@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t description="It's a ""test"" \ #1"
+# column name=a type=int description="Сумма, it's"
+# column name=b type=int

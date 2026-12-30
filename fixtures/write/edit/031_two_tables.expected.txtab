@@ -1,0 +1,8 @@
+# texttables=1
+# table name=a rows=1
+x
+1
+# -- about b
+# table name=b rows=1
+y
+2

@@ -1,0 +1,6 @@
+# texttables=1
+# table name=t
+# column name=a type=datetimetz default-by=now
+# column name=b type=date default-by=today
+# column name=c type=uuid default-by=uuid
+# column name=d type=datetime(3) default-by=now

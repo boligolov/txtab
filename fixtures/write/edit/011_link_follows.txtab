@@ -1,0 +1,7 @@
+# texttables=1
+# table name=t
+# link col=v row=0 https://example.com/a
+# link col=v row=1 https://example.com/b
+id;v
+1;a
+2;b

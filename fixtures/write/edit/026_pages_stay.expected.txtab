@@ -1,0 +1,7 @@
+# texttables=1
+# table name=t rows=2
+# column name=id type=int unit=kg
+id
+# page rows=0-1
+1
+2

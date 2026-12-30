@@ -1,0 +1,7 @@
+# texttables=1
+# table name=t
+# column name=a type=decimal(31,31)
+# column name=b type=decimal(39,10)
+# column name=c type=decimal(66,2)
+# column name=d type=decimal(77,5)
+# column name=e type=decimal(1001,2)

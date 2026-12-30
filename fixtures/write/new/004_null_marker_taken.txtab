@@ -1,0 +1,8 @@
+# texttables=1
+# table name=t rows=4
+# column name=s type=string null=\NNN
+s
+\NNN
+""
+\N
+\NN

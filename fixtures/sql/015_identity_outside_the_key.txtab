@@ -1,0 +1,4 @@
+# texttables=1
+# table name=t primary-key=code
+# column name=code type=string(5)
+# column name=n type=int identity=1

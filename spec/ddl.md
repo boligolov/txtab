@@ -31,6 +31,7 @@ comment on table "orders" is 'Orders of the shop';
 - **What a person wrote wins.** A `sql-pre-data` line for the dialect that creates the table replaces everything generated for it. [`sql-type`](core.md#database-types) replaces the type of one column.
 - **Nothing is dropped silently.** A generator reports what the database cannot do: a type kept as text, a key that is not checked or not possible, digits that will be lost.
 - **Names** are always quoted. A name that is too long for the database is an error: PostgreSQL would cut it without a word.
+- **A foreign key** refers to the primary key or a unique key of its target, with the columns in the order of that key. One that refers to no key is left out and reported.
 - **Running it** follows the rule for all [SQL](core.md#sql): only when the user asks.
 
 ## What the databases lose
@@ -39,10 +40,10 @@ comment on table "orders" is 'Orders of the shop';
 | --- | --- | --- |
 | PostgreSQL | 18.7 | |
 | MySQL, MariaDB | 8.4.13, 11.8.10 | A moment is stored in UTC without its offset. Arrays become JSON. A key on a `string` needs a length: 255 is assumed. At most 30 digits after the point, 3072 bytes in a key. |
-| Microsoft SQL Server | 2022 | Arrays become JSON. By default `'a'`, `'A'` and `'a '` are the same key. |
+| Microsoft SQL Server | 2022 | Arrays become JSON. By default `'a'`, `'A'` and `'a '` are the same key. `on-delete` works where it reaches a record in one way only; a foreign key cannot refer to a unique column that may be null. |
 | Oracle | Free 23.26 | An empty text is null. No type for a time. A moment in a key is stored without its offset. Arrays become JSON. |
 | ClickHouse | 26.12 | Keys are not checked. No numbering of records. An array is never null. |
-| DuckDB | 2.0.1 | The counter of `identity=1` has to be set by hand. Foreign keys that close a circle are left out. Lengths are not limited. |
+| DuckDB | 2.0.1 | The counter of `identity=1` is set when the table is created, so the data has to be known by then. Foreign keys that close a circle are left out. Lengths are not limited. |
 | SQLite | 3.46.1 | Any type name is accepted. Numbers with more than 15 digits are rounded unless they are 64-bit integers. |
 
 Most databases have no keys and indexes on JSON, arrays and long texts. The other dialects of the core have no rules yet.

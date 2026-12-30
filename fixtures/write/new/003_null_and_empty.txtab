@@ -1,0 +1,7 @@
+# texttables=1
+# table name=t rows=2
+# column name=s type=string null=\N
+# column name=z type=string
+s;z
+\N;
+;a

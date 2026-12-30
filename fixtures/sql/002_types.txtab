@@ -1,0 +1,18 @@
+# texttables=1
+# table name=t
+# column name=c_string type=string
+# column name=c_byte type=byte
+# column name=c_short type=short
+# column name=c_int type=int
+# column name=c_long type=long
+# column name=c_decimal type=decimal
+# column name=c_float type=float
+# column name=c_double type=double
+# column name=c_boolean type=boolean
+# column name=c_date type=date
+# column name=c_time type=time
+# column name=c_datetime type=datetime
+# column name=c_datetimetz type=datetimetz
+# column name=c_uuid type=uuid
+# column name=c_json type=json
+# column name=c_binary type=binary

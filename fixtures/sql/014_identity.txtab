@@ -1,0 +1,8 @@
+# texttables=1
+# table name=t primary-key=id
+# column name=id type=long identity=1
+# column name=x type=int
+id;x
+5;1
+9;1
+7;1

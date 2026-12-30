@@ -1,0 +1,8 @@
+# texttables=1
+# table name=t rows=2
+# column name=a type=int max-value-length=1
+# -- the total
+# agg-sum 3;
+a;b
+2;y
+1;x

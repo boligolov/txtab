@@ -1,0 +1,5 @@
+# texttables=1
+# table name=u rows=1 description="Say ""hi"" now" primary-key=id
+# column name=id type=int
+id
+1

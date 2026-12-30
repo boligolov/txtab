@@ -1,0 +1,7 @@
+# texttables=1
+# table name=t primary-key=id
+# column name=id type=int
+# column name=parent type=int references=t
+id;parent
+1;2
+2;

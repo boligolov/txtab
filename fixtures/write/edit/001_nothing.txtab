@@ -1,0 +1,10 @@
+# texttables=1
+# -- a
+#
+# frobnicate
+# table  name=t   rows=1
+
+# x-y z
+ id ;v
+1;"a"
+# -- tail

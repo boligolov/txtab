@@ -1,0 +1,13 @@
+# texttables=1
+# -- about the file
+# frobnicate
+# -- about t
+# table name=t rows=2 primary-key=id
+# -- the key
+# column name=id type=int
+# note key=9 about nobody
+# note row=1 about the third
+# note col=v about the column
+id;v
+1;a
+3;c

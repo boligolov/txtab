@@ -1,0 +1,3 @@
+# texttables=1
+# table name=t
+# column name=a type=string(40) escape=backslash default="one\ntwo \\n"

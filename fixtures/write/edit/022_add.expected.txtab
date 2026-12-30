@@ -1,0 +1,9 @@
+# texttables=1
+# table name=t rows=5 primary-key=id
+# column name=id type=int
+id;v
+1;a
+4;d
+2;b
+3;c
+5;
