@@ -1,12 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 import { EXAMPLES } from '../scripts/examples';
+import spec from '../../../spec/extensions.json';
+
+// code -> the extension that explains it
+const codes = Object.fromEntries(Object.entries(spec.extensions).flatMap(([name, x]) => Object.keys(x.codes).map((c) => [c, name])));
 ---
 
-<Base title="Playground — Text Tables" description="Check a .txtab, .txtab.zip or CSV file in your browser: tables, columns, aggregates, notes, SQL, errors and warnings. Nothing is uploaded.">
+<Base title="Playground — Text Tables" description="Check a .txtab, .txtab.zip or CSV file in your browser: tables, columns, notes, problems, and CREATE TABLE for eight databases. Nothing is uploaded.">
   <section class="wrap intro">
     <h1>playground</h1>
-    <p>Drop a <code>.txtab</code> with the CSV files it references, a <code>.txtab.zip</code>, or a plain <code>.csv</code> to have it described. The parser runs in your browser; nothing is uploaded.</p>
+    <p>Drop a <a href="/spec/core/">Text Tables 1</a> file (<code>.txtab</code>) with the CSV files it refers to, a <code>.txtab.zip</code>, or a plain <code>.csv</code> to have it described. Everything runs in your browser; nothing is uploaded.</p>
   </section>
 
   <section class="wrap" aria-label="Playground">
@@ -49,7 +53,7 @@ import { EXAMPLES } from '../scripts/examples';
 
       <div class="pane c-rose wide">
         <p class="pt"><span class="n">³</span>problems</p>
-        <div id="pg-diags"></div>
+        <div id="pg-diags" data-codes={JSON.stringify(codes)}></div>
       </div>
 
       <div class="pane c-violet wide">
@@ -126,7 +130,7 @@ import { EXAMPLES } from '../scripts/examples';
   .window :global(dl.kv) { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; font-size: 13px; }
   .window :global(dl.kv dt) { color: var(--muted); }
   .window :global(dl.kv dd) { margin: 0; color: var(--text); overflow-wrap: anywhere; }
-  .window :global(.facts) { margin-bottom: 16px; }
+  .window :global(dl.facts) { margin-bottom: 16px; }
 
   .window :global(ul.diags) { list-style: none; margin: 0; padding: 0; font-size: 13px; }
   .window :global(ul.diags li) { display: grid; grid-template-columns: 48px minmax(0, 260px) minmax(0, 200px) 1fr; gap: 4px 12px; padding: 4px 0; border-bottom: 1px solid var(--line); align-items: baseline; }

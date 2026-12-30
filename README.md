@@ -40,7 +40,7 @@ The same goes for R, Polars, DuckDB and `grep`: see [Open it in your tools](guid
 
 ## Status
 
-Draft. **Text Tables 1**, described here, in the [guide](guide/README.md) and in the [core specification](spec/core.md), is a smaller and simpler format than 0.1. The tools have not moved yet: the parsers in Go, Python and TypeScript, the [playground](https://texttables.dev/playground/), the `txtab` command and the agent skill still read and write 0.1.
+Draft. **Text Tables 1**, described here, in the [guide](guide/README.md) and in the [core specification](spec/core.md), is a smaller and simpler format than 0.1. The [playground](https://texttables.dev/playground/) reads it, and so do the libraries for [Python](https://github.com/boligolov/txtab-python), [Rust](https://github.com/boligolov/txtab-rust) (with the `txtab` command) and [TypeScript](https://github.com/boligolov/txtab-typescript), which are not released yet. The library for Go and the agent skill still read and write 0.1.
 
 | | |
 | --- | --- |
@@ -55,7 +55,7 @@ Draft. **Text Tables 1**, described here, in the [guide](guide/README.md) and in
 | [spec/](spec/README.md) | Specification for people who build tools: the [core](spec/core.md) on one page and [as data](spec/core.json), the optional [extensions](spec/extensions/README.md), and the previous version, [0.1](spec/0.1/README.md) |
 | [fixtures/](fixtures/README.md) | Test files with expected results: [core](fixtures/core/README.md), [extensions](fixtures/extensions/README.md), [SQL](fixtures/sql/README.md), [writing](fixtures/write/README.md), and the 0.1 corpus |
 | [skills/txtab/](skills/txtab/SKILL.md) | Agent skill for reading and writing Text Tables (0.1) |
-| [website/](website/README.md) | texttables.dev, with the TypeScript parser behind the playground (0.1) |
+| [website/](website/README.md) | texttables.dev, with the playground |
 
 ## Prior work
 

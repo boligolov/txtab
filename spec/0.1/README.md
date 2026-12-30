@@ -1,6 +1,6 @@
 # Text Tables 0.1
 
-The specification of the previous version. The parsers in Go, Python and TypeScript, the playground and the agent skill still follow it, and so does the older part of the [test files](../../fixtures/README.md). It changes no more. For new work read the [core of Text Tables 1](../core.md).
+The specification of the previous version. The library for Go and the agent skill still follow it, and so does the older part of the [test files](../../fixtures/README.md). It changes no more. For new work read the [core of Text Tables 1](../core.md).
 
 | Topic | Document |
 | --- | --- |

@@ -146,12 +146,10 @@ Fixtures 001–071 (valid) and 001–033 (invalid) were converted from the ExCSV
 - **Deterministic generation** for everything under `archive/`.
 - **No secrets, no real personal data.**
 
-## Implementations
+## Implementations of 0.1
 
 | Implementation | Runner | Result |
 | --- | --- | --- |
-| TypeScript, `website/src/lib/txtab` (the playground) | `npm run fixtures` in `website/` | 208 / 208 |
-| [txtab-python](https://github.com/boligolov/txtab-python) | `pytest` or `python tests/fixtures_runner.py` | 208 / 208 |
 | [txtab-golang](https://github.com/boligolov/txtab-golang) | `go test ./...` (reads `fixtures.json`) | 208 / 208 |
 
-All three find the corpus at `../texttables/fixtures` (sibling checkouts) or `$TXTAB_FIXTURES`.
+It finds the corpus at `../texttables/fixtures` (sibling checkouts) or `$TXTAB_FIXTURES`. The libraries for Python, Rust and TypeScript have moved to version 1 and run `core/`, `extensions/`, `sql/` and `write/`.

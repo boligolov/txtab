@@ -36,4 +36,4 @@ Optional. A reader that does not know them reads the file all the same. [How ext
 
 ## Previous version
 
-[Text Tables 0.1](0.1/README.md): the version that the parsers, the playground and the agent skill still read and write.
+[Text Tables 0.1](0.1/README.md): the previous version, which the library for Go and the agent skill still read and write.

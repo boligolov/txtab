@@ -5,14 +5,14 @@
   "private": true,
   "scripts": {
     "sync-skill": "node scripts/sync-skill.mjs",
-    "test": "node scripts/test-docs.ts && node scripts/fixtures.ts",
+    "test": "node scripts/test-docs.ts && node scripts/test-playground.ts",
     "predev": "node scripts/sync-skill.mjs",
     "dev": "astro dev",
     "prebuild": "node scripts/sync-skill.mjs && npm test",
     "build": "astro build",
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
-    "fixtures": "node scripts/fixtures.ts",
+    "update-txtab": "node scripts/update-txtab.mjs",
     "postbuild": "node scripts/check-site.mjs",
     "check": "node scripts/check-site.mjs",
     "og": "node scripts/og-image.mjs"
@@ -24,10 +24,10 @@
     "@astrojs/sitemap": "^3.7.2",
     "astro": "^6.3.6",
     "fflate": "^0.8.3",
-    "marked": "^17.0.5"
+    "marked": "^17.0.5",
+    "txtab": "file:vendor/txtab-1.0.0-dev.0.tgz"
   },
   "devDependencies": {
-    "js-yaml": "^4.1.0",
     "wrangler": "^4.80.0"
   },
   "overrides": {

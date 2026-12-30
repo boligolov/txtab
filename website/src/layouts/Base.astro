@@ -31,8 +31,8 @@ const image = new URL('/og.png', site).href;
 const imageAlt = 'Text Tables: a .txtab file whose system lines describe the CSV rows under them — types, units, totals, notes';
 const guidePages = loadSection('guide').length;
 const specPages = loadSection('spec').length;
-// the guide and the specification describe version 1; the playground, the skill and the home page are still 0.1
-const version = /^\/(guide|spec)\//.test(path) && !path.startsWith('/spec/0.1/') ? '1' : '0.1';
+// the guide, the specification and the playground are of version 1; the skill and the home page are still 0.1
+const version = /^\/(guide|spec|playground)\//.test(path) && !path.startsWith('/spec/0.1/') ? '1' : '0.1';
 
 // Single-key shortcuts, shown btop-style as (k)ey. Handled in the script below.
 const nav = [

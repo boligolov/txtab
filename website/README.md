@@ -9,24 +9,15 @@ The Text Tables website: a static [Astro](https://astro.build) site served by Cl
 | `/agents/` | `src/pages/agents.astro` |
 | `/skills/txtab.zip`, `/skills/txtab/…` | the repo-root `skills/txtab/`, copied by `scripts/sync-skill.mjs` (generated, git-ignored) |
 | `/llms.txt` | `src/pages/llms.txt.ts` |
-| `/playground/` | `src/pages/playground.astro`, `src/scripts/playground.ts`: drop a file, see what the parser sees |
+| `/playground/` | `src/pages/playground.astro`, `src/scripts/playground.ts`: drop a file, see its tables, its problems and its SQL |
 
 The markdown is the single source of truth: edit `guide/` or `spec/`, not the site. Page order in the sidebar follows the links in each section's `README.md`, and its `##` headings are the groups. The pages of `spec/0.1/` are shown only from within that folder. When a page moves, add its old address to `public/_redirects`. Relative links between `.md` files become site URLs; links to `fixtures/` and other repo paths go to GitHub. Heading ids follow GitHub's rules, so `file.md#heading` anchors work in both places.
 
-## The TypeScript parser
+## The playground
 
-`src/lib/txtab/` is a Text Tables parser in TypeScript with no dependencies beyond `fflate`; the playground uses it in the browser.
+It runs on [txtab-typescript](https://github.com/boligolov/txtab-typescript), the library for Node.js and the browser. The library is not published on npm yet, so its package is kept in `vendor/` and the site builds without its repository. To take a new version from a checkout next to this repository: `npm run update-txtab`. The tests fail when the vocabularies in `../spec` are newer than those in the package.
 
-| File | What |
-| --- | --- |
-| `parse.ts` | `.txtab` bytes → `Doc`: recognition, encodings, first line, blocks, records by count with recovery, columns, aggregates, notes, links, charts, SQL; the first FAIL stops it |
-| `open.ts` | Opens `reference=` files and `storage=columns` directories through a `Source` |
-| `archive.ts`, `zip.ts`, `bzip2.ts`, `lzma.ts` | `.txtab.zip`: main file, entries, ZIP64, the ZIP comment; Store, Deflate, BZIP2 and LZMA (Deflate64 and Zstandard are not decoded yet) |
-| `sql.ts` | Statements for a target dialect, in execution order |
-| `describe.ts` | Plain CSV → a `.txtab` that describes it (types inferred, aggregates computed) |
-| `errors.ts` | The error-code registry of `spec/0.1/errors.md` |
-
-`npm run fixtures` runs it against `../fixtures/fixtures.yaml`.
+`src/scripts/analyse.ts` decides what to show and has no page in it, `src/scripts/playground.ts` draws it, and the examples are in `src/scripts/examples.ts`.
 
 ## Commands
 
@@ -35,8 +26,7 @@ Node 22.18 or later (the tests run TypeScript directly).
 ```sh
 npm install
 npm run dev       # local server; syncs the skill first
-npm test          # docs links and anchors, then the fixture corpus
-npm run fixtures  # the TypeScript parser against ../fixtures (optional filter: npm run fixtures -- archive/)
+npm test          # docs links and anchors, then the playground and its examples
 npm run build     # sync skill + test + build to dist/
 npm run deploy    # build and deploy with wrangler
 ```
