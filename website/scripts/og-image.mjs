@@ -40,7 +40,7 @@ export function ogSvg() {
   <rect y="58" width="1200" height="1" fill="#232b2e"/>
   <text x="48" y="38" font-size="24" font-weight="700" xml:space="preserve"><tspan fill="${C.amber}">#</tspan><tspan fill="${C.bright}"> txtab</tspan></text>
   <text x="200" y="37" font-size="19" fill="${C.muted}" xml:space="preserve">[<tspan fill="${C.sand}">1</tspan> draft]</text>
-  <text x="1152" y="37" font-size="20" fill="${C.muted}" text-anchor="end">texttables.dev</text>
+  <text x="1152" y="37" font-size="20" fill="${C.muted}" text-anchor="end">txtab.dev</text>
   <text x="48" y="146" font-size="56" font-weight="700" fill="${C.bright}">Plain text tables</text>
   <text x="48" y="214" font-size="56" font-weight="700" fill="${C.bright}" xml:space="preserve">that <tspan fill="${C.amber}">describe themselves</tspan>.</text>
   <rect x="48" y="272" width="1104" height="296" rx="12" fill="${C.surface}" stroke="${C.cyan}" stroke-opacity="0.5" stroke-width="1.5"/>

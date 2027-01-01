@@ -1,6 +1,6 @@
 # Text Tables 1: line syntax
 
-What a reader needs to parse a file by hand. The normative source is [texttables.dev/spec/core](https://texttables.dev/spec/core/).
+What a reader needs to parse a file by hand. The normative source is [txtab.dev/spec/core](https://txtab.dev/spec/core/).
 
 ## Layout
 

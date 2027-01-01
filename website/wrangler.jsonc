@@ -1,5 +1,5 @@
 // Static site on Cloudflare Workers (assets only, no server code).
-// textab.dev is an alias: redirect it to texttables.dev with a Cloudflare redirect rule.
+// txtab.dev is the primary domain: redirect texttables.dev and textab.dev to it with Cloudflare redirect rules.
 {
 	"name": "texttables-website",
 	"compatibility_date": "2026-11-01",

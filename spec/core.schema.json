@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://texttables.dev/spec/core.schema.json",
+  "$id": "https://txtab.dev/spec/core.schema.json",
   "title": "Text Tables vocabulary",
   "description": "The structure of core.json: the Text Tables core as data. It does not describe .txtab files.",
   "type": "object",

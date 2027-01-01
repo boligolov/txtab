@@ -40,6 +40,6 @@ The data files and their schemas are published with every change of the specific
 
 | Data | Schema |
 | --- | --- |
-| <https://texttables.dev/spec/core.json> | <https://texttables.dev/spec/core.schema.json> |
-| <https://texttables.dev/spec/extensions.json> | <https://texttables.dev/spec/extensions.schema.json> |
-| <https://texttables.dev/spec/ddl.json> | <https://texttables.dev/spec/ddl.schema.json> |
+| <https://txtab.dev/spec/core.json> | <https://txtab.dev/spec/core.schema.json> |
+| <https://txtab.dev/spec/extensions.json> | <https://txtab.dev/spec/extensions.schema.json> |
+| <https://txtab.dev/spec/ddl.json> | <https://txtab.dev/spec/ddl.schema.json> |

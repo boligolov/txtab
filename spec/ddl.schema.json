@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://texttables.dev/spec/ddl.schema.json",
+  "$id": "https://txtab.dev/spec/ddl.schema.json",
   "title": "Text Tables: CREATE TABLE rules",
   "description": "The structure of ddl.json: how a described table is created in each database.",
   "type": "object",

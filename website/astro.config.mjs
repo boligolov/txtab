@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-const site = 'https://texttables.dev';
+const site = 'https://txtab.dev';
 
 // Source file of a page, relative to the website folder: guide/ and spec/ pages
 // come from the repo-root markdown, the rest from src/pages.

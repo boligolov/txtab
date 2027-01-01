@@ -25,7 +25,7 @@
     "astro": "^6.3.6",
     "fflate": "^0.8.3",
     "marked": "^17.0.5",
-    "txtab": "file:vendor/txtab-1.0.0-dev.0.tgz"
+    "txtab": "file:vendor/txtab-1.0.0-beta.1.tgz"
   },
   "devDependencies": {
     "wrangler": "^4.80.0"

@@ -8,7 +8,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, posix, relative, sep } from 'node:path';
 
-const SITE = 'https://texttables.dev/';
+const SITE = 'https://txtab.dev/';
 const root = process.argv[2] ?? 'dist';
 const problems = [];
 const say = (m) => problems.push(m);

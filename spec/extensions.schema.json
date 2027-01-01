@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://texttables.dev/spec/extensions.schema.json",
+  "$id": "https://txtab.dev/spec/extensions.schema.json",
   "title": "Text Tables extensions",
   "description": "The structure of extensions.json: extensions of the core as data.",
   "type": "object",
