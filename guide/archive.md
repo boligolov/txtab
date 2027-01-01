@@ -32,6 +32,8 @@ Any ZIP program can do it. Two things to watch: `sales.txtab` goes in first, and
 zip sales.txtab.zip sales.txtab customers.csv
 ```
 
+The [`txtab` command](backup.md#from-csv-files) makes one from a folder of CSV files: `txtab pack exports -o sales.txtab.zip`.
+
 To read one without a program that knows Text Tables, unzip it.
 
 ## What is inside, without unzipping
@@ -47,6 +49,8 @@ With `storage=columns` a table is a folder with one file per column, and each fi
 - A program reads two columns of two hundred without unpacking the rest.
 - Values of one kind compress better together.
 - A new column is a new file.
+
+`txtab pack exports --columns -o sales.txtab.zip` stores tables this way, and `txtab extract sales.txtab.zip -t orders -c id,amount` unpacks only these two columns.
 
 `section-size=10000` also cuts each column into files of ten thousand values, so a program can jump into the middle of a long table.
 

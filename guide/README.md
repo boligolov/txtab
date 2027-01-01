@@ -16,6 +16,7 @@ Start with the introduction; the rest you can read in any order.
 | [Metadata](metadata.md) | Source, dates, what one row is |
 | [File structure](file-structure.md) | The first line, blocks, records, pages |
 | [Open it in your tools](tools.md) | pandas, R, DuckDB, Polars, the command line, Excel |
+| [Backup and documentation](backup.md) | Tables out of a database and back, checksums, a page for people |
 | [Full example](example.md) | Two tables with most of the above |
 
 ## Extras
