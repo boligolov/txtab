@@ -2,10 +2,10 @@
 
 A database table in a text file, with its types, keys and comments, is two things at once: a copy you can put back, and a page that says what the data is. The [`txtab` command](https://github.com/boligolov/txtab-rust/blob/master/cli/README.md) makes and reads such files. It works with PostgreSQL, MySQL, MariaDB and SQLite.
 
-It is not in a package registry yet. With [Rust](https://rustup.rs) installed:
+Ready programs for Windows, Linux and macOS are on the [releases page](https://github.com/boligolov/txtab-rust/releases). Or, with [Rust](https://rustup.rs) installed:
 
 ```bash
-cargo install --git https://github.com/boligolov/txtab-rust txtab-cli
+cargo install txtab-cli --version 1.0.0-beta.1
 ```
 
 ## From a database into a file

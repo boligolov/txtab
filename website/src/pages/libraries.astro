@@ -21,12 +21,12 @@ const inline = (s: string) => escape(s).replace(/`([^`]+)`/g, '<code>$1</code>')
             {libraries.map((l) => (
               <tr><td><a href={`#${l.id}`}>{l.name}</a></td><td>{l.needs}</td><td set:html={inline(l.values)} /></tr>
             ))}
-            <tr><td><a href="#command-line">Command line</a></td><td>Rust 1.89 to build it</td><td>—</td></tr>
+            <tr><td><a href="#command-line">Command line</a></td><td>Nothing; Rust 1.89 to build it yourself</td><td>—</td></tr>
           </tbody>
         </table>
       </div>
 
-      <p>They are drafts, like the format, and not in PyPI, npm, crates.io or CRAN yet: install them from GitHub, as shown below.</p>
+      <p>They are in beta, like the format: details may still change before 1.0. Python, TypeScript, Rust and Go install from the registries of their languages, R from GitHub.</p>
 
       <h2 id="what-they-do">What each of them does</h2>
       <ul>
@@ -48,7 +48,7 @@ const inline = (s: string) => escape(s).replace(/`([^`]+)`/g, '<code>$1</code>')
       ))}
 
       <h2 id="command-line">Command line</h2>
-      <p>The <code>txtab</code> command checks and describes files, and moves tables between a file and PostgreSQL, MySQL, MariaDB or SQLite.</p>
+      <p>The <code>txtab</code> command checks and describes files, and moves tables between a file and PostgreSQL, MySQL, MariaDB or SQLite. <a href={command.releases}>Ready programs</a> for Windows, Linux and macOS need no installation: unpack one and put it in your <code>PATH</code>. Or build it with Rust:</p>
       <div class="pane code-pane c-rose"><p class="pt">install</p><pre><code set:html={code(command.install)} /></pre></div>
       <div class="pane code-pane c-cyan"><p class="pt">use</p><pre><code set:html={code(command.use)} /></pre></div>
       <p><a href={command.repo}>All commands →</a></p>

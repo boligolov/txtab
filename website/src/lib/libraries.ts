@@ -1,4 +1,4 @@
-// The libraries of /libraries/. None is in a package registry yet: when one is, change its `install`.
+// The libraries of /libraries/. All but R are in the registry of their language: a beta has to be asked for, so change `install` with 1.0.
 export interface Library {
   id: string;
   name: string;
@@ -22,7 +22,7 @@ export const libraries: Library[] = [
     repo: github + 'txtab-python',
     needs: 'Python 3.10, nothing else',
     values: 'texts, `None` for null',
-    install: `pip install git+${github}txtab-python`,
+    install: 'pip install --pre txtab',
     read: `import txtab
 
 doc = txtab.load("orders.txtab")
@@ -39,9 +39,7 @@ for record in orders.records:
     repo: github + 'txtab-typescript',
     needs: 'Node.js 22.18, or a browser',
     values: 'strings, `null` for null',
-    install: `git clone ${github}txtab-typescript
-cd txtab-typescript && npm install && npm run build
-cd ../your-project && npm install ../txtab-typescript`,
+    install: 'npm install txtab@beta',
     read: `import { load } from "txtab/node";
 
 const doc = load("orders.txtab");
@@ -58,7 +56,7 @@ console.log(orders.values("amount"));              // [ '500.00', null ]`,
     repo: github + 'txtab-rust',
     needs: 'Rust 1.89',
     values: '`Option<&str>`, `None` for null',
-    install: `cargo add txtab --git ${github}txtab-rust`,
+    install: 'cargo add txtab@1.0.0-beta.1',
     read: `fn main() -> Result<(), Box<dyn std::error::Error>> {
     let doc = txtab::load("orders.txtab")?;
     println!("{} {}", doc.verified(), doc.diagnostics.len());   // true 0
@@ -77,7 +75,7 @@ console.log(orders.values("amount"));              // [ '500.00', null ]`,
     repo: github + 'txtab-golang',
     needs: 'Go 1.24',
     values: '`Value{Text, Null}`',
-    install: 'go get github.com/boligolov/txtab-golang',
+    install: 'go get github.com/boligolov/txtab-golang@v1.0.0-beta.1',
     read: `package main
 
 import (
@@ -123,7 +121,8 @@ sum(orders$amount, na.rm = TRUE)   # 500`,
 
 export const command = {
   repo: github + 'txtab-rust/blob/master/cli/README.md',
-  install: `cargo install --git ${github}txtab-rust txtab-cli`,
+  releases: github + 'txtab-rust/releases',
+  install: 'cargo install txtab-cli --version 1.0.0-beta.1',
   use: `txtab verify orders.txtab                             # is the file as it says
 txtab describe orders.csv                             # writes orders.txtab about a CSV
 txtab ddl postgres orders.txtab --data                # SQL that makes and fills the tables
