@@ -130,6 +130,16 @@ shop.txtab: ok: customers (2 records), orders (2 records); shop.txtab.sha256 mat
 
 After you change the file on purpose, such as adding a note, write the sum again with `txtab sum shop.txtab`.
 
+## The schema in git
+
+To follow how the tables change, leave out the rows and the time of the export:
+
+```bash
+txtab dump postgres://ann@localhost/shop --no-data --no-time --no-sum -o schema.txtab --force
+```
+
+The file changes only when the schema does.
+
 ## From CSV files
 
 No database is needed. A folder of exports becomes one file, and comes back:
@@ -142,6 +152,8 @@ txtab extract shop.txtab.zip -t orders -c id,amount
 ```
 
 `describe` guesses the types. Correct its `.txtab` files where it is wrong, and add units and notes: `pack` takes them along.
+
+Your files stay where they are. If you only need the packed file, `txtab pack exports -o shop.txtab.zip --delete-sources` deletes the CSV files and their descriptions afterwards. It checks the new file first, and deletes nothing when something was left out of it.
 
 ## A page for people
 
