@@ -28,7 +28,7 @@ const path = Astro.url.pathname;
 const canonical = new URL(path, site).href;
 const home = new URL('/', site).href;
 const image = new URL('/og.png', site).href;
-const imageAlt = 'Text Tables: a .txtab file whose system lines describe the CSV rows under them — types, units, totals, notes';
+const imageAlt = 'Text Tables: a .txtab file whose system lines describe the CSV rows under them — types, units, a key, a note on one cell';
 const guidePages = loadSection('guide').length;
 const specPages = loadSection('spec').length;
 
