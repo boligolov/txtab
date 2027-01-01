@@ -2,4 +2,3 @@
 * text=auto eol=lf
 # Fixtures are byte-exact test inputs (checksums, invalid UTF-8, BOMs): never convert line endings.
 fixtures/** -text
-# Skills of others, as they came.
