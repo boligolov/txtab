@@ -56,7 +56,7 @@ console.log(orders.values("amount"));              // [ '500.00', null ]`,
     repo: github + 'txtab-rust',
     needs: 'Rust 1.89',
     values: '`Option<&str>`, `None` for null',
-    install: 'cargo add txtab@1.0.0-beta.1',
+    install: 'cargo add txtab@1.0.0-beta.2',
     read: `fn main() -> Result<(), Box<dyn std::error::Error>> {
     let doc = txtab::load("orders.txtab")?;
     println!("{} {}", doc.verified(), doc.diagnostics.len());   // true 0
@@ -122,7 +122,7 @@ sum(orders$amount, na.rm = TRUE)   # 500`,
 export const command = {
   repo: github + 'txtab-rust/blob/master/cli/README.md',
   releases: github + 'txtab-rust/releases',
-  install: 'cargo install txtab-cli --version 1.0.0-beta.1',
+  install: 'cargo install txtab-cli --version 1.0.0-beta.2',
   use: `txtab verify orders.txtab                             # is the file as it says
 txtab describe orders.csv                             # writes orders.txtab about a CSV
 txtab ddl postgres orders.txtab --data                # SQL that makes and fills the tables

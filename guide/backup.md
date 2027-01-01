@@ -5,7 +5,7 @@ A database table in a text file, with its types, keys and comments, is two thing
 Ready programs for Windows, Linux and macOS are on the [releases page](https://github.com/boligolov/txtab-rust/releases). Or, with [Rust](https://rustup.rs) installed:
 
 ```bash
-cargo install txtab-cli --version 1.0.0-beta.1
+cargo install txtab-cli --version 1.0.0-beta.2
 ```
 
 ## From a database into a file
