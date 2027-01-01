@@ -1,8 +1,12 @@
 # Text Tables
 
-**Plain text tables that carry their own notes and SQL.**
+**[txtab.dev](https://txtab.dev)** · [Guide](https://txtab.dev/guide/) · [Playground](https://txtab.dev/playground/) · [Specification](https://txtab.dev/spec/)
 
-A Text Tables file (`.txtab`) is a CSV with a few extra lines that start with `#`. They say what the rows alone can't: what a column means, what someone noticed about a record, which query the data came from.
+**A CSV that remembers what its columns mean.**
+
+Someone sends you a CSV. Is `amount` in dollars or euros? Why is one of them empty? Which query made this file? The answers are in a chat somewhere, or in the head of the person who made it.
+
+A Text Tables file (`.txtab`) keeps them next to the rows. It is a CSV with a few extra lines that start with `#`:
 
 ```
 # texttables=1
@@ -11,7 +15,7 @@ A Text Tables file (`.txtab`) is a CSV with a few extra lines that start with `#
 # table name=orders primary-key=id
 # column name=id type=long
 # column name=placed type=date
-# column name=amount type=decimal unit=USD
+# column name=amount type=decimal(12,2) unit=USD
 # column name=customer type=string
 # note col=amount Empty until the invoice is issued
 # sql-dql postgres SELECT id, placed, amount, customer FROM orders WHERE placed >= '2026-10-30'
@@ -22,45 +26,68 @@ id;placed;amount;customer
 3;2026-11-01;;Doe, Jo
 ```
 
-- **Plain text.** Open it in any editor, write it by hand, compare versions in git. There is nothing to install.
-- **Comments that stay with the data.** `# note` is a remark in ordinary words. Put it under a record and it is about that record; give it an address and a program knows the exact cell.
-- **SQL next to the rows.** The query behind the data, the `CREATE TABLE` that recreates it, the indexes to add afterwards, for each database you use.
+You have probably understood it already. People read it, and programs can check it.
 
-Everything else is optional: column types and units, several tables in one file, descriptions of CSV files you can't change, totals, constraints, links, archives.
+## Try it in a minute
 
-## It opens in the tools you have
+You don't have to install anything:
 
-Tools that can skip `#` lines read a file with one table as an ordinary CSV:
+1. Open a CSV in a text editor.
+2. Put `# texttables=1 delim=comma` above the first line. Without `delim=`, the delimiter is a semicolon.
+3. Under a record, write what you know about it: `# note Paid twice, refund pending`.
+
+That is a complete Text Tables file. Paste it into the [playground](https://txtab.dev/playground/) to see what a program makes of it. Types, units, keys and SQL are there when you need them, and [the guide](guide/README.md) takes you through them one by one.
+
+## What it gives you
+
+- **Plain text.** Open it in any editor, write it by hand, compare versions in git.
+- **Notes that stay with the data.** A note under a record is about that record. A note can also name a column or a single cell.
+- **SQL next to the rows.** Keep the query behind the data, or the `CREATE TABLE` that makes it a table again.
+- **Checks.** A program can tell you that an amount has a letter in it, or that an id is there twice.
+- **Backup and documentation.** The description is enough to [make the table again in a database, or a page about it](guide/backup.md).
+
+## Your tools can already open it
+
+Many tools can skip `#` lines. To them a file with one table is an ordinary CSV:
 
 ```python
 pd.read_csv("orders.txtab", sep=";", comment="#")
 ```
 
-The same goes for R, Polars, DuckDB and `grep`: see [Open it in your tools](guide/tools.md).
+It works in R, Polars and DuckDB too. [Open it in your tools](guide/tools.md) has the details, and what to do about Excel.
 
-## Status
+## Tools and libraries
 
-Draft. The format, **Text Tables 1**, is described here, in the [guide](guide/README.md) and in the [core specification](spec/core.md). The [playground](https://texttables.dev/playground/) reads it, and so do the libraries for [Python](https://github.com/boligolov/txtab-python), [Rust](https://github.com/boligolov/txtab-rust) (with the `txtab` command), [TypeScript](https://github.com/boligolov/txtab-typescript), [Go](https://github.com/boligolov/txtab-golang) and [R](https://github.com/boligolov/txtab-r), which are not released yet. An [agent skill](skills/txtab/SKILL.md) teaches it to AI agents.
-
-| | |
+| For | Where |
 | --- | --- |
-| File extension | `.txtab` |
-| MIME type | `text/txtab` |
+| The terminal: check, describe and pack files, copy tables from and to databases | [`txtab` command](https://github.com/boligolov/txtab-rust/blob/master/cli/README.md) |
+| Python | [txtab-python](https://github.com/boligolov/txtab-python) |
+| TypeScript and JavaScript | [txtab-typescript](https://github.com/boligolov/txtab-typescript) |
+| Go | [txtab-golang](https://github.com/boligolov/txtab-golang) |
+| Rust | [txtab-rust](https://github.com/boligolov/txtab-rust) |
+| R | [txtab-r](https://github.com/boligolov/txtab-r) |
+| AI agents | [agent skill](skills/txtab/SKILL.md) |
 
-## Where things are
+## Is it ready?
+
+The format, **Text Tables 1**, is a draft. You can use it today, but details may still change before 1.0, so keep your originals.
+
+This is a good time to say what is missing or unclear: [open an issue](https://github.com/boligolov/txtab/issues). Questions are welcome too.
+
+## What is in this repository
 
 | Path | What |
 | --- | --- |
-| [guide/](guide/README.md) | Guide for people who work with tables |
-| [spec/](spec/README.md) | Specification for people who build tools: the [core](spec/core.md) on one page and [as data](spec/core.json), and the optional [extensions](spec/extensions/README.md) |
-| [fixtures/](fixtures/README.md) | Test files with expected results: [core](fixtures/core/README.md), [extensions](fixtures/extensions/README.md), [SQL](fixtures/sql/README.md), [writing](fixtures/write/README.md) |
-| [skills/txtab/](skills/txtab/SKILL.md) | Agent skill for reading and writing Text Tables |
-| [website/](website/README.md) | texttables.dev, with the playground |
+| [guide/](guide/README.md) | The guide, for people who work with tables |
+| [spec/](spec/README.md) | The specification, for people who build tools: the [core](spec/core.md) on one page and [as data](spec/core.json), and the optional [extensions](spec/extensions/README.md) |
+| [fixtures/](fixtures/README.md) | Test files with expected results, for your own parser |
+| [skills/txtab/](skills/txtab/SKILL.md) | The skill that teaches the format to AI agents |
+| [website/](website/README.md) | txtab.dev, with the playground |
 
-## Prior work
+The file extension is `.txtab`, and the MIME type is `text/txtab`.
 
-Text Tables is a new take on [ExCSV](https://github.com/boligolov/excsv) 0.6 (Extended Comma-Separated Values), which is now closed and read-only. It is a new product, not a version of ExCSV: parsers do not read ExCSV files. The guide lists [where the other ideas come from](guide/prior-art.md).
+Text Tables borrows from many formats, and the guide says [what came from where](guide/prior-art.md). It follows [ExCSV](https://github.com/boligolov/excsv), which is closed now. The two are different formats, and Text Tables parsers don't read ExCSV files.
 
 ## License
 
-[CC0 1.0](LICENSE.md)
+[CC0 1.0](LICENSE.md): use it for anything, no permission needed. The libraries are MIT.
